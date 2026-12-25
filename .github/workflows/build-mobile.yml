@@ -47,6 +47,28 @@ jobs:
           name: brave-meow-world-android-apk
           path: brave-meow-world/android/app/build/outputs/apk/release/app-release.apk
 
+  release-android:
+    name: Publish Android APK to GitHub Releases
+    needs: build-android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: brave-meow-world-android-apk
+          path: apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          mv apk/app-release.apk "apk/brave-mew-world-${TAG}.apk"
+          gh release create "$TAG" "apk/brave-mew-world-${TAG}.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Brave Mew World ${TAG}" \
+            --notes "Android build from commit ${GITHUB_SHA:0:7}. Install over the previous version; do not uninstall first."
+
   build-ios:
     name: Build iOS (Unsigned IPA)
     runs-on: macos-latest
