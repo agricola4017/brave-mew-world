@@ -152,8 +152,9 @@
         background: #fff; border: 2px solid var(--ink); border-radius: 12px;
         padding: 3px 8px; margin-bottom: 3px; font-size: 12px; font-weight: 700;
       }
-      .pbar { width: 46px; height: 7px; border: 1.5px solid var(--ink); border-radius: 99px; background: #EFE6D5; overflow: hidden; }
-      .pfill { height: 100%; background: var(--mint); transition: width 0.1s linear; }
+      .pbar { width: 64px; height: 10px; border: 2px solid var(--ink); border-radius: 99px; background: #EFE6D5; overflow: hidden; }
+      .pfill { height: 100%; background: #76C893; transition: width 0.15s linear; }
+      .pfill.mid { background: var(--mustard); }
       .pfill.low { background: var(--alert); }
       .nametag {
         margin-top: -6px; background: var(--cream); border: 1.5px solid var(--ink);
@@ -1935,7 +1936,7 @@
           }
           if (pf) {
             pf.style.width = `${s.patience}%`;
-            pf.className = `pfill ${s.patience < 35 ? 'low' : ''}`;
+            pf.className = `pfill ${s.patience < 28 ? 'low' : s.patience < 55 ? 'mid' : ''}`;
           }
           const moodKey = `${s.catId}_${s.mood}`;
           if (cs && cs.dataset.moodKey !== moodKey) {
@@ -2172,6 +2173,8 @@
         const rect = stage.getBoundingClientRect();
         let moved = false;
         let lastSquishSound = 0;
+        let prevX = e.clientX, prevY = e.clientY, prevT = Date.now();
+        let velX = 0, velY = 0;
 
         el.classList.add('petting');
         playSfx('purr');
@@ -2197,6 +2200,11 @@
         const onMove = (ev) => {
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
+          const now = Date.now();
+          const dt = Math.max(10, now - prevT);
+          velX = (ev.clientX - prevX) / dt * 16;
+          velY = (ev.clientY - prevY) / dt * 16;
+          prevX = ev.clientX; prevY = ev.clientY; prevT = now;
           if (!moved && Math.hypot(dx, dy) > 12) {
             moved = true;
             el.classList.remove('petting');
@@ -2250,10 +2258,64 @@
           window.removeEventListener('pointerup', onUp);
           if (moved) {
             el.classList.remove('dragging');
-            playSfx('squish');
-            if (em) em.textContent = '🐾 PLOP!';
-            if (svgWrap) svgWrap.innerHTML = catSVG(cat, 'happy', 66);
-            showToast(`🐾 Dropped ${cat.name} in a new spot!`);
+            const speed = Math.hypot(velX, velY);
+            const curLeft = parseFloat(el.style.left) || 30;
+            const curBottom = parseFloat(el.style.bottom) || 30;
+
+            if (speed > 10) {
+              const targetLeft = curLeft + (velX / rect.width) * 100 * 11;
+              const targetBottom = curBottom - velY * 11;
+              const yeetedOut = targetLeft < -15 || targetLeft > 98 || targetBottom > rect.height + 30;
+
+              if (yeetedOut) {
+                playSfx('flip');
+                if (em) em.textContent = '🙀 BYEEEE!!';
+                el.style.transition = 'left 0.55s ease-out, bottom 0.55s ease-out, transform 0.55s ease-out, opacity 0.5s';
+                el.style.left = (targetLeft < 0 ? -45 : targetLeft > 95 ? 125 : targetLeft) + '%';
+                el.style.bottom = Math.min(rect.height + 90, Math.max(10, targetBottom)) + 'px';
+                el.style.transform = `rotate(${velX >= 0 ? 540 : -540}deg) scale(0.6)`;
+                el.style.opacity = '0';
+                showToast(`🚀 Yeeted ${getCatName(cat)} out of the house!`);
+
+                setTimeout(() => {
+                  const returnSide = targetLeft < 0 ? -25 : 108;
+                  el.style.transition = 'none';
+                  el.style.left = returnSide + '%';
+                  el.style.bottom = '18px';
+                  el.style.transform = 'rotate(0deg) scale(1)';
+                  el.style.opacity = '1';
+                  if (em) em.textContent = '😾 *crawling back in*';
+                  if (svgWrap) svgWrap.innerHTML = catSVG(cat, 'angry', 96);
+                  requestAnimationFrame(() => {
+                    el.style.transition = 'left 1.6s ease-in-out, bottom 1.2s ease-in-out';
+                    el.style.left = (returnSide < 0 ? 12 : 64) + '%';
+                  });
+                  playSfx('meow');
+                  setTimeout(() => {
+                    if (em) em.textContent = '💢 RUDE.';
+                    if (svgWrap) svgWrap.innerHTML = catSVG(cat, 'happy', 96);
+                  }, 1700);
+                }, 1150);
+              } else {
+                playSfx('squish');
+                if (em) em.textContent = '✨ WHEEE!';
+                el.style.transition = 'left 0.45s cubic-bezier(.2,.9,.3,1), bottom 0.45s cubic-bezier(.2,.9,.3,1), transform 0.45s';
+                el.style.left = Math.max(2, Math.min(80, targetLeft)) + '%';
+                el.style.bottom = Math.max(10, Math.min(rect.height - 60, targetBottom)) + 'px';
+                el.style.transform = `rotate(${velX >= 0 ? 360 : -360}deg)`;
+                setTimeout(() => {
+                  el.style.transition = 'left 1.4s ease-in-out, transform 0.3s ease';
+                  el.style.transform = 'rotate(0deg)';
+                  if (em) em.textContent = '🐾 BONK!';
+                  if (svgWrap) svgWrap.innerHTML = catSVG(cat, 'happy', 96);
+                }, 460);
+              }
+            } else {
+              playSfx('squish');
+              if (em) em.textContent = '🐾 PLOP!';
+              if (svgWrap) svgWrap.innerHTML = catSVG(cat, 'happy', 96);
+              showToast(`🐾 Dropped ${getCatName(cat)} in a new spot!`);
+            }
           } else {
             const roll = Math.random();
             if (roll < 0.45) {
@@ -2575,7 +2637,107 @@
       }
 
       // 3. PAPER-MEMO TOSS INTO MOVING SHREDDER (FLICK + WIND!)
+      // 3. OVERHAULED PAPER-MEMO TOSS (VISUAL AIM LINE + CLEAR WIND + FORGIVING SWISH!)
       function startPaperTossGame() {
+        let timeLeft = 9500, scores = 0, binX = 50, binDir = 1;
+        let wind = (Math.random() > 0.5 ? 1 : -1) * (0.8 + Math.random() * 1.4);
+        let ball = { x: 50, y: 130, vx: 0, vy: 0, flying: false };
+        let dragStart = null;
+        const content = document.getElementById('modalContent');
+        content.innerHTML = `
+          <div class="mama-banner">
+            <strong>🗑️ Paper-Memo Toss (0/3 Baskets)</strong>
+            <button onclick="closeCooking()">ESC</button>
+          </div>
+          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
+          <div class="mama-shout" id="shout">Wind: ${wind > 0 ? `💨 → RIGHT (+${wind.toFixed(1)})` : `💨 ← LEFT (${wind.toFixed(1)})`} — Flick 🗞️ UP!</div>
+          <div class="board" id="tossArena" style="height:175px;padding:0;overflow:hidden;touch-action:none;position:relative">
+            <div id="bin" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:36px;transition:transform 0.15s">🗑️</div>
+            <div id="aimGuide" style="position:absolute;bottom:42px;left:50%;width:4px;height:0px;background:var(--alert);transform-origin:bottom center;opacity:0.7;pointer-events:none;border-radius:4px"></div>
+            <div id="paperBall" style="position:absolute;top:130px;left:50%;transform:translateX(-50%);font-size:30px;cursor:grab">🗞️</div>
+          </div>
+        `;
+        const arena = document.getElementById('tossArena');
+        const binEl = document.getElementById('bin');
+        const ballEl = document.getElementById('paperBall');
+        const aimEl = document.getElementById('aimGuide');
+        const tFill = document.getElementById('tFill');
+        const banner = content.querySelector('.mama-banner strong');
+
+        arena.addEventListener('pointerdown', (e) => {
+          if (ball.flying) return;
+          dragStart = { x: e.clientX, y: e.clientY };
+        });
+        arena.addEventListener('pointermove', (e) => {
+          if (!dragStart || ball.flying) return;
+          const dx = e.clientX - dragStart.x;
+          const dy = dragStart.y - e.clientY;
+          if (dy > 8) {
+            const len = Math.min(85, Math.hypot(dx, dy));
+            const ang = Math.atan2(dx, dy) * (180 / Math.PI);
+            aimEl.style.height = len + 'px';
+            aimEl.style.transform = `translateX(-50%) rotate(${ang}deg)`;
+          } else {
+            aimEl.style.height = '0px';
+          }
+        });
+        window.addEventListener('pointerup', (e) => {
+          if (!dragStart || ball.flying) return;
+          aimEl.style.height = '0px';
+          const dx = e.clientX - dragStart.x;
+          const dy = e.clientY - dragStart.y;
+          dragStart = null;
+          if (dy < -16) {
+            playSfx('flip');
+            ball.flying = true;
+            ball.vx = Math.max(-6, Math.min(6, dx * 0.055));
+            ball.vy = Math.max(-13, Math.min(-7.5, dy * 0.11));
+          }
+        });
+
+        activeMinigameTimer = setInterval(() => {
+          timeLeft -= 40;
+          tFill.style.width = Math.max(0, (timeLeft / 9500) * 100) + '%';
+          binX += binDir * 1.45;
+          if (binX > 82 || binX < 18) binDir *= -1;
+          binEl.style.left = binX + '%';
+
+          if (ball.flying) {
+            ball.x += ball.vx + wind * 0.35;
+            ball.y += ball.vy;
+            ball.vy += 0.32;
+            ballEl.style.left = ball.x + '%';
+            ballEl.style.top = ball.y + 'px';
+
+            if (ball.y <= 44 && Math.abs(ball.x - binX) < 17) {
+              scores++;
+              playSfx('ding');
+              binEl.style.transform = 'translateX(-50%) scale(1.3)';
+              setTimeout(() => { binEl.style.transform = 'translateX(-50%) scale(1)'; }, 180);
+              banner.textContent = `🗑️ Paper-Memo Toss (${scores}/3 Baskets)`;
+              wind = (Math.random() > 0.5 ? 1 : -1) * (0.8 + Math.random() * 1.5);
+              document.getElementById('shout').textContent = `✨ SWISH! Wind: ${wind > 0 ? `💨 → RIGHT (+${wind.toFixed(1)})` : `💨 ← LEFT (${wind.toFixed(1)})`}`;
+              ball = { x: 50, y: 130, vx: 0, vy: 0, flying: false };
+              ballEl.style.left = '50%'; ballEl.style.top = '130px';
+              if (scores >= 3) {
+                clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+                finishChaosGame('Paper-Memo Toss', '🗑️', timeLeft > 3000 ? 'Perfect' : 'Good');
+              }
+            } else if (ball.y < -15 || ball.y > 170 || ball.x < 0 || ball.x > 100) {
+              ball = { x: 50, y: 130, vx: 0, vy: 0, flying: false };
+              ballEl.style.left = '50%'; ballEl.style.top = '130px';
+            }
+          }
+
+          if (timeLeft <= 0) {
+            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            const q = scores >= 2 ? 'Good' : scores === 1 ? 'Fair' : 'Bad';
+            finishChaosGame('Paper-Memo Toss', '🗑️', q);
+          }
+        }, 40);
+      }
+
+      function _oldPaperToss() {
         let timeLeft = 8000, scores = 0, binX = 50, binDir = 1, wind = (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 1.6);
         let ball = { x: 50, y: 125, vx: 0, vy: 0, flying: false };
         let dragStart = null;
@@ -2654,7 +2816,85 @@
       }
 
       // 4. REDACT THE SUBVERSIVE MENU! (TAP/SWIPE 3 CONTRABAND DOG WORDS)
+      // 4. CAT MARIO ROOFTOP RUNNER! (Replaces Dog Word Redact!)
       function startRedactMenuGame() {
+        let timeLeft = 7200, catY = 0, vy = 0, jumps = 0, coins = 0, hits = 0, tick = 0;
+        let obstacles = [];
+        const content = document.getElementById('modalContent');
+        content.innerHTML = `
+          <div class="mama-banner">
+            <strong>🍄 Cat Mario Rooftop Run!</strong>
+            <button onclick="closeCooking()">ESC</button>
+          </div>
+          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
+          <div class="mama-shout" id="shout">Tap JUMP to leap over 🚧 & grab 🐟!</div>
+          <div class="board" id="marioStage" style="height:145px;background:linear-gradient(180deg,#C8E6F5 0 76%,#B5875A 76% 100%);padding:0;overflow:hidden;position:relative">
+            <div id="marioItems"></div>
+            <div id="marioCat" style="position:absolute;left:42px;bottom:34px;font-size:30px">🐱</div>
+          </div>
+          <button type="button" id="marioJumpBtn" style="width:100%;min-height:48px;margin-top:8px;background:var(--mustard);font-size:15px">⬆️ JUMP! (Double-Jump OK!)</button>
+        `;
+        const catEl = document.getElementById('marioCat');
+        const itemsEl = document.getElementById('marioItems');
+        const stageEl = document.getElementById('marioStage');
+        const tFill = document.getElementById('tFill');
+
+        const doJump = () => {
+          if (jumps < 2) {
+            vy = 11.2;
+            jumps++;
+            playSfx('flip');
+          }
+        };
+        document.getElementById('marioJumpBtn').addEventListener('pointerdown', doJump);
+        stageEl.addEventListener('pointerdown', doJump);
+
+        activeMinigameTimer = setInterval(() => {
+          timeLeft -= 40; tick++;
+          tFill.style.width = Math.max(0, (timeLeft / 7200) * 100) + '%';
+
+          catY += vy;
+          vy -= 1.05;
+          if (catY <= 0) { catY = 0; vy = 0; jumps = 0; }
+          catEl.style.bottom = (34 + catY) + 'px';
+
+          if (tick % 24 === 0) {
+            const isCoin = Math.random() < 0.45;
+            obstacles.push({ x: 340, y: isCoin ? 56 + Math.floor(Math.random() * 34) : 0, kind: isCoin ? 'coin' : 'cone' });
+          }
+
+          const next = [];
+          for (const o of obstacles) {
+            o.x -= 8.5;
+            if (o.x > 24 && o.x < 66 && Math.abs(catY - o.y) < 26) {
+              if (o.kind === 'coin') {
+                coins++;
+                playSfx('ding');
+                document.getElementById('shout').textContent = `🐟 COINS: ${coins} | HITS: ${hits}`;
+              } else {
+                hits++;
+                playSfx('bonk');
+                stageEl.classList.remove('shake'); void stageEl.offsetWidth; stageEl.classList.add('shake');
+                document.getElementById('shout').textContent = `💥 BONKED A CONE! (${hits} hits)`;
+              }
+              continue;
+            }
+            if (o.x > -30) next.push(o);
+          }
+          obstacles = next;
+          itemsEl.innerHTML = obstacles.map(o =>
+            `<div style="position:absolute;left:${o.x}px;bottom:${34 + o.y}px;font-size:24px">${o.kind === 'coin' ? '🐟' : '🚧'}</div>`
+          ).join('');
+
+          if (timeLeft <= 0) {
+            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            const q = hits === 0 ? 'Perfect' : hits === 1 ? 'Good' : hits === 2 ? 'Fair' : 'Bad';
+            finishChaosGame('Cat Mario Run', '🍄', q);
+          }
+        }, 40);
+      }
+
+      function _oldRedactMenu() {
         let timeLeft = 6000, redacted = 0, mistakes = 0, finished = false;
         const words = [
           { text: 'HOT DOG', bad: true },
@@ -3391,6 +3631,12 @@
           const fx = document.createElement('div');
           fx.className = 'slash-fx'; fx.style.left = cutEl.style.left;
           fishBlock.appendChild(fx); setTimeout(() => fx.remove(), 300);
+          // Leave a permanent physical cut seam splitting the salmon fillet!
+          const seam = document.createElement('div');
+          seam.style.cssText = `position:absolute;top:-3px;bottom:-3px;left:${cutEl.style.left};width:5px;background:#EFE4D2;border-left:2px solid #4A3728;border-right:2px solid #4A3728;pointer-events:none;transition:width 0.2s ease`;
+          fishBlock.appendChild(seam);
+          requestAnimationFrame(() => { seam.style.width = '9px'; });
+          fishBlock.style.width = (250 + hits * 8) + 'px';
           banner.textContent = `🔪 STEP 1/2: Precision Salmon Slice (${hits}/4)`;
           document.getElementById('shout').textContent = hits >= 4 ? '✨ CLEAN CUTS! NOW SHAPE RICE!' : `🔪 CLEAN SLICE ${hits}/4!`;
           if (hits >= 4) {
@@ -3770,7 +4016,7 @@
                 s.craving = nextList[0];
                 s.patience = p.quality === 'Bad' ? 38 : (82 + Math.floor(Math.random() * 19));
                 s.mood = p.quality === 'Bad' ? 'angry' : 'happy';
-                s.timer = 22 + Math.floor(Math.random() * 16);
+                s.timer = 38 + Math.floor(Math.random() * 28);
               }
               saveState();
             }
@@ -3782,7 +4028,7 @@
         state.seats.forEach(s => {
           if (s.timer > 0) { s.timer--; if (s.timer === 0) s.mood = 'waiting'; }
           else {
-            s.patience = Math.max(5, s.patience - 0.46 * (1 - patienceSlow));
+            s.patience = Math.max(5, s.patience - 0.18 * (1 - patienceSlow));
             if (s.patience < 22) s.mood = 'angry';
             else if (s.patience < 48) s.mood = 'frustrated';
             else s.mood = 'waiting';
