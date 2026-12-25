@@ -32,6 +32,7 @@
         overflow: hidden;
       }
       .frame {
+        position: relative;
         display: flex;
         flex-direction: column;
         background: var(--cream);
@@ -506,9 +507,10 @@
       }
 
       .toast {
-        position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+        position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
         background: #FFFDF9; border: 2.5px solid var(--ink); border-radius: 99px;
         padding: 5px 14px; font-family: "Courier New", monospace; font-size: 11px; font-weight: 900;
+        max-width: 92%; text-align: center; z-index: 90;
       }
       .house-cat { cursor: grab; touch-action: none; }
       .house-cat.dragging {
@@ -612,15 +614,7 @@
         </div>
       </div>
       <div id="main" class="main"></div>
-    </div>
-
-    <div class="footer-bar">
-      <span id="saveStatus">💾 Auto-saved locally</span>
-      <div style="display:flex;gap:5px">
-        <button onclick="exportSaveData()">Export Save</button>
-        <button onclick="importSaveData()">Import Save</button>
-        <button onclick="resetSaveData()">Reset Save</button>
-      </div>
+      <div id="toast" class="toast" style="display:none"></div>
     </div>
 
     <div id="modalBg" class="modal-bg">
