@@ -67,15 +67,15 @@
         flex-wrap: nowrap;
       }
       .hud-left { display: flex; align-items: center; gap: 6px; }
-      .hud h1 { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: -0.2px; }
+      .hud h1 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -0.2px; }
       .hud-right { display: flex; align-items: center; gap: 5px; }
       .pill {
         background: var(--cream);
         border: 2px solid var(--ink);
         border-radius: 8px;
-        padding: 2px 7px;
+        padding: 3px 8px;
         font-family: "Courier New", monospace;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
       }
       button {
@@ -85,14 +85,15 @@
         font-weight: 800;
         color: var(--ink);
         background: #fff;
-        padding: 5px 10px;
-        font-size: 11px;
+        padding: 8px 12px;
+        min-height: 46px;
+        font-size: 14px;
         font-family: inherit;
         box-shadow: 0 2px 0 var(--ink);
       }
       button:active { transform: translateY(2px); box-shadow: none; }
       button:disabled { opacity: 0.45; cursor: not-allowed; }
-      .tab-pill { padding: 4px 9px; font-size: 11px; }
+      .tab-pill { padding: 6px 10px; font-size: 13px; min-height: 40px; }
       .tab-pill.active-shift { background: var(--salmon); }
       .tab-pill.active-factory { background: var(--mint); }
 
@@ -114,30 +115,38 @@
         border-radius: 8px;
         padding: 3px 8px;
       }
-      .poster small { display: block; font-family: "Courier New", monospace; font-size: 9px; font-weight: 700; }
-      .poster strong { font-size: 11px; color: var(--alert); }
+      .poster small { display: block; font-family: "Courier New", monospace; font-size: 11px; font-weight: 700; }
+      .poster strong { font-size: 13px; color: var(--alert); }
       .cctv {
         display: flex; align-items: center; gap: 6px;
         background: #fff; border: 2px solid var(--ink); border-radius: 999px;
-        padding: 3px 9px; font-family: "Courier New", monospace; font-size: 10px; font-weight: 700;
+        padding: 4px 10px; font-family: "Courier New", monospace; font-size: 12px; font-weight: 700;
       }
       .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--alert); animation: blink 1.4s infinite; }
       @keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0.15} }
 
       .cats-row {
-        flex: 1;
+        flex: 0 0 44%;
+        min-height: 210px;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         align-items: end;
-        padding: 6px 14px 0;
+        padding: 8px 12px 4px;
         gap: 8px;
       }
       .seat { display: flex; flex-direction: column; align-items: center; position: relative; }
       .seat-emote {
-        position: absolute; top: 24px; right: 14%; z-index: 5;
-        font-size: 11px; font-weight: 900; background: #fff; border: 1.5px solid var(--ink);
-        border-radius: 99px; padding: 1px 6px; pointer-events: none;
+        position: absolute; top: 38px; right: 6%; z-index: 6;
+        font-size: 13px; font-weight: 900; background: #fff; border: 2px solid var(--ink);
+        border-radius: 99px; padding: 2px 8px; pointer-events: none;
         animation: popReveal 0.25s ease-out;
+      }
+      .served-float {
+        position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 10;
+        font-family: "Courier New", monospace; font-size: 14px; font-weight: 900;
+        color: #1B5E20; background: #FCE39D; border: 2px solid var(--ink); border-radius: 99px;
+        padding: 2px 10px; white-space: nowrap; pointer-events: none;
+        animation: floatDmg 1.2s ease-out forwards;
       }
       @keyframes angryShake {
         0%, 100% { transform: translateX(0); }
@@ -148,20 +157,34 @@
       .mood-angry { animation: angryShake 0.35s ease-in-out infinite; }
       .mood-frustrated { animation: angryShake 0.9s ease-in-out infinite; }
       .bubble {
-        display: flex; align-items: center; gap: 6px;
-        background: #fff; border: 2px solid var(--ink); border-radius: 12px;
-        padding: 3px 8px; margin-bottom: 3px; font-size: 12px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        background: #fff; border: 2.5px solid var(--ink); border-radius: 14px;
+        padding: 5px 8px; margin-bottom: 4px; font-size: 13px; font-weight: 800;
+        min-width: 86px; z-index: 4;
       }
-      .pbar { width: 64px; height: 10px; border: 2px solid var(--ink); border-radius: 99px; background: #EFE6D5; overflow: hidden; }
+      .bubble.mega-order {
+        background: #FFF4C2; border-color: #D49A2A;
+        box-shadow: 0 0 12px rgba(242, 204, 143, 0.95);
+      }
+      .mega-tag {
+        font-size: 11px; font-weight: 900; color: #9A6300;
+        background: #FCE39D; border: 1.5px solid #9A6300; border-radius: 99px;
+        padding: 0 6px; letter-spacing: 0.3px;
+      }
+      .pbar { width: 78px; height: 12px; border: 2px solid var(--ink); border-radius: 99px; background: #EFE6D5; overflow: hidden; }
       .pfill { height: 100%; background: #76C893; transition: width 0.15s linear; }
       .pfill.mid { background: var(--mustard); }
       .pfill.low { background: var(--alert); }
       .nametag {
         margin-top: -6px; background: var(--cream); border: 1.5px solid var(--ink);
-        border-radius: 99px; padding: 1px 8px; font-family: "Courier New", monospace; font-size: 10px; font-weight: 700;
+        border-radius: 99px; padding: 2px 9px; font-family: "Courier New", monospace; font-size: 12px; font-weight: 800;
       }
 
-      .belt-wrap { border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: #D9D2C5; }
+      .belt-wrap {
+        flex: 0 0 20%;
+        display: flex; flex-direction: column; justify-content: center;
+        border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: #D9D2C5;
+      }
       .caution {
         height: 6px;
         background: repeating-linear-gradient(-45deg, var(--mustard) 0 8px, var(--ink) 8px 16px);
@@ -169,7 +192,8 @@
       }
       .belt {
         position: relative;
-        height: 54px;
+        flex: 1;
+        min-height: 92px;
         overflow: hidden;
         background: repeating-linear-gradient(90deg, #D9D2C5 0 18px, #C7BEB0 18px 24px);
         background-size: 48px 100%;
@@ -216,8 +240,9 @@
       }
 
       .controls {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-        gap: 6px; padding: 8px 12px; background: #F3E9D8;
+        flex: 0 0 22%;
+        display: flex; flex-direction: column; justify-content: center;
+        gap: 8px; padding: 10px 12px; background: #E8D8BE;
       }
       .controls-left { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -414,46 +439,48 @@
 
       /* === COOKING MAMA MODAL === */
       .modal-bg {
-        position: fixed; inset: 0; background: rgba(43,36,32,0.75);
-        display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
+        position: fixed; inset: 0; background: rgba(43,36,32,0.78);
+        display: none; align-items: center; justify-content: center; padding: 8px; z-index: 50;
       }
       .modal-bg.open { display: flex; }
       .modal {
-        width: min(440px, 100%); background: var(--cream); border: 3px solid var(--ink);
-        border-radius: 20px; padding: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+        width: min(95vw, 500px); max-height: 86dvh; overflow-y: auto;
+        display: flex; flex-direction: column;
+        background: var(--cream); border: 3px solid var(--ink);
+        border-radius: 20px; padding: 14px; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
       }
       .mama-banner {
         display: flex; align-items: center; justify-content: space-between;
         background: #FFFDF9; border: 2px solid var(--ink); border-radius: 12px;
-        padding: 6px 10px; margin-bottom: 10px;
+        padding: 8px 12px; margin-bottom: 10px; font-size: 16px;
       }
       .mama-shout {
-        text-align: center; font-weight: 900; font-size: 13px; color: var(--alert);
-        min-height: 20px; margin: 6px 0;
+        text-align: center; font-weight: 900; font-size: 15px; color: var(--alert);
+        min-height: 24px; margin: 6px 0;
       }
       .board {
         background: #EFE4D2; border: 2.5px solid var(--ink); border-radius: 14px;
-        padding: 14px; position: relative;
+        padding: 16px; position: relative; min-height: 270px;
+        display: flex; flex-direction: column; justify-content: center;
       }
       .fish-block {
-        margin: 8px auto; width: 250px; height: 86px; border: 3px solid var(--ink);
+        margin: 10px auto; width: 280px; height: 112px; border: 3px solid var(--ink);
         border-radius: 18px; display: flex; align-items: center; justify-content: space-around;
         position: relative;
       }
-      .belt { height: 86px !important; }
-      .controls button { min-height: 44px; font-size: 13px; padding: 6px 10px; }
+      .controls button { min-height: 46px; font-size: 14px; padding: 8px 12px; }
       .cut-btn {
-        width: 58px; height: 112px; display: flex; align-items: center; justify-content: center;
-        background: transparent; border: none; box-shadow: none; padding: 0;
+        width: 64px; height: 132px; min-height: 46px; display: flex; align-items: center; justify-content: center;
+        background: transparent; border: none; box-shadow: none; padding: 0; transform-origin: center center;
       }
       .cut-btn span {
-        width: 6px; height: 100%; border-left: 3px dashed var(--ink); border-radius: 4px;
+        width: 6px; height: 100%; border-left: 4px dashed var(--ink); border-radius: 4px;
       }
       .gauge {
-        position: relative; height: 30px; border: 2.5px solid var(--ink); border-radius: 99px;
+        position: relative; height: 34px; border: 2.5px solid var(--ink); border-radius: 99px;
         background: #fff; overflow: hidden; margin: 12px 0;
       }
-      .sweet { position: absolute; left: 64%; width: 18%; top: 0; bottom: 0; background: var(--mint); border-x: 2px solid var(--ink); }
+      .sweet { position: absolute; left: 64%; width: 18%; top: 0; bottom: 0; background: var(--mint); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
       .sweet-perfect {
         position: absolute; left: 70%; width: 10%; top: 0; bottom: 0;
         background: #FCE39D; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
@@ -461,14 +488,38 @@
       .needle { position: absolute; top: 0; bottom: 0; width: 10px; background: var(--alert); border: 2px solid var(--ink); border-radius: 4px; }
       .charge { height: 100%; background: var(--salmon); width: 0%; }
       .roll-mat {
-        height: 130px; background: repeating-linear-gradient(0deg, #E2C799 0 10px, #D1B27E 10px 14px);
+        height: 210px; background: repeating-linear-gradient(0deg, #E2C799 0 12px, #D1B27E 12px 16px);
         border: 3px solid var(--ink); border-radius: 12px; position: relative; overflow: hidden;
-        touch-action: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+        touch-action: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px;
       }
       .roll-log {
-        width: 210px; height: 38px; background: #3B423F; border: 2.5px solid var(--ink);
+        width: 230px; height: 44px; background: #3B423F; border: 2.5px solid var(--ink);
         border-radius: 12px; display: flex; align-items: center; justify-content: center;
-        color: #FFFDF9; font-size: 12px; font-weight: 800; transition: transform 0.08s;
+        color: #FFFDF9; font-size: 14px; font-weight: 800; transition: transform 0.08s;
+      }
+      @keyframes megaShake {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        15% { transform: translate(-10px, -8px) rotate(-2deg); }
+        30% { transform: translate(10px, 6px) rotate(2deg); }
+        45% { transform: translate(-8px, 8px) rotate(-1.5deg); }
+        60% { transform: translate(8px, -6px) rotate(1.5deg); }
+        75% { transform: translate(-5px, 4px) rotate(-1deg); }
+      }
+      .frame.mega-shake { animation: megaShake 0.55s ease-out; }
+      @keyframes explosionFlash {
+        0% { opacity: 0; transform: scale(0.4); }
+        20% { opacity: 1; transform: scale(1.1); }
+        100% { opacity: 0; transform: scale(1.8); }
+      }
+      .explosion-overlay {
+        position: fixed; inset: 0; z-index: 150; pointer-events: none;
+        display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle, rgba(255,244,180,0.95) 0%, rgba(255,140,66,0.8) 45%, rgba(217,56,41,0.5) 80%, transparent 100%);
+        animation: explosionFlash 0.85s ease-out forwards;
+      }
+      .explosion-burst {
+        font-size: 64px; font-weight: 900; text-align: center;
+        text-shadow: 0 4px 16px rgba(0,0,0,0.35);
       }
       .stamp {
         text-align: center; padding: 14px; background: #FFFDF9; border: 3px solid var(--ink);
@@ -724,19 +775,12 @@
           }
         }
         const put = (x, y, m, dir = 0) => { grid[y * FCOLS + x].machine = m; grid[y * FCOLS + x].dir = dir; };
-        // Starter Ingredient-Only Supply Pipelines: Salmon Tank + Rice Paddy -> Belts -> Chutes!
-        put(1, 1, 'dispenser_salmon', 0);
-        put(2, 1, 'belt', 0);
-        put(3, 1, 'belt', 0);
-        put(4, 1, 'belt', 0);
-        put(5, 1, 'belt', 0);
-        put(6, 1, 'chute', 0);
-        put(1, 2, 'dispenser_rice', 0);
-        put(2, 2, 'belt', 0);
-        put(3, 2, 'belt', 0);
-        put(4, 2, 'belt', 0);
-        put(5, 2, 'belt', 0);
-        put(6, 2, 'chute', 0);
+        // Pre-wired starter factory: ALL 5 core ingredients (Rice, Salmon, Egg, Tuna, Nori) feed onto the Kaiten Belt!
+        put(0, 0, 'dispenser_rice', 0);   put(1, 0, 'belt', 0); put(2, 0, 'belt', 0); put(3, 0, 'chute', 0);
+        put(0, 1, 'dispenser_salmon', 0); put(1, 1, 'belt', 0); put(2, 1, 'belt', 0); put(3, 1, 'chute', 0);
+        put(0, 2, 'dispenser_egg', 0);    put(1, 2, 'belt', 0); put(2, 2, 'belt', 0); put(3, 2, 'chute', 0);
+        put(0, 3, 'dispenser_tuna', 0);   put(1, 3, 'belt', 0); put(2, 3, 'belt', 0); put(3, 3, 'chute', 0);
+        put(4, 1, 'dispenser_nori', 0);   put(5, 1, 'belt', 0); put(6, 1, 'chute', 0);
         return grid;
       }
 
@@ -897,7 +941,32 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
       }
 
-      const randDish = () => ['salmon', 'tamago', 'tuna'][Math.floor(Math.random() * 3)];
+      const DEMAND_METAS = [
+        { label: '⚖️ EVEN DEMAND', weights: { salmon: 33, tamago: 34, tuna: 33 } },
+        { label: '🐟 SALMON SURGE', weights: { salmon: 60, tamago: 20, tuna: 20 } },
+        { label: '🍳 TAMAGO CRAZE', weights: { salmon: 20, tamago: 60, tuna: 20 } },
+        { label: '🥩 TUNA FEVER',  weights: { salmon: 20, tamago: 20, tuna: 60 } },
+      ];
+      let currentDemandIdx = 0;
+      function getDemandMeta() { return DEMAND_METAS[currentDemandIdx] || DEMAND_METAS[0]; }
+      setInterval(() => {
+        if (state.mode !== 'landscape' || state.cookingOpen) return;
+        currentDemandIdx = (currentDemandIdx + 1) % DEMAND_METAS.length;
+        const dm = getDemandMeta();
+        if (state.landscapeTab === 'shift' || state.landscapeTab === 'factory') {
+          showToast(`📊 MINISTRY DEMAND SHIFT: ${dm.label} (${dm.weights.salmon}% 🍣 / ${dm.weights.tamago}% 🍳 / ${dm.weights.tuna}% 🍙)`);
+        }
+        updateShiftLiveDOM();
+        updateFactoryLiveDOM();
+      }, 38000);
+
+      const randDish = () => {
+        const w = getDemandMeta().weights;
+        const r = Math.random() * (w.salmon + w.tamago + w.tuna);
+        if (r < w.salmon) return 'salmon';
+        if (r < w.salmon + w.tamago) return 'tamago';
+        return 'tuna';
+      };
 
       function getCatName(cat) {
         if (!cat) return 'Cat';
@@ -1006,6 +1075,21 @@
             } catch {}
           }
 
+          if (kind === 'explosion') {
+            noise(0.55, 160, 0.32);
+            tone('sawtooth', 140, 28, 0.52, 0.24);
+            tone('triangle', 90, 22, 0.6, 0.22, 0.05);
+            return;
+          }
+          if (kind === 'sneak') {
+            tone('triangle', 620, 480, 0.09, 0.14);
+            tone('triangle', 740, 560, 0.09, 0.14, 0.11);
+            return;
+          }
+          if (kind === 'whirl') {
+            tone('sine', 340, 820, 0.14, 0.11);
+            return;
+          }
           if (kind === 'meow') {
             const osc = audioCtx.createOscillator();
             const flt = audioCtx.createBiquadFilter();
@@ -1466,24 +1550,25 @@
             const napCount = state.factory.filter(t => t.napCat).length;
             const isRush = state.quota >= 75;
             const capCost = 35 + Math.max(0, state.stockCap - 10) * 5;
+            const dm = getDemandMeta();
             main.innerHTML = `
               <div class="wall" id="shiftWall" style="${isRush ? 'background:#FCE39D;box-shadow:inset 0 0 0 2px var(--alert)' : ''}">
                 <div class="poster" id="shiftPoster" style="${isRush ? 'background:#FFF4E0;border-color:var(--alert)' : ''}">
-                  <small>BRAVE MEW WORLD // FELINOCRACY (${state.unlocked.length}/${CATS.length} CITIZENS)</small>
-                  <strong id="quotaText">${isRush ? `🚨 RUSH HOUR MANDATE — 1.25× TIPS! (QUOTA: ${Math.min(100, Math.round(state.quota))}%)` : `BIG WHISKER IS WATCHING — QUOTA: ${Math.min(100, Math.round(state.quota))}%`}</strong>
+                  <small id="demandMetaText">📊 ${dm.label}: ${dm.weights.salmon}%🍣 / ${dm.weights.tamago}%🍳 / ${dm.weights.tuna}%🍙</small>
+                  <strong id="quotaText">${isRush ? `🚨 RUSH HOUR — 1.25× TIPS! (QUOTA: ${Math.min(100, Math.round(state.quota))}%)` : `BIG WHISKER WATCHES — QUOTA: ${Math.min(100, Math.round(state.quota))}%`}</strong>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
-                  <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:11px">🔥 x0</span>
-                  <button type="button" style="background:#FCE39D;padding:4px 9px;font-size:11px" onclick="openCookbook()">📖 Cookbook</button>
-                  <div class="cctv"><span class="dot"></span>CAM-04 LIVE</div>
+                  <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:13px">🔥 x0</span>
+                  <button type="button" style="background:#FCE39D;padding:6px 10px;font-size:13px;min-height:42px" onclick="openCookbook()">📖 Recipes</button>
                 </div>
               </div>
               <div class="cats-row">
                 ${state.seats.map((s, i) => {
                   const cat = CATS.find(c => c.id === s.catId) || CATS[0];
-                  return `<div class="seat">
-                    <div class="bubble">
-                      <span id="craving-${i}">${pixelDishSVG(s.craving, 26)}</span>
+                  return `<div class="seat" id="seat-${i}">
+                    <div class="bubble ${s.mega ? 'mega-order' : ''}" id="bubble-${i}">
+                      ${s.mega ? '<span class="mega-tag">👑 MEGA 3×</span>' : ''}
+                      <span id="craving-${i}">${pixelDishSVG(s.craving, 28)}</span>
                       <div class="pbar"><div id="pfill-${i}" class="pfill" style="width:${s.patience}%"></div></div>
                     </div>
                     <div id="emote-${i}" class="seat-emote" style="display:none"></div>
@@ -1497,23 +1582,15 @@
                 <div class="belt" id="belt"></div>
                 <div class="caution"></div>
               </div>
-              <div class="controls" style="flex-direction:column;align-items:stretch;gap:6px;background:#E8D8BE">
-                <div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap">
-                  ${[
-                    { id: 'rice', lbl: '🍚 Rice' },
-                    { id: 'salmon', lbl: '🐟 Salmon' },
-                    { id: 'egg', lbl: '🍳 Egg' },
-                    { id: 'tuna', lbl: '🥩 Tuna' },
-                    { id: 'nori', lbl: '🌿 Nori' },
-                  ].map(ing => `<button type="button" id="ingBtn-${ing.id}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${ing.id}')" style="padding:4px 8px;font-size:11px;cursor:grab" onclick="addIngredient('${ing.id}')" title="Drag onto Chef's Mat (or tap) — Cap: ${state.stockCap}">${ing.lbl} (<span id="stk-${ing.id}">${state.stock[ing.id] ?? 0}</span>)</button>`).join('')}
-                  <button type="button" style="background:var(--mint);padding:4px 8px;font-size:10px" onclick="restockAllIngredients()" title="Refill all bowls to max capacity">+ Restock All (🐟 10)</button>
-                  <button type="button" id="capUpBtn" style="background:var(--mustard);padding:4px 7px;font-size:10px" onclick="upgradeStockCap()" title="Increase supply bowl capacity by +5">📦 Cap:${state.stockCap} (+5 🐟${capCost})</button>
-                </div>
-                <div id="prepMatDrop" ondragover="event.preventDefault();this.style.background='#D8EFE2'" ondragleave="this.style.background='#FFFDF9'" ondrop="event.preventDefault();this.style.background='#FFFDF9';addIngredient(event.dataTransfer.getData('text/plain'))" style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#FFFDF9;border:2.5px dashed var(--ink);border-radius:12px;padding:6px 10px;transition:background 0.15s">
-                  <div id="prepMatText" style="font-family:monospace;font-size:11px;font-weight:800">🔪 CHEF'S MAT: Drag ingredients here!</div>
-                  <div style="display:flex;gap:5px">
-                    <button type="button" style="padding:3px 7px;font-size:10px" onclick="clearPrepMat()">Clear</button>
-                    <button type="button" id="cookComboBtn" style="background:var(--salmon);padding:4px 12px;font-size:11px" onclick="cookFromPrepMat()">🔪 COOK!</button>
+              <div class="controls">
+                <div id="prepMatDrop" ondragover="event.preventDefault();this.style.background='#D8EFE2'" ondragleave="this.style.background='#FFFDF9'" ondrop="event.preventDefault();this.style.background='#FFFDF9';addIngredient(event.dataTransfer.getData('text/plain'))" style="display:flex;flex-direction:column;gap:8px;background:#FFFDF9;border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;transition:background 0.15s">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <div id="prepMatText" style="font-family:monospace;font-size:14px;font-weight:900">🔪 CHEF'S MAT: Tap ingredients on the belt!</div>
+                    <button type="button" id="quickDropBtn" style="display:none;background:var(--mint);padding:4px 10px;font-size:12px;min-height:38px" onclick="quickDropBeltIng()">+ Quick Drop</button>
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end">
+                    <button type="button" style="flex:0 0 auto;background:#EFE6D5" onclick="clearPrepMat()">🗑️ Clear</button>
+                    <button type="button" id="cookComboBtn" style="flex:1;background:var(--salmon);font-size:15px" onclick="cookFromPrepMat()">🔪 COOK SUSHI!</button>
                   </div>
                 </div>
               </div>
@@ -1536,10 +1613,11 @@
             ? '🔄 ROTATE: Tap any placed machine or belt to rotate its output arrow 90°.'
             : '🧹 CLEAR: Tap any placed machine or belt to remove & refund 50% Fish-Chips.';
 
+        const dm = getDemandMeta();
         main.innerHTML = `
           <div class="factory-subbar">
-            <span>⚙️ AUTOMATION BACKROOM (7×4) — AUTO-FEEDS KAITEN BELT!</span>
-            <span id="facSentCount" class="pill" style="background:var(--mint)">📤 SENT TO BELT: ${state.factoryProduced}</span>
+            <span id="facDemandMeta">📊 ${dm.label} (${dm.weights.salmon}%🍣/${dm.weights.tamago}%🍳/${dm.weights.tuna}%🍙)</span>
+            <span id="facSentCount" class="pill" style="background:var(--mint)">📤 BELT: ${state.factoryProduced}</span>
           </div>
           <div class="factory-body">
             <div class="factory-left">
@@ -1863,6 +1941,12 @@
           sb.style.display = st >= 2 ? 'inline-block' : 'none';
           sb.textContent = `🔥 x${st} (+${Math.min(100, st * 10)}%)`;
         }
+        const dm = getDemandMeta();
+        const dmEl = document.getElementById('demandMetaText');
+        if (dmEl) dmEl.textContent = `📊 ${dm.label}: ${dm.weights.salmon}%🍣 / ${dm.weights.tamago}%🍳 / ${dm.weights.tuna}%🍙`;
+        const qdBtn = document.getElementById('quickDropBtn');
+        if (qdBtn) qdBtn.style.display = (!state.beltIngs || state.beltIngs.length === 0) ? 'inline-block' : 'none';
+
         const qt = document.getElementById('quotaText');
         const sw = document.getElementById('shiftWall');
         const sp = document.getElementById('shiftPoster');
@@ -1920,33 +2004,41 @@
         }
 
         state.seats.forEach((s, i) => {
+          const seatEl = document.getElementById(`seat-${i}`);
+          const bubbleEl = document.getElementById(`bubble-${i}`);
           const cat = CATS.find(c => c.id === s.catId) || CATS[0];
           const cr = document.getElementById(`craving-${i}`);
           const pf = document.getElementById(`pfill-${i}`);
           const cs = document.getElementById(`catsvg-${i}`);
           const nt = document.getElementById(`nametag-${i}`);
-          if (nt && nt.textContent !== getCatName(cat)) nt.textContent = getCatName(cat);
-          if (cr) {
+          if (seatEl) seatEl.style.opacity = s.empty ? '0.28' : '1';
+          if (bubbleEl) {
+            bubbleEl.className = `bubble ${s.mega ? 'mega-order' : ''}`;
+            bubbleEl.style.visibility = s.empty ? 'hidden' : 'visible';
+          }
+          if (nt) nt.textContent = s.empty ? '(Seat Open)' : getCatName(cat);
+          if (cr && !s.empty) {
             const list = s.cravings && s.cravings.length ? s.cravings : [s.craving];
-            const key = list.join(',');
+            const key = (s.mega ? 'M:' : '') + list.join(',');
             if (cr.dataset.dish !== key) {
               cr.dataset.dish = key;
-              cr.innerHTML = `<span style="display:inline-flex;align-items:center;gap:2px">${list.map(d => pixelDishSVG(d, list.length > 1 ? 21 : 26)).join('')}</span>`;
+              cr.innerHTML = `${s.mega ? '<div class="mega-tag" style="margin-bottom:2px">👑 MEGA 3×</div>' : ''}<span style="display:inline-flex;align-items:center;gap:2px">${list.map(d => pixelDishSVG(d, list.length > 1 ? 22 : 28)).join('')}</span>`;
             }
           }
           if (pf) {
-            pf.style.width = `${s.patience}%`;
+            pf.style.width = `${s.empty ? 0 : s.patience}%`;
             pf.className = `pfill ${s.patience < 28 ? 'low' : s.patience < 55 ? 'mid' : ''}`;
           }
-          const moodKey = `${s.catId}_${s.mood}`;
+          const moodKey = `${s.empty ? 'empty' : s.catId}_${s.mood}`;
           if (cs && cs.dataset.moodKey !== moodKey) {
             cs.dataset.moodKey = moodKey;
-            cs.className = s.mood === 'happy' ? 'mood-happy' : s.mood === 'angry' ? 'mood-angry' : s.mood === 'frustrated' ? 'mood-frustrated' : '';
-            cs.innerHTML = catSVG(cat, s.mood, 108);
+            cs.className = (s.mood === 'happy' || s.mood === 'eating') ? 'mood-happy' : s.mood === 'angry' ? 'mood-angry' : s.mood === 'frustrated' ? 'mood-frustrated' : '';
+            cs.innerHTML = s.empty ? '<div style="height:108px;display:flex;align-items:center;font-size:28px;opacity:0.4">🪑</div>' : catSVG(cat, s.mood, 108);
           }
           const em = document.getElementById(`emote-${i}`);
           if (em) {
-            if (s.mood === 'happy') { em.style.display = 'block'; em.textContent = '♥ YUM!'; }
+            if (s.customEmote) { em.style.display = 'block'; em.textContent = s.customEmote; }
+            else if (s.mood === 'eating' || s.mood === 'happy') { em.style.display = 'block'; em.textContent = '♥ YUM!'; }
             else if (s.mood === 'angry') { em.style.display = 'block'; em.textContent = '💢 HISS!'; }
             else if (s.mood === 'frustrated') { em.style.display = 'block'; em.textContent = '💧 ...'; }
             else { em.style.display = 'none'; }
@@ -2159,6 +2251,23 @@
         showToast(`🐾 ${cat.name} lunged at you! (-${dmg} HP${crit} — purely emotional damage)`);
       };
 
+      window.triggerSpinYeetExplosion = (cat) => {
+        playSfx('explosion');
+        const frame = document.getElementById('frame');
+        if (frame) {
+          frame.classList.remove('mega-shake');
+          void frame.offsetWidth;
+          frame.classList.add('mega-shake');
+          setTimeout(() => frame.classList.remove('mega-shake'), 600);
+        }
+        const ov = document.createElement('div');
+        ov.className = 'explosion-overlay';
+        ov.innerHTML = `<div class="explosion-burst">💥 ✨ 🐾<br><span style="font-size:24px;color:#FFFDF9;text-shadow:2px 2px 0 #4A3728">SPIN-YEET KABOOM!!</span></div>`;
+        document.body.appendChild(ov);
+        setTimeout(() => ov.remove(), 900);
+        showToast(`💥 SPIN-YEET! ${getCatName(cat)} went supersonic & exploded the screen! (0 penalty)`);
+      };
+
       window.startHouseCatInteract = (e, cid) => {
         if (e.button !== undefined && e.button !== 0) return;
         e.preventDefault();
@@ -2175,6 +2284,7 @@
         let lastSquishSound = 0;
         let prevX = e.clientX, prevY = e.clientY, prevT = Date.now();
         let velX = 0, velY = 0;
+        let lastSpinAngle = null, spinSpeed = 0, totalSpinDeg = 0, lastWhirlSound = 0;
 
         el.classList.add('petting');
         playSfx('purr');
@@ -2222,6 +2332,27 @@
             el.style.left = pctX + '%';
             el.style.bottom = pxBottom + 'px';
 
+            // Track circular angular spin velocity around stage center for Spin-a-Cat!
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const ang = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+            if (lastSpinAngle !== null) {
+              let da = ang - lastSpinAngle;
+              if (da > Math.PI) da -= Math.PI * 2;
+              if (da < -Math.PI) da += Math.PI * 2;
+              spinSpeed = spinSpeed * 0.72 + Math.abs(da) * 18;
+              totalSpinDeg += da * (180 / Math.PI) * 2.2;
+              if (spinSpeed > 2.2) {
+                el.style.transform = `scale(1.12) rotate(${Math.round(totalSpinDeg)}deg)`;
+                if (em) em.textContent = spinSpeed > 4.2 ? '😵‍💫 DIZZY!!' : '💫 WHEEE!';
+                if (now - lastWhirlSound > 260) {
+                  lastWhirlSound = now;
+                  playSfx('whirl');
+                }
+              }
+            }
+            lastSpinAngle = ang;
+
             // Anchor squish directly against whichever wall/edge is hit + swap to panicked squished face!
             const hitLeft = rawPctX <= 1;
             const hitRight = rawPctX >= 83;
@@ -2268,14 +2399,18 @@
               const yeetedOut = targetLeft < -15 || targetLeft > 98 || targetBottom > rect.height + 30;
 
               if (yeetedOut) {
-                playSfx('flip');
-                if (em) em.textContent = '🙀 BYEEEE!!';
+                if (spinSpeed > 3.2) {
+                  triggerSpinYeetExplosion(cat);
+                } else {
+                  playSfx('flip');
+                  showToast(`🚀 Yeeted ${getCatName(cat)} out of the house!`);
+                }
+                if (em) em.textContent = spinSpeed > 3.2 ? '💥 KABOOM!!' : '🙀 BYEEEE!!';
                 el.style.transition = 'left 0.55s ease-out, bottom 0.55s ease-out, transform 0.55s ease-out, opacity 0.5s';
                 el.style.left = (targetLeft < 0 ? -45 : targetLeft > 95 ? 125 : targetLeft) + '%';
                 el.style.bottom = Math.min(rect.height + 90, Math.max(10, targetBottom)) + 'px';
-                el.style.transform = `rotate(${velX >= 0 ? 540 : -540}deg) scale(0.6)`;
+                el.style.transform = `rotate(${velX >= 0 ? 720 : -720}deg) scale(0.6)`;
                 el.style.opacity = '0';
-                showToast(`🚀 Yeeted ${getCatName(cat)} out of the house!`);
 
                 setTimeout(() => {
                   const returnSide = targetLeft < 0 ? -25 : 108;
@@ -2485,72 +2620,158 @@
         updateShiftLiveDOM();
       }
 
-      // 1. TRACE THE SHIFTING PATH & AVOID FIRE!
+      // 1. MULTI-CHECKPOINT WINDING FIRE TRACE (STAY ON GREEN PATH — AVOID 🔥 & FLAME VENTS!)
       function startFireTraceGame() {
-        let timeLeft = 6500, burns = 0, dragging = false, pathY = 65, f1x = 120, f2x = 240, dir1 = 1, dir2 = -1;
+        let timeLeft = 9500, burns = 0, dragging = false, stage = 0, done = false;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🔥 Trace the Shifting Path (Avoid Fire!)</strong>
+            <strong>🔥 STAY ON THE GREEN PATH — AVOID 🔥!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Drag from 🟢 START to 🏁 GOAL without touching 🔥!</div>
-          <div class="board" id="traceArena" style="height:150px;touch-action:none;overflow:hidden;padding:0">
-            <div id="safePath" style="position:absolute;left:0;right:0;height:38px;top:56px;background:rgba(200,230,213,0.65);border-y:2px dashed var(--ink);transition:top 0.35s ease"></div>
-            <div style="position:absolute;left:8px;top:58px;font-size:12px;font-weight:900;background:#C8E6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 6px">🟢 START</div>
-            <div id="goalZone" style="position:absolute;right:8px;top:54px;font-size:12px;font-weight:900;background:#FCE39D;border:2px solid var(--ink);border-radius:8px;padding:6px">🏁 GOAL</div>
-            <div id="fire1" style="position:absolute;font-size:24px;left:120px;top:20px;pointer-events:none">🔥</div>
-            <div id="fire2" style="position:absolute;font-size:24px;left:240px;top:95px;pointer-events:none">🔥</div>
-            <div id="tracer" style="position:absolute;left:26px;top:64px;width:22px;height:22px;border-radius:50%;background:var(--salmon);border:2.5px solid var(--ink);pointer-events:none"></div>
+          <div class="mama-shout" id="shout" style="color:#1B5E20">Drag through ⭐ CP1 → ⭐ CP2 → 🏁 GOAL! (Ring is above finger)</div>
+          <div class="board" id="traceArena" style="height:270px;min-height:270px;touch-action:none;overflow:hidden;padding:0;background:#3B2C24">
+            <!-- Winding bright green bordered safe corridor (3 connected segments) -->
+            <div style="position:absolute;left:12px;top:175px;width:42%;height:68px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
+            <div style="position:absolute;left:34%;top:32px;width:32%;height:210px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
+            <div style="position:absolute;left:56%;top:32px;width:41%;height:68px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
+
+            <div style="position:absolute;left:18px;top:194px;font-size:13px;font-weight:900;background:#C8E6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;pointer-events:none">🟢 START</div>
+            <div id="cp1" style="position:absolute;left:44%;top:194px;font-size:14px;font-weight:900;background:#FCE39D;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;pointer-events:none">⭐ CP1</div>
+            <div id="cp2" style="position:absolute;left:44%;top:48px;font-size:14px;font-weight:900;background:#EFE6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;opacity:0.6;pointer-events:none">⭐ CP2</div>
+            <div id="goalZone" style="position:absolute;right:14px;top:48px;font-size:13px;font-weight:900;background:#FCE39D;border:2px solid var(--ink);border-radius:8px;padding:5px 8px;opacity:0.6;pointer-events:none">🏁 GOAL</div>
+
+            <!-- Patrolling fireballs -->
+            <div id="fire1" style="position:absolute;font-size:26px;left:30%;top:160px;pointer-events:none;z-index:5">🔥</div>
+            <div id="fire2" style="position:absolute;font-size:26px;left:64%;top:40px;pointer-events:none;z-index:5">🔥</div>
+            <!-- Telegraphed flame vent in the vertical corridor -->
+            <div id="vent1" style="position:absolute;left:46%;top:116px;font-size:26px;pointer-events:none;z-index:5;opacity:0.35">🕳️</div>
+
+            <!-- Faint finger tether dot + Translucent hollow glowing ring 54px ABOVE finger -->
+            <div id="fingerDot" style="position:absolute;left:36px;top:212px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.45);border:1.5px solid rgba(255,255,255,0.8);pointer-events:none;z-index:7"></div>
+            <div id="tracer" style="position:absolute;left:22px;top:196px;width:30px;height:30px;border-radius:50%;background:rgba(246,168,150,0.18);border:3.5px solid #FFE66D;box-shadow:0 0 12px #FFE66D, inset 0 0 6px #FFE66D;pointer-events:none;z-index:8"></div>
           </div>
         `;
         const arena = document.getElementById('traceArena');
         const tracer = document.getElementById('tracer');
+        const fingerDot = document.getElementById('fingerDot');
         const fire1 = document.getElementById('fire1');
         const fire2 = document.getElementById('fire2');
-        const safePath = document.getElementById('safePath');
+        const vent1 = document.getElementById('vent1');
+        const cp1 = document.getElementById('cp1');
+        const cp2 = document.getElementById('cp2');
+        const goalZone = document.getElementById('goalZone');
         const tFill = document.getElementById('tFill');
-        let f1y = 20, f2y = 100, tick = 0;
+        const shout = document.getElementById('shout');
+
+        let f1y = 140, dir1 = 1, f2y = 20, dir2 = 1, ventState = 'idle', ventTick = 0;
+
+        function resetToStart(reason) {
+          burns++;
+          dragging = false;
+          stage = 0;
+          cp1.style.background = '#FCE39D'; cp1.style.opacity = '1';
+          cp2.style.background = '#EFE6D5'; cp2.style.opacity = '0.6';
+          goalZone.style.opacity = '0.6';
+          tracer.style.left = '22px'; tracer.style.top = '196px';
+          arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+          playSfx('bonk');
+          shout.style.color = '#D93829';
+          shout.textContent = `${reason} Reset to START! (${burns} burns)`;
+        }
+
+        function isOnSafePath(cx, cy, w) {
+          const px = cx / w;
+          const seg1 = px >= 0.02 && px <= 0.48 && cy >= 165 && cy <= 252;
+          const seg2 = px >= 0.32 && px <= 0.68 && cy >= 24 && cy <= 250;
+          const seg3 = px >= 0.54 && px <= 0.98 && cy >= 24 && cy <= 110;
+          return seg1 || seg2 || seg3;
+        }
 
         activeMinigameTimer = setInterval(() => {
-          timeLeft -= 40; tick++;
-          tFill.style.width = Math.max(0, (timeLeft / 6500) * 100) + '%';
-          f1y += dir1 * 4.2; if (f1y > 115 || f1y < 6) dir1 *= -1;
-          f2y += dir2 * 4.8; if (f2y > 115 || f2y < 6) dir2 *= -1;
+          if (done) return;
+          timeLeft -= 40;
+          tFill.style.width = Math.max(0, (timeLeft / 9500) * 100) + '%';
+          f1y += dir1 * 3.2; if (f1y > 235 || f1y < 140) dir1 *= -1;
+          f2y += dir2 * 3.6; if (f2y > 105 || f2y < 12) dir2 *= -1;
           fire1.style.top = f1y + 'px';
           fire2.style.top = f2y + 'px';
-          if (tick % 24 === 0) {
-            pathY = 24 + Math.floor(Math.random() * 72);
-            safePath.style.top = pathY + 'px';
+
+          // Telegraphed flame vent cycle: idle -> warn (0.7s) -> burst (0.8s)
+          ventTick++;
+          if (ventState === 'idle' && ventTick >= 28) {
+            ventState = 'warn'; ventTick = 0;
+            vent1.textContent = '⚠️'; vent1.style.opacity = '1';
+          } else if (ventState === 'warn' && ventTick >= 18) {
+            ventState = 'burst'; ventTick = 0;
+            vent1.textContent = '🔥'; vent1.style.opacity = '1';
+            playSfx('sizzle');
+          } else if (ventState === 'burst' && ventTick >= 20) {
+            ventState = 'idle'; ventTick = 0;
+            vent1.textContent = '🕳️'; vent1.style.opacity = '0.35';
           }
+
           if (timeLeft <= 0) {
+            done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             finishChaosGame('Fire Trace', '🔥', 'Bad');
           }
         }, 40);
 
-        arena.addEventListener('pointerdown', () => { dragging = true; });
+        arena.addEventListener('pointerdown', (e) => {
+          if (done) return;
+          dragging = true;
+          arena.setPointerCapture?.(e.pointerId);
+        });
         window.addEventListener('pointerup', () => { dragging = false; });
         arena.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
+          if (!dragging || done) return;
           const r = arena.getBoundingClientRect();
-          const x = Math.max(10, Math.min(r.width - 26, e.clientX - r.left - 11));
-          // Offset 42px ABOVE finger so your thumb never blocks the fireballs on iOS!
-          const y = Math.max(8, Math.min(r.height - 26, e.clientY - r.top - 48));
-          tracer.style.left = x + 'px';
-          tracer.style.top = y + 'px';
+          const fx = Math.max(10, Math.min(r.width - 10, e.clientX - r.left));
+          const fy = Math.max(10, Math.min(r.height - 10, e.clientY - r.top));
+          fingerDot.style.left = (fx - 5) + 'px';
+          fingerDot.style.top = (fy - 5) + 'px';
 
-          const hitFire = (Math.hypot(x - f1x, y - f1y) < 26) || (Math.hypot(x - f2x, y - f2y) < 26);
-          if (hitFire) {
-            burns++;
-            arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-            document.getElementById('shout').textContent = `🔥 OUCH! SINGED! (${burns} burns)`;
-            tracer.style.left = '26px'; dragging = false;
-          } else if (x > r.width - 68) {
+          // Translucent ring offset 54px ABOVE finger!
+          const cx = Math.max(16, Math.min(r.width - 16, fx));
+          const cy = Math.max(16, Math.min(r.height - 16, fy - 54));
+          tracer.style.left = (cx - 15) + 'px';
+          tracer.style.top = (cy - 15) + 'px';
+
+          if (!isOnSafePath(cx, cy, r.width)) {
+            resetToStart('🚫 OFF THE GREEN PATH!');
+            return;
+          }
+
+          const f1x = r.width * 0.30 + 13, f2x = r.width * 0.64 + 13;
+          const vx = r.width * 0.46 + 13, vy = 128;
+          const hitFire = Math.hypot(cx - f1x, cy - (f1y + 13)) < 25 || Math.hypot(cx - f2x, cy - (f2y + 13)) < 25;
+          const hitVent = ventState === 'burst' && Math.hypot(cx - vx, cy - vy) < 28;
+          if (hitFire || hitVent) {
+            resetToStart(hitVent ? '💥 FLAME VENT BURST!' : '🔥 SINGED BY FIREBALL!');
+            return;
+          }
+
+          if (stage === 0 && cx > r.width * 0.38 && cy > 170) {
+            stage = 1;
+            cp1.style.background = '#76C893';
+            cp2.style.background = '#FCE39D'; cp2.style.opacity = '1';
+            playSfx('ding');
+            shout.style.color = '#1B5E20';
+            shout.textContent = '⭐ CP1 CLEARED! Head UP to ⭐ CP2 (watch the vent!)';
+          } else if (stage === 1 && cx > r.width * 0.36 && cy < 95) {
+            stage = 2;
+            cp2.style.background = '#76C893';
+            goalZone.style.opacity = '1';
+            playSfx('ding');
+            shout.style.color = '#1B5E20';
+            shout.textContent = '⭐ CP2 CLEARED! Dash RIGHT to 🏁 GOAL!';
+          } else if (stage === 2 && cx > r.width - 74 && cy < 105) {
+            done = true;
             dragging = false;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            const q = burns === 0 && timeLeft > 2500 ? 'Perfect' : burns <= 1 ? 'Good' : 'Fair';
+            const q = burns === 0 && timeLeft > 2800 ? 'Perfect' : burns <= 1 ? 'Good' : 'Fair';
             finishChaosGame('Fire Trace', '🔥', q);
           }
         });
@@ -3118,10 +3339,12 @@
         }, 30);
       }
 
-      // 7. MISO STIR-VORTEX! (SWIRL IN A CIRCLE AROUND THE BOWL TO REACH 100% IN 5.5s)
+      // 7. MISO STIR-VORTEX! (TARGET RPM SPEED METER + MID-STIR DIRECTION REVERSALS!)
       function startMisoStirGame() {
-        let timeLeft = 5500, progress = 0, rotation = 0, nextMilestone = 25;
+        let timeLeft = 8000, progress = 0, rotation = 0, nextMilestone = 25;
         let dragging = false, lastAngle = null, done = false;
+        let targetDir = 1; // 1 = clockwise, -1 = counter-clockwise
+        let rpm = 0, dirTimer = 0, spills = 0;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
@@ -3129,16 +3352,25 @@
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Swirl in a circle around the miso bowl to hit 100%!</div>
+          <div class="mama-shout" id="shout" style="color:#1B5E20">↻ STIR CLOCKWISE! Keep RPM in the GREEN zone!</div>
           <div class="board" style="text-align:center">
-            <div id="misoBowl" style="position:relative;width:168px;height:168px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle,#E9B872 0%,#C97B36 62%,#5C3A21 100%);border:6px solid #3D2314;touch-action:none;user-select:none;cursor:grab;display:flex;align-items:center;justify-content:center">
-              <div id="misoSwirl" style="font-size:52px;pointer-events:none;transition:transform 0.04s linear">🌀</div>
-              <div style="position:absolute;bottom:8px;font-size:20px;pointer-events:none">🥣</div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:4px">
+              <span>🐌 CLUMPS</span>
+              <span id="misoDirBadge" style="background:#C8E6D5;border:2px solid var(--ink);border-radius:99px;padding:1px 10px">↻ CLOCKWISE!</span>
+              <span>💥 SPILL!</span>
             </div>
-            <div class="gauge">
+            <div class="gauge" style="height:22px;margin:4px 0 10px">
+              <div style="position:absolute;left:32%;width:40%;top:0;bottom:0;background:#C8E6D5;border-left:2px solid var(--ink);border-right:2px solid var(--ink)"></div>
+              <div class="needle" id="rpmNeedle" style="left:4%"></div>
+            </div>
+            <div id="misoBowl" style="position:relative;width:186px;height:186px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle,#E9B872 0%,#C97B36 62%,#5C3A21 100%);border:6px solid #3D2314;touch-action:none;user-select:none;cursor:grab;display:flex;align-items:center;justify-content:center">
+              <div id="misoSwirl" style="font-size:58px;pointer-events:none;transition:transform 0.04s linear">🌀</div>
+              <div style="position:absolute;bottom:8px;font-size:22px;pointer-events:none">🥣</div>
+            </div>
+            <div class="gauge" style="height:24px;margin:4px 0">
               <div class="charge" id="misoFill" style="background:#E09F3E;width:0%"></div>
             </div>
-            <div id="misoPct" style="font-weight:bold;margin-top:4px">0%</div>
+            <div id="misoPct" style="font-weight:900;font-size:14px;margin-top:2px">0%</div>
           </div>
         `;
         const bowl = document.getElementById('misoBowl');
@@ -3147,6 +3379,8 @@
         const pctEl = document.getElementById('misoPct');
         const shout = document.getElementById('shout');
         const tFill = document.getElementById('tFill');
+        const rpmNeedle = document.getElementById('rpmNeedle');
+        const dirBadge = document.getElementById('misoDirBadge');
 
         const getAngle = (e) => {
           const rect = bowl.getBoundingClientRect();
@@ -3167,22 +3401,16 @@
             if (da > Math.PI) da -= Math.PI * 2;
             if (da < -Math.PI) da += Math.PI * 2;
             const absDa = Math.abs(da);
-            if (absDa > 0.02 && absDa < 1.5) {
-              progress = Math.min(100, progress + absDa * 3.8);
-              rotation += da * (180 / Math.PI);
-              swirl.style.transform = `rotate(${rotation}deg) scale(${1 + progress * 0.0025})`;
-              fill.style.width = progress + '%';
-              pctEl.textContent = Math.floor(progress) + '%';
-              while (progress >= nextMilestone && nextMilestone <= 100) {
-                playSfx('ding');
-                nextMilestone += 25;
-              }
-              if (progress >= 100) {
-                done = true;
-                clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-                const q = timeLeft >= 1800 ? 'Perfect' : 'Good';
-                shout.textContent = q === 'Perfect' ? '🌀 TURBO MISO VORTEX!' : '🌀 Smoothly stirred!';
-                setTimeout(() => finishChaosGame('Miso Stir-Vortex', '🌀', q), 220);
+            if (absDa > 0.015 && absDa < 1.5) {
+              const correctDir = (da * targetDir) > 0;
+              if (correctDir) {
+                rpm = Math.min(100, rpm + absDa * 28);
+                rotation += da * (180 / Math.PI);
+                swirl.style.transform = `rotate(${rotation}deg) scale(${1 + progress * 0.0025})`;
+              } else {
+                rpm = Math.max(0, rpm - 8);
+                shout.style.color = '#D93829';
+                shout.textContent = targetDir === 1 ? '⚠️ WRONG WAY! STIR ↻ CLOCKWISE!' : '⚠️ WRONG WAY! STIR ↺ REVERSE!';
               }
             }
           }
@@ -3195,8 +3423,50 @@
         activeMinigameTimer = setInterval(() => {
           if (done) return;
           timeLeft -= 40;
-          tFill.style.width = Math.max(0, (timeLeft / 5500) * 100) + '%';
-          if (timeLeft <= 0) {
+          dirTimer += 40;
+          rpm = Math.max(0, rpm - 2.6);
+          rpmNeedle.style.left = Math.min(94, Math.max(2, rpm)) + '%';
+          tFill.style.width = Math.max(0, (timeLeft / 8000) * 100) + '%';
+
+          // Mid-stir direction reversal every 2.6s
+          if (dirTimer >= 2600) {
+            dirTimer = 0;
+            targetDir *= -1;
+            playSfx('ding');
+            dirBadge.textContent = targetDir === 1 ? '↻ CLOCKWISE!' : '↺ REVERSE!';
+            dirBadge.style.background = targetDir === 1 ? '#C8E6D5' : '#FCE39D';
+            shout.style.color = '#9A6300';
+            shout.textContent = targetDir === 1 ? '🔄 SWITCH! STIR ↻ CLOCKWISE!' : '🔄 SWITCH! STIR ↺ REVERSE!';
+          }
+
+          if (rpm >= 32 && rpm <= 74) {
+            progress = Math.min(100, progress + 1.05);
+          } else if (rpm > 78) {
+            spills++;
+            progress = Math.max(0, progress - 0.65);
+            if (spills % 8 === 1) {
+              bowl.classList.remove('shake'); void bowl.offsetWidth; bowl.classList.add('shake');
+              shout.style.color = '#D93829';
+              shout.textContent = '💥 TOO FAST! MISO SPILLING!';
+            }
+          } else if (rpm < 15 && progress > 5) {
+            progress = Math.max(0, progress - 0.25);
+          }
+
+          fill.style.width = progress + '%';
+          pctEl.textContent = Math.floor(progress) + '%';
+          while (progress >= nextMilestone && nextMilestone <= 100) {
+            playSfx('ding');
+            nextMilestone += 25;
+          }
+          if (progress >= 100) {
+            done = true;
+            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            const q = spills <= 10 && timeLeft >= 1500 ? 'Perfect' : 'Good';
+            shout.style.color = '#1B5E20';
+            shout.textContent = q === 'Perfect' ? '🌀 MASTER MISO VORTEX!' : '🌀 Smoothly stirred!';
+            setTimeout(() => finishChaosGame('Miso Stir-Vortex', '🌀', q), 220);
+          } else if (timeLeft <= 0) {
             done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             const q = progress >= 60 ? 'Fair' : 'Bad';
@@ -3298,8 +3568,10 @@
         { dishId: 'salmon', name: 'Salmon Nigiri', combo: ['rice', 'salmon'], unlockAt: 0, tier: 'Starter', desc: 'Classic state-approved salmon over rice.' },
         { dishId: 'tamago', name: 'Tamago Block',  combo: ['rice', 'egg', 'nori'], unlockAt: 0, tier: 'Starter', desc: 'Sweet egg brick bound in regulation nori.' },
         { dishId: 'tuna',   name: 'Tuna Maki',     combo: ['rice', 'tuna', 'nori'], unlockAt: 0, tier: 'Starter', desc: 'Tightly rolled tuna maki.' },
-        { dishId: 'salmon', name: 'Double-Cut Executive Salmon', combo: ['rice', 'salmon', 'salmon'], unlockAt: 3, tier: 'Harder (3 Perfects)', desc: 'Higher-difficulty double salmon! +40% bonus Fish-Chips.', hardBias: true },
-        { dishId: 'tuna',   name: 'Politburo Deluxe Roll', combo: ['rice', 'tuna', 'salmon'], unlockAt: 6, tier: 'Master (6 Perfects)', desc: 'Elite two-fish roll! High difficulty & huge payout.', hardBias: true },
+        { dishId: 'salmon', name: 'Double-Meat Salmon', combo: ['rice', 'salmon', 'salmon'], unlockAt: 0, tier: 'Double-Filling (Harder)', desc: 'Double-meat salmon! Triggers Medium/Hard minigame for +40% Fish-Chips.', hardBias: true },
+        { dishId: 'tamago', name: 'Double-Egg Tamago', combo: ['rice', 'egg', 'egg'], unlockAt: 0, tier: 'Double-Filling (Harder)', desc: 'Double-egg tower! Triggers Medium/Hard minigame for +40% Fish-Chips.', hardBias: true },
+        { dishId: 'tuna',   name: 'Double-Tuna Executive', combo: ['rice', 'tuna', 'tuna'], unlockAt: 0, tier: 'Double-Filling (Harder)', desc: 'Double ruby tuna! Triggers Medium/Hard minigame for +40% Fish-Chips.', hardBias: true },
+        { dishId: 'tuna',   name: 'Politburo Deluxe Roll', combo: ['rice', 'tuna', 'salmon'], unlockAt: 3, tier: 'Master (3 Perfects)', desc: 'Elite two-fish roll! High difficulty & huge payout.', hardBias: true },
       ];
 
       let prepMat = [];
@@ -3355,18 +3627,27 @@
         if (!state.beltIngs) return;
         const idx = state.beltIngs.findIndex(b => b.uid === uid);
         if (idx === -1) return;
-        const [item] = state.beltIngs.splice(idx, 1);
-        if ((state.stock[item.ingId] ?? 0) < state.stockCap) {
-          state.stock[item.ingId] = (state.stock[item.ingId] ?? 0) + 1;
-          playSfx('ding');
-          showToast(`📥 Grabbed fresh ${item.ingId} off the belt!`);
-          updateStockUI();
-        } else {
-          state.quota = Math.max(0, state.quota - 4);
+        if (prepMat.length >= 3) {
           playSfx('bonk');
-          showToast(`⚠️ ${item.ingId} bowl full! MINISTRY WASTE VIOLATION (-4% Quota)`);
+          showToast('🔪 Chef\'s Mat is full (max 3)! Tap COOK SUSHI or Clear.');
+          return;
         }
+        const [item] = state.beltIngs.splice(idx, 1);
+        prepMat.push(item.ingId);
+        playSfx('ding');
+        updatePrepMatUI();
         saveState();
+        updateShiftLiveDOM();
+      };
+
+      window.quickDropBeltIng = () => {
+        if (!state.beltIngs) state.beltIngs = [];
+        const ingKeys = ['rice', 'salmon', 'egg', 'tuna', 'nori'];
+        ingKeys.forEach((ingId, i) => {
+          state.beltIngs.push({ uid: 'qd-' + Date.now() + '-' + i, ingId, x: 4 + i * 11 });
+        });
+        playSfx('ding');
+        showToast('📦 Emergency Factory Drop sent onto the belt!');
         updateShiftLiveDOM();
       };
 
@@ -3587,8 +3868,11 @@
         const cutEl = document.getElementById('movingCut');
         const banner = content.querySelector('.mama-banner strong');
 
+        let currentAngle = 0;
         function moveLine() {
-          cutEl.style.left = (10 + Math.floor(Math.random() * 76)) + '%';
+          currentAngle = Math.floor(Math.random() * 65) - 32; // -32deg to +32deg
+          cutEl.style.left = (12 + Math.floor(Math.random() * 72)) + '%';
+          cutEl.style.transform = `rotate(${currentAngle}deg)`;
           cutEl.style.opacity = '1';
           cutEl.style.pointerEvents = 'auto';
           lineVisible = true;
@@ -3630,10 +3914,11 @@
           fishBlock.classList.remove('shake'); void fishBlock.offsetWidth; fishBlock.classList.add('shake');
           const fx = document.createElement('div');
           fx.className = 'slash-fx'; fx.style.left = cutEl.style.left;
+          fx.style.transform = `rotate(${currentAngle}deg)`;
           fishBlock.appendChild(fx); setTimeout(() => fx.remove(), 300);
-          // Leave a permanent physical cut seam splitting the salmon fillet!
+          // Leave a permanent physical angled cut seam splitting the salmon fillet!
           const seam = document.createElement('div');
-          seam.style.cssText = `position:absolute;top:-3px;bottom:-3px;left:${cutEl.style.left};width:5px;background:#EFE4D2;border-left:2px solid #4A3728;border-right:2px solid #4A3728;pointer-events:none;transition:width 0.2s ease`;
+          seam.style.cssText = `position:absolute;top:-6px;bottom:-6px;left:${cutEl.style.left};width:5px;background:#EFE4D2;border-left:2px solid #4A3728;border-right:2px solid #4A3728;pointer-events:none;transform:rotate(${currentAngle}deg);transform-origin:center center;transition:width 0.2s ease`;
           fishBlock.appendChild(seam);
           requestAnimationFrame(() => { seam.style.width = '9px'; });
           fishBlock.style.width = (250 + hits * 8) + 'px';
@@ -3835,19 +4120,28 @@
       }
 
       function startTunaStep2(dish, placePts) {
-        let progress = 0, dragging = false, lastY = 0, timeLeft = 6000, isRed = false, rips = 0;
-        let lightTimer = null;
+        let progress = 0, dragging = false, lastY = 0, timeLeft = 8500, isRed = false, rips = 0;
+        let lastRollTime = Date.now();
+        let lightTimeout = null, done = false;
+        const bossCat = CATS.find(c => c.id === 'albus') || CATS[0];
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🍙 STEP 2/2: Controlled Bamboo Roll!</strong>
+            <strong>🍙 SQUID-CAT: Red Light / Green Light Roll!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout" style="color:#2E7D32">🟢 ROLL UP ↑ (STOP when RED!)</div>
-          <div class="board">
+          <div class="mama-shout" id="shout" style="color:#1B5E20">🟢 GREEN LIGHT! Roll firmly UP ↑</div>
+          <div class="board" style="padding:10px">
+            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;position:relative">
+              <div id="squidCatWrap" style="transition:transform 0.18s ease, filter 0.18s ease;transform:scaleX(-1);filter:brightness(0.8);position:relative">
+                ${catSVG(bossCat, 'waiting', 82)}
+                <div id="squidEyes" style="display:none;position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:18px;letter-spacing:4px;filter:drop-shadow(0 0 6px #FF1E1E)">🔴🔴</div>
+              </div>
+              <div id="squidStatus" class="pill" style="background:#C8E6D5;font-size:13px">🟢 BACK TURNED</div>
+            </div>
             <div class="roll-mat" id="rollMat">
-              <div class="roll-log" id="rollLog">🍣 DRAG UP ↑ — 0%</div>
+              <div class="roll-log" id="rollLog">🍣 ROLL UP ↑ — 0%</div>
             </div>
           </div>
         `;
@@ -3855,24 +4149,64 @@
         const log = document.getElementById('rollLog');
         const tFill = document.getElementById('tFill');
         const shout = document.getElementById('shout');
+        const squidWrap = document.getElementById('squidCatWrap');
+        const squidEyes = document.getElementById('squidEyes');
+        const squidStatus = document.getElementById('squidStatus');
 
-        lightTimer = setInterval(() => {
-          isRed = !isRed;
-          if (isRed) {
-            shout.textContent = '🔴 HOLD STILL! NORI WILL RIP!';
-            shout.style.color = '#D94336'; mat.style.borderColor = '#D94336';
-          } else {
-            shout.textContent = '🟢 ROLL UP ↑';
-            shout.style.color = '#2E7D32'; mat.style.borderColor = '#4A3728';
-          }
-        }, 950);
+        function scheduleLight() {
+          if (done) return;
+          const dur = isRed ? (900 + Math.random() * 650) : (1200 + Math.random() * 850);
+          lightTimeout = setTimeout(() => {
+            if (done) return;
+            if (!isRed) {
+              // Brief ear-twitch warning before snapping forward!
+              squidStatus.textContent = '⚠️ *EAR TWITCH!*';
+              squidStatus.style.background = '#FCE39D';
+              squidWrap.style.transform = 'scaleX(-1) rotate(-8deg)';
+              lightTimeout = setTimeout(() => {
+                if (done) return;
+                isRed = true;
+                squidWrap.style.transform = 'scaleX(1) scale(1.08)';
+                squidWrap.style.filter = 'none';
+                squidEyes.style.display = 'block';
+                squidStatus.textContent = '🔴 RED LIGHT!';
+                squidStatus.style.background = '#F6A896';
+                shout.textContent = '🔴 FREEZE! BIG WHISKER IS STARING!';
+                shout.style.color = '#D93829';
+                mat.style.borderColor = '#D93829';
+                playSfx('hiss');
+                scheduleLight();
+              }, 380);
+            } else {
+              isRed = false;
+              squidWrap.style.transform = 'scaleX(-1)';
+              squidWrap.style.filter = 'brightness(0.8)';
+              squidEyes.style.display = 'none';
+              squidStatus.textContent = '🟢 BACK TURNED';
+              squidStatus.style.background = '#C8E6D5';
+              shout.textContent = '🟢 GREEN LIGHT! Roll firmly UP ↑';
+              shout.style.color = '#1B5E20';
+              mat.style.borderColor = '#4A3728';
+              scheduleLight();
+            }
+          }, dur);
+        }
+        scheduleLight();
 
         activeMinigameTimer = setInterval(() => {
+          if (done) return;
           timeLeft -= 50;
-          tFill.style.width = Math.max(0, (timeLeft / 6000) * 100) + '%';
+          tFill.style.width = Math.max(0, (timeLeft / 8500) * 100) + '%';
+          // Slight unroll slip-back if you pause too long during Green Light
+          if (!isRed && Date.now() - lastRollTime > 650 && progress > 4 && progress < 100) {
+            progress = Math.max(0, progress - 0.55);
+            log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
+            log.textContent = `🍣 SLIPPING — ${Math.round(progress)}%`;
+          }
           if (timeLeft <= 0) {
+            done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(lightTimer);
+            clearTimeout(lightTimeout);
             showMamaStamp(dish, progress >= 60 ? 'Fair' : 'Bad');
           }
         }, 50);
@@ -3880,21 +4214,26 @@
         mat.addEventListener('pointerdown', (e) => { dragging = true; lastY = e.clientY; });
         window.addEventListener('pointerup', () => { dragging = false; });
         mat.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
+          if (!dragging || done) return;
           const dy = lastY - e.clientY;
-          if (dy > 2) {
+          if (dy > 4) {
             if (isRed) {
               rips++;
+              progress = Math.max(0, progress - 8);
               mat.classList.remove('shake'); void mat.offsetWidth; mat.classList.add('shake');
-              shout.textContent = '💥 RIPPED THE NORI! STOP DRAGGING!';
+              playSfx('bonk');
+              shout.textContent = `💥 CAUGHT MOVING! (-8% progress, ${rips} rips)`;
+              log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
             } else {
-              progress = Math.min(100, progress + dy * 0.92);
-              log.style.transform = `translateY(${-progress * 0.72}px) scaleY(${1 + progress * 0.003})`;
+              lastRollTime = Date.now();
+              progress = Math.min(100, progress + dy * 0.68);
+              log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
               log.textContent = `🍣 ROLLING — ${Math.round(progress)}%`;
               if (progress >= 100) {
+                done = true;
                 dragging = false;
                 clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-                clearInterval(lightTimer);
+                clearTimeout(lightTimeout);
                 const rollPts = rips === 0 ? 2 : rips <= 2 ? 1 : 0;
                 const total = placePts + rollPts;
                 showMamaStamp(dish, total >= 4 ? 'Perfect' : total === 3 ? 'Good' : total >= 1 ? 'Fair' : 'Bad');
@@ -3964,16 +4303,37 @@
           if (p.x > 104) continue;
           let eaten = false;
           state.seats.forEach((s, i) => {
-            if (!eaten && Math.abs(p.x - seatX[i]) < 3.6 && s.mood !== 'happy') {
+            if (!eaten && !s.empty && Math.abs(p.x - seatX[i]) < 3.6 && s.mood !== 'eating' && s.mood !== 'happy') {
               const list = (s.cravings && s.cravings.length) ? s.cravings : [s.craving];
               const matchIdx = list.indexOf(p.dishId);
-              if (matchIdx === -1) return;
+
+              // 👀 Cheeky Order Stealing: occasionally an upstream cat swipes a plate meant for a downstream cat!
+              if (matchIdx === -1) {
+                const victim = state.seats.find((other, oi) => oi > i && !other.empty && ((other.cravings && other.cravings.includes(p.dishId)) || other.craving === p.dishId));
+                if (victim && Math.random() < 0.08) {
+                  eaten = true;
+                  playSfx('sneak');
+                  s.mood = 'eating';
+                  s.customEmote = '👀 YOINK!';
+                  s.timer = 26;
+                  const cry = Math.random() < 0.5;
+                  victim.mood = cry ? 'frustrated' : 'angry';
+                  victim.customEmote = cry ? '😭 MY SUSHI!' : '💢 HISS!';
+                  victim.timer = 30;
+                  const thiefCat = CATS.find(c => c.id === s.catId) || CATS[0];
+                  showToast(`👀 ${getCatName(thiefCat)} STOLE a sushi plate off the belt!`);
+                  saveState();
+                }
+                return;
+              }
+
               eaten = true;
               const qMult = p.quality === 'Perfect' ? 2.0 : p.quality === 'Good' ? 1.4 : p.quality === 'Fair' ? 1.0 : 0.5;
               const dishBuff = sumBuff(p.dishId);
               const artisanBuff = (p.quality === 'Perfect' || p.quality === 'Good') ? sumBuff('artisan') : 0;
               const rushMult = state.quota >= 75 ? 1.25 : 1.0;
-              const totalMult = qMult * rushMult * (1 + sumBuff('all') + dishBuff + artisanBuff + sanctuaryBonus);
+              const megaMult = s.mega ? 3.0 : 1.0;
+              const totalMult = qMult * rushMult * megaMult * (1 + sumBuff('all') + dishBuff + artisanBuff + sanctuaryBonus);
 
               if (p.quality === 'Bad') {
                 if ((state.streak || 0) >= 2) showToast(`💔 x${state.streak} Streak broken by a Bad dish!`);
@@ -3988,10 +4348,22 @@
                 if (state.streak >= 3) playSfx('ding');
               }
               const streakMult = 1 + Math.min(1.0, (state.streak || 0) * 0.10);
-              state.chips += Math.max(1, Math.round(DISHES[p.dishId].price * totalMult * streakMult));
+              const earned = Math.max(1, Math.round(DISHES[p.dishId].price * totalMult * streakMult));
+              state.chips += earned;
+
+              // Floating +🐟 SERVED! badge above the seat
+              const seatEl = document.getElementById(`seat-${i}`);
+              if (seatEl) {
+                const badge = document.createElement('div');
+                badge.className = 'served-float';
+                badge.textContent = `+🐟${earned} ✓ SERVED!`;
+                seatEl.appendChild(badge);
+                setTimeout(() => badge.remove(), 1250);
+              }
+              playSfx('purr');
 
               const baseQuota = p.quality === 'Perfect' ? 22 : p.quality === 'Good' ? 16 : p.quality === 'Fair' ? 10 : 4;
-              state.quota += Math.round(baseQuota * (1 + sumBuff('quota')));
+              state.quota += Math.round(baseQuota * (s.mega ? 1.5 : 1) * (1 + sumBuff('quota')));
               if (state.quota >= 100) {
                 state.quota -= 100;
                 state.vouchers++;
@@ -4001,22 +4373,34 @@
               state.needs.fed = Math.min(100, state.needs.fed + 2.5);
               bumpMemo('memo_serve', 1);
 
-              // Satisfy this craving; during Rush Hour (75%+ quota), next order requests 2 sushi at once!
+              // Satisfy this craving; roll normal, double-order, or golden 👑 MEGA ORDER!
               list.splice(matchIdx, 1);
               if (list.length > 0) {
                 s.cravings = list;
                 s.craving = list[0];
-                s.patience = Math.min(100, s.patience + 30);
+                s.patience = Math.min(100, s.patience + 35);
+                s.mood = 'eating';
+                s.customEmote = null;
+                s.timer = 18;
               } else {
                 if (Math.random() < 0.42 && state.unlocked.length > 0) {
                   s.catId = state.unlocked[Math.floor(Math.random() * state.unlocked.length)];
                 }
-                const nextList = state.quota >= 75 ? [randDish(), randDish()] : [randDish()];
+                const isMega = Math.random() < 0.14;
+                const isDouble = !isMega && (state.quota >= 75 || Math.random() < 0.25);
+                const nextList = isMega
+                  ? [randDish(), randDish(), randDish()]
+                  : isDouble
+                    ? (() => { const d = randDish(); return [d, d]; })()
+                    : [randDish()];
+                s.mega = isMega;
                 s.cravings = nextList;
                 s.craving = nextList[0];
-                s.patience = p.quality === 'Bad' ? 38 : (82 + Math.floor(Math.random() * 19));
-                s.mood = p.quality === 'Bad' ? 'angry' : 'happy';
-                s.timer = 38 + Math.floor(Math.random() * 28);
+                s.patience = p.quality === 'Bad' ? 38 : (isMega ? 100 : (82 + Math.floor(Math.random() * 19)));
+                s.mood = p.quality === 'Bad' ? 'angry' : 'eating';
+                s.customEmote = null;
+                s.timer = 32 + Math.floor(Math.random() * 20);
+                if (isMega) showToast('👑 GOLDEN MEGA ORDER! 3× Fish-Chips!');
               }
               saveState();
             }
@@ -4026,10 +4410,38 @@
         state.plates = nextPlates;
 
         state.seats.forEach(s => {
-          if (s.timer > 0) { s.timer--; if (s.timer === 0) s.mood = 'waiting'; }
-          else {
-            s.patience = Math.max(5, s.patience - 0.18 * (1 - patienceSlow));
-            if (s.patience < 22) s.mood = 'angry';
+          if (s.empty) {
+            if (s.respawnTimer > 0) {
+              s.respawnTimer--;
+            } else {
+              s.empty = false;
+              s.catId = state.unlocked[Math.floor(Math.random() * state.unlocked.length)] || 'mochi';
+              const nextD = randDish();
+              s.mega = false;
+              s.cravings = [nextD];
+              s.craving = nextD;
+              s.patience = 90;
+              s.mood = 'waiting';
+              s.customEmote = null;
+            }
+            return;
+          }
+          if (s.timer > 0) {
+            s.timer--;
+            if (s.timer === 0) { s.mood = 'waiting'; s.customEmote = null; }
+          } else {
+            s.patience = Math.max(0, s.patience - 0.18 * (1 - patienceSlow));
+            if (s.patience <= 0) {
+              // Cat storms off at 0% patience!
+              const cat = CATS.find(c => c.id === s.catId) || CATS[0];
+              state.quota = Math.max(0, state.quota - 5);
+              playSfx('hiss');
+              showToast(`💢 ${getCatName(cat)} *storms out*! (-5% Quota)`);
+              s.empty = true;
+              s.mega = false;
+              s.respawnTimer = 22; // ~2 seconds at 90ms tick
+              saveState();
+            } else if (s.patience < 22) s.mood = 'angry';
             else if (s.patience < 48) s.mood = 'frustrated';
             else s.mood = 'waiting';
           }
@@ -4073,7 +4485,7 @@
               const tIdx = target.y * FCOLS + target.x;
               const ok =
                 target.machine === 'belt' ||
-                (target.machine === 'chute' && !t.holding.startsWith('raw_')) ||
+                target.machine === 'chute' ||
                 (target.machine === 'bot_slicer' && t.holding === 'raw_salmon') ||
                 (target.machine === 'bot_press'  && t.holding === 'raw_egg') ||
                 (target.machine === 'bot_roller' && t.holding === 'raw_tuna');
