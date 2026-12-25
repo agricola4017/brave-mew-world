@@ -439,8 +439,10 @@
         border-radius: 18px; display: flex; align-items: center; justify-content: space-around;
         position: relative;
       }
+      .belt { height: 86px !important; }
+      .controls button { min-height: 44px; font-size: 13px; padding: 6px 10px; }
       .cut-btn {
-        width: 44px; height: 104px; display: flex; align-items: center; justify-content: center;
+        width: 58px; height: 112px; display: flex; align-items: center; justify-content: center;
         background: transparent; border: none; box-shadow: none; padding: 0;
       }
       .cut-btn span {
@@ -1484,7 +1486,7 @@
                       <div class="pbar"><div id="pfill-${i}" class="pfill" style="width:${s.patience}%"></div></div>
                     </div>
                     <div id="emote-${i}" class="seat-emote" style="display:none"></div>
-                    <div id="catsvg-${i}">${catSVG(cat, s.mood, 80)}</div>
+                    <div id="catsvg-${i}">${catSVG(cat, s.mood, 108)}</div>
                     <span class="nametag" id="nametag-${i}">${getCatName(cat)}</span>
                   </div>`;
                 }).join('')}
@@ -1900,18 +1902,18 @@
                     ? '<span class="plate-fx">💨</span>'
                     : '';
               const autoTag = p.auto ? '<span class="auto-badge">⚙️</span>' : '';
-              return `<div class="plate ${p.quality}" style="left:${p.x}%" title="${p.quality}${p.auto ? ' (Factory Auto)' : ''}">${pixelDishSVG(p.dishId, 32)}${fx}${autoTag}</div>`;
+              return `<div class="plate ${p.quality}" style="left:${p.x}%" title="${p.quality}${p.auto ? ' (Factory Auto)' : ''}">${pixelDishSVG(p.dishId, 46)}${fx}${autoTag}</div>`;
             })
             .join('');
           const sleeperHtml = state.beltSleeper ? (() => {
             const sc = CATS.find(c => c.id === state.beltSleeper.catId) || CATS[0];
-            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:1px 6px" onclick="wakeBeltSleeper()" title="Tap to pet sleeping cat off the belt (+5 🐟)!">
-              ${catSVG(sc, 'sleeping', 40)}<span class="plate-fx">zZz</span>
+            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:4px 10px" onclick="wakeBeltSleeper()" title="Tap to pet sleeping cat off the belt (+5 🐟)!">
+              ${catSVG(sc, 'sleeping', 54)}<span class="plate-fx">zZz</span>
             </div>`;
           })() : '';
           const ingIcons = { rice: '🍚', salmon: '🐟', egg: '🍳', tuna: '🥩', nori: '🌿' };
           const beltIngsHtml = (state.beltIngs || []).map(bi =>
-            `<div class="plate" style="left:${bi.x}%;background:#E8F5E9;cursor:pointer;z-index:5;padding:2px 8px;font-size:18px" onclick="grabBeltIngredient('${bi.uid}')" title="Tap to grab ${bi.ingId} off the belt!">${ingIcons[bi.ingId] || '🐟'}<span class="auto-badge">📥</span></div>`
+            `<div class="plate" style="left:${bi.x}%;background:#E8F5E9;cursor:pointer;z-index:5;padding:6px 14px;font-size:24px" onclick="grabBeltIngredient('${bi.uid}')" title="Tap to grab ${bi.ingId} off the belt!">${ingIcons[bi.ingId] || '🐟'}<span class="auto-badge">📥</span></div>`
           ).join('');
           belt.innerHTML = platesHtml + beltIngsHtml + sleeperHtml;
         }
@@ -1939,7 +1941,7 @@
           if (cs && cs.dataset.moodKey !== moodKey) {
             cs.dataset.moodKey = moodKey;
             cs.className = s.mood === 'happy' ? 'mood-happy' : s.mood === 'angry' ? 'mood-angry' : s.mood === 'frustrated' ? 'mood-frustrated' : '';
-            cs.innerHTML = catSVG(cat, s.mood, 80);
+            cs.innerHTML = catSVG(cat, s.mood, 108);
           }
           const em = document.getElementById(`emote-${i}`);
           if (em) {
@@ -2472,7 +2474,8 @@
           if (!dragging) return;
           const r = arena.getBoundingClientRect();
           const x = Math.max(10, Math.min(r.width - 26, e.clientX - r.left - 11));
-          const y = Math.max(8, Math.min(r.height - 26, e.clientY - r.top - 11));
+          // Offset 42px ABOVE finger so your thumb never blocks the fireballs on iOS!
+          const y = Math.max(8, Math.min(r.height - 26, e.clientY - r.top - 48));
           tracer.style.left = x + 'px';
           tracer.style.top = y + 'px';
 
@@ -2509,6 +2512,11 @@
             <div id="roadItems"></div>
             <div id="kart" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:28px;transition:left 0.1s">🏎️</div>
           </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
+            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='0'">⬅️ Left</button>
+            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='1'">⬆️ Mid</button>
+            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='2'">➡️ Right</button>
+          </div>
         `;
         const road = document.getElementById('road');
         const kart = document.getElementById('kart');
@@ -2527,6 +2535,10 @@
         road.addEventListener('pointermove', (e) => { if (e.buttons) steer(e); });
 
         activeMinigameTimer = setInterval(() => {
+          if (kart.dataset.lane !== undefined) {
+            lane = Number(kart.dataset.lane);
+            kart.style.left = laneX[lane] + '%';
+          }
           timeLeft -= 45; tick++;
           tFill.style.width = Math.max(0, (timeLeft / 6500) * 100) + '%';
           if (tick % 11 === 0) {
