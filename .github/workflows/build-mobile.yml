@@ -64,9 +64,9 @@ jobs:
       - name: Build Unsigned iOS IPA
         working-directory: brave-meow-world/ios/App
         run: |
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build CONFIGURATION_BUILD_DIR=./build
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath ./DerivedData CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
-          cp -r ./build/App.app Payload/
+          cp -r ./DerivedData/Build/Products/Release-iphoneos/App.app Payload/
           zip -r brave-meow-world-ios-unsigned.ipa Payload
       - name: Upload iOS Unsigned IPA
         uses: actions/upload-artifact@v4
