@@ -180,6 +180,25 @@
         border-radius: 99px; padding: 2px 9px; font-family: "Courier New", monospace; font-size: 12px; font-weight: 800;
       }
 
+      .shop-sign {
+        align-self: center;
+        margin: 6px auto 2px;
+        display: flex; align-items: center; gap: 8px;
+        padding: 6px 16px;
+        background: linear-gradient(180deg, #F7E7C6, #EED6A6);
+        border: 3px solid var(--ink); border-radius: 10px;
+        box-shadow: 0 3px 0 var(--ink);
+        font-family: monospace; font-weight: 900; font-size: 14px; letter-spacing: 0.5px;
+        color: var(--ink);
+        position: relative;
+      }
+      .shop-sign::before, .shop-sign::after {
+        content: ''; position: absolute; top: -10px; width: 3px; height: 10px; background: var(--ink);
+      }
+      .shop-sign::before { left: 22%; }
+      .shop-sign::after { right: 22%; }
+      .shop-sign .paw { font-size: 16px; }
+      .shop-sign .lantern { font-size: 16px; filter: drop-shadow(0 0 6px #F6C453); }
       .belt-wrap {
         flex: 0 0 20%;
         display: flex; flex-direction: column; justify-content: center;
@@ -678,7 +697,10 @@
     <div id="toast" class="toast"></div>
 
     <script>
-      const SAVE_KEY = 'brave_mew_world_playtest_v3';
+      const SAVE_VERSION = 4;
+      const SAVE_KEY = 'brave_mew_world_playtest_v4';
+      const LEGACY_SAVE_KEYS = ['brave_mew_world_playtest_v3'];
+      const BACKUP_KEY = 'brave_mew_world_playtest_backup';
 
       const DISHES = {
         salmon: { id: 'salmon', name: 'Salmon Nigiri', emoji: '🍣', price: 18, color: '#F6A896' },
@@ -815,11 +837,29 @@
         rollingCapsule: false,
       };
 
+      // Finds the newest save we can read. Handles the current wrapped format,
+      // the older flat format, and previous key names, so updates never orphan a save.
+      function readSaveObject() {
+        for (const key of [SAVE_KEY, ...LEGACY_SAVE_KEYS]) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return parsed.saveVersion ? parsed.data : parsed;
+            }
+          } catch (e) {
+            // Keep the unreadable copy so nothing is lost, then fall through to older keys.
+            try { localStorage.setItem(key + '_corrupt_' + Date.now(), raw); } catch (_) {}
+          }
+        }
+        return null;
+      }
+
       function loadState() {
         try {
-          const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(defaultState));
-          const parsed = JSON.parse(raw);
+          const parsed = readSaveObject();
+          if (!parsed) return JSON.parse(JSON.stringify(defaultState));
           return {
             ...JSON.parse(JSON.stringify(defaultState)),
             ...parsed,
@@ -861,8 +901,30 @@
             customNames: state.customNames,
             metrics: state.metrics,
           };
-          localStorage.setItem(SAVE_KEY, JSON.stringify(toSave));
-        } catch (e) {}
+          const payload = JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: Date.now(), data: toSave });
+          const prev = localStorage.getItem(SAVE_KEY);
+          // Keep one older copy as a safety net, refreshed at most every 5 minutes.
+          if (prev && prev !== payload && Date.now() - lastBackupAt > 5 * 60 * 1000) {
+            localStorage.setItem(BACKUP_KEY, prev);
+            lastBackupAt = Date.now();
+          }
+          if (prev !== payload) localStorage.setItem(SAVE_KEY, payload);
+          saveFailed = false;
+        } catch (e) {
+          saveFailed = true;
+        }
+      }
+
+      // Automatic saving: periodic, plus whenever the app is backgrounded or closed.
+      let lastBackupAt = 0;
+      let saveFailed = false;
+      setInterval(saveState, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveState();
+      });
+      window.addEventListener('pagehide', saveState);
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
       }
 
       window.exportSaveData = () => {
@@ -881,7 +943,8 @@
         try {
           const parsed = JSON.parse(input.trim());
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-          localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+          const data = parsed.saveVersion ? parsed.data : parsed;
+          localStorage.setItem(SAVE_KEY, JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: Date.now(), data }));
           state = loadState();
           renderScreen();
           showToast('📥 Save imported successfully!');
@@ -1561,6 +1624,11 @@
                   <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:13px">🔥 x0</span>
                   <button type="button" style="background:#FCE39D;padding:6px 10px;font-size:13px;min-height:42px" onclick="openCookbook()">📖 Recipes</button>
                 </div>
+              </div>
+              <div class="shop-sign" aria-label="Shop sign: Brave Mew World: Felinocracy">
+                <span class="lantern">🏮</span>
+                <span>Brave Mew World: Felinocracy</span>
+                <span class="paw">🐾</span>
               </div>
               <div class="cats-row">
                 ${state.seats.map((s, i) => {
