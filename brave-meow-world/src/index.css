@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes beltScroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 48px 0;
+  }
+}
+
+.conveyor-track {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #D9D2C5 0px,
+    #D9D2C5 18px,
+    #C7BEB0 18px,
+    #C7BEB0 24px
+  );
+  background-size: 48px 100%;
+  animation: beltScroll 1.2s linear infinite;
+}
+
+.caution-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #F2CC8F 0px,
+    #F2CC8F 8px,
+    #4A3728 8px,
+    #4A3728 16px
+  );
+}
+
+@keyframes blinkDot {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+.cctv-blink {
+  animation: blinkDot 1.4s infinite;
+}
+
+@keyframes catBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.cat-bob {
+  animation: catBob 2.2s ease-in-out infinite;
+}
