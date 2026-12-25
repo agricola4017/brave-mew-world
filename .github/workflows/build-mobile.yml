@@ -21,11 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Install & Build Web App
+      - name: Install Capacitor Android & Package Game
         run: |
-          npm install
-          npm install @capacitor/android
-          npx vite build
+          npm install --legacy-peer-deps
+          npm install @capacitor/android@^6.1.2 --legacy-peer-deps
+          mkdir -p dist
+          cp playtest.html dist/index.html
       - name: Add & Sync Capacitor Android
         run: |
           npx cap add android || true
@@ -50,11 +51,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install & Build Web App
+      - name: Install Capacitor iOS & Package Game
         run: |
-          npm install
-          npm install @capacitor/ios
-          npx vite build
+          npm install --legacy-peer-deps
+          npm install @capacitor/ios@^6.1.2 --legacy-peer-deps
+          mkdir -p dist
+          cp playtest.html dist/index.html
       - name: Add & Sync Capacitor iOS
         run: |
           npx cap add ios || true
