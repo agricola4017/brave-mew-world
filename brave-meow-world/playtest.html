@@ -135,6 +135,22 @@
         text-shadow: 0.5px 0.5px 0 rgba(74, 55, 40, 0.25);
         line-height: 1.2;
       }
+      .demand-panel {
+        flex: 0 0 auto; margin: 0 10px 6px; background: #FFFDF7; border: 2.5px solid var(--ink);
+        border-radius: 12px; padding: 5px 8px; box-shadow: 0 3px 0 rgba(74, 55, 40, 0.18); cursor: pointer;
+      }
+      .demand-panel .dp-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        font-family: "Courier New", monospace; font-size: 12px; font-weight: 900; white-space: nowrap;
+      }
+      .demand-panel .dp-clock { font-size: 11px; opacity: 0.8; }
+      .demand-panel .dp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+      .demand-panel .dp-cell {
+        display: flex; align-items: center; justify-content: center; gap: 4px; padding: 2px 4px;
+        border: 1.5px dashed rgba(74,55,40,0.35); border-radius: 10px;
+        font-family: "Courier New", monospace; font-size: 14px; font-weight: 900;
+      }
+      .demand-panel .dp-cell.hot { background: #FCE39D; border: 2px solid var(--ink); }
       .demand-chip {
         min-height: 26px; padding: 2px 8px; font-family: "Courier New", monospace; font-size: 10px; font-weight: 900;
         background: #FFFDF9; white-space: nowrap; box-shadow: none;
@@ -1242,7 +1258,7 @@
               </div>
             </div>
             <div style="font-size:10px;line-height:1.45;margin-bottom:12px;color:#E8F5EE">
-              &gt; 1. Check the 🎯 SUSHI GOAL: what each cat wants. Learn the recipes in 📖 Recipes.<br/>
+              &gt; 1. Each cat's bubble shows the sushi it wants. Learn the recipes in 📖 Recipes.<br/>
               &gt; 2. TAP ingredients in the 🧺 Pantry onto the Chef's Mat. (Your ⚙️ Factory's Sushi Makers also roll sushi onto the belt by themselves.)<br/>
               &gt; 3. Tap 🔪 COOK SUSHI, win the minigame, and the plate rides the top belt to the cat.<br/>
               &gt; Keep Purr Quota climbing &amp; avoid Ministry Waste Violations.
@@ -1286,9 +1302,20 @@
         const dm = getDemandMeta();
         return `${dm.label} · ⏱ ${fmtClock(Math.max(0, demandSecsLeft))}`;
       }
+      function demandPanelHtml() {
+        const dm = getDemandMeta();
+        const cells = [['salmon', 'Salmon'], ['tamago', 'Tamago'], ['tuna', 'Tuna']].map(([id, name]) =>
+          `<div class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 26)}<span>${dm.weights[id]}%</span></div>`).join('');
+        return `<div class="dp-head"><span>📊 ${dm.label}</span><span class="dp-clock">next change ⏱ ${fmtClock(Math.max(0, demandSecsLeft))}</span></div><div class="dp-row">${cells}</div>`;
+      }
       function updateDemandChip() {
         const chip = document.getElementById('demandChip');
         if (chip) chip.textContent = demandChipText();
+        const panel = document.getElementById('demandPanel');
+        if (panel) {
+          const html = demandPanelHtml();
+          if (panel.dataset.html !== html) { panel.dataset.html = html; panel.innerHTML = html; }
+        }
       }
       window.explainDemand = () => {
         const dm = getDemandMeta();
@@ -2017,10 +2044,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
                   <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:13px">🔥 x0</span>
-                  <div style="display:flex;flex-direction:column;gap:4px;align-items:stretch">
-                    <button type="button" id="demandChip" class="demand-chip" onclick="explainDemand()" title="Current Ministry demand and when it changes">${demandChipText()}</button>
-                    <button type="button" style="background:#FCE39D;padding:3px 10px;font-size:13px;min-height:30px" onclick="openCookbook()">📖 Recipes</button>
-                  </div>
+                  <button type="button" style="background:#FCE39D;padding:6px 10px;font-size:13px;min-height:42px" onclick="openCookbook()">📖 Recipes</button>
                 </div>
               </div>
               <div class="shop-title-sign">🍣 BRAVE MEW WORLD: FELINOCRACY 🐾</div>
@@ -2043,7 +2067,7 @@
                   </div>`;
                 }).join('')}
               </div>
-              <div class="order-board" id="orderBoard"></div>
+              <div class="demand-panel" id="demandPanel" onclick="explainDemand()" title="Ministry demand: what new cats will crave">${demandPanelHtml()}</div>
               <div class="belt-wrap">
                 <div class="chute-feed" id="chuteFeed" onclick="state.landscapeTab='factory';renderScreen()" title="Open the Factory"></div>
                 <div class="caution"></div>
