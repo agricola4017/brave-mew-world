@@ -5151,7 +5151,7 @@
           if (svgBox && !el?.classList.contains('dragging')) {
             if (Math.random() < 0.28) {
               const poseKey = activeToyPoses[Math.floor(Math.random() * activeToyPoses.length)];
-              svgBox.innerHTML = <img src="" style="width:96px;height:96px;object-fit:contain;pointer-events:none" alt="Cat Toy Action" />;
+              svgBox.innerHTML = `<img src="${TOY_ACTION_SPRITES[poseKey]}" style="width:96px;height:96px;object-fit:contain;pointer-events:none" alt="Cat Toy Action" />`;
             } else {
               svgBox.innerHTML = catSVG(cat, 'happy', 96);
             }
