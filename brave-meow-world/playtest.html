@@ -4961,11 +4961,11 @@
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
           <div class="mama-shout" id="shout">Grab 🐟 Fish, dodge 🚧 Cones!</div>
-          <div class="board" id="road" style="height:155px;background:#55504D;padding:0;overflow:hidden;touch-action:none">
+          <div class="board" id="road" style="height:270px;min-height:270px;background:#55504D;padding:0;overflow:hidden;touch-action:none">
             <div style="position:absolute;left:33.3%;top:0;bottom:0;border-left:2px dashed #FAF3E6;opacity:0.4"></div>
             <div style="position:absolute;left:66.6%;top:0;bottom:0;border-left:2px dashed #FAF3E6;opacity:0.4"></div>
             <div id="roadItems"></div>
-            <div id="kart" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:28px;transition:left 0.1s">🏎️</div>
+            <div id="kart" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:42px;line-height:1;transition:left 0.1s">🏎️</div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
             <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='0'">⬅️ Left</button>
@@ -4979,11 +4979,14 @@
         const tFill = document.getElementById('tFill');
         const laneX = [16.6, 50, 83.3];
         let tick = 0;
+        // Measured from the real road: where the car sits, and a speed that gives the same time to react.
+        const roadH = road.clientHeight, kartTop = kart.offsetTop, speed = 7 * (kartTop + 10) / 121;
 
         const steer = (e) => {
           const r = road.getBoundingClientRect();
           const rel = (e.clientX - r.left) / r.width;
           lane = rel < 0.33 ? 0 : rel < 0.66 ? 1 : 2;
+          kart.dataset.lane = lane;
           kart.style.left = laneX[lane] + '%';
         };
         road.addEventListener('pointerdown', steer);
@@ -4999,10 +5002,10 @@
           if (tick % 11 === 0) {
             obstacles.push({ lane: Math.floor(Math.random() * 3), y: -10, kind: Math.random() > 0.45 ? 'cone' : 'fish' });
           }
-          obstacles.forEach(o => { o.y += 7; });
+          obstacles.forEach(o => { o.y += speed; });
           const next = [];
           for (const o of obstacles) {
-            if (o.y > 112 && o.y < 145 && o.lane === lane) {
+            if (o.y > kartTop - 8 && o.y < kartTop + 30 && o.lane === lane) {
               if (o.kind === 'fish') {
                 fishCaught++;
                 document.getElementById('shout').textContent = `🐟 FISH CAUGHT: ${fishCaught} | CRASHES: ${hits}`;
@@ -5013,11 +5016,11 @@
               }
               continue;
             }
-            if (o.y < 165) next.push(o);
+            if (o.y < roadH) next.push(o);
           }
           obstacles = next;
           itemsEl.innerHTML = obstacles.map(o =>
-            `<div style="position:absolute;left:${laneX[o.lane]}%;top:${o.y}px;transform:translateX(-50%);font-size:22px">${o.kind === 'fish' ? '🐟' : '🚧'}</div>`
+            `<div style="position:absolute;left:${laneX[o.lane]}%;top:${o.y}px;transform:translateX(-50%);font-size:32px;line-height:1">${o.kind === 'fish' ? '🐟' : '🚧'}</div>`
           ).join('');
 
           if (timeLeft <= 0) {
@@ -5221,9 +5224,9 @@
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
           <div class="mama-shout" id="shout">Tap JUMP to leap over 🚧 & grab 🐟!</div>
-          <div class="board" id="marioStage" style="height:145px;background:linear-gradient(180deg,#C8E6F5 0 76%,#B5875A 76% 100%);padding:0;overflow:hidden;position:relative">
+          <div class="board" id="marioStage" style="height:270px;min-height:270px;background:linear-gradient(180deg,#C8E6F5 0 76%,#B5875A 76% 100%);padding:0;overflow:hidden;position:relative">
             <div id="marioItems"></div>
-            <div id="marioCat" style="position:absolute;left:42px;bottom:34px;font-size:30px">🐱</div>
+            <div id="marioCat" style="position:absolute;left:42px;bottom:60px;font-size:40px;line-height:1">🐱</div>
           </div>
           <button type="button" id="marioJumpBtn" style="width:100%;min-height:48px;margin-top:8px;background:var(--mustard);font-size:15px">⬆️ JUMP! (Double-Jump OK!)</button>
         `;
@@ -5231,6 +5234,10 @@
         const itemsEl = document.getElementById('marioItems');
         const stageEl = document.getElementById('marioStage');
         const tFill = document.getElementById('tFill');
+        // The ground is the bottom 24% of the stage; obstacles enter from its right edge.
+        const stageW = stageEl.clientWidth, ground = Math.round(stageEl.clientHeight * 0.24) - 4;
+        const speed = 8.5 * (stageW - 66) / 274;
+        catEl.style.bottom = ground + 'px';
 
         const doJump = () => {
           if (jumps < 2) {
@@ -5249,17 +5256,17 @@
           catY += vy;
           vy -= 1.05;
           if (catY <= 0) { catY = 0; vy = 0; jumps = 0; }
-          catEl.style.bottom = (34 + catY) + 'px';
+          catEl.style.bottom = (ground + catY) + 'px';
 
           if (tick % 24 === 0) {
             const isCoin = Math.random() < 0.45;
-            obstacles.push({ x: 340, y: isCoin ? 56 + Math.floor(Math.random() * 34) : 0, kind: isCoin ? 'coin' : 'cone' });
+            obstacles.push({ x: stageW, y: isCoin ? 56 + Math.floor(Math.random() * 34) : 0, kind: isCoin ? 'coin' : 'cone' });
           }
 
           const next = [];
           for (const o of obstacles) {
-            o.x -= 8.5;
-            if (o.x > 24 && o.x < 66 && Math.abs(catY - o.y) < 26) {
+            o.x -= speed;
+            if (o.x > 20 && o.x < 72 && Math.abs(catY - o.y) < 28) {
               if (o.kind === 'coin') {
                 coins++;
                 playSfx('ding');
@@ -5276,7 +5283,7 @@
           }
           obstacles = next;
           itemsEl.innerHTML = obstacles.map(o =>
-            `<div style="position:absolute;left:${o.x}px;bottom:${34 + o.y}px;font-size:24px">${o.kind === 'coin' ? '🐟' : '🚧'}</div>`
+            `<div style="position:absolute;left:${o.x}px;bottom:${ground + o.y}px;font-size:32px;line-height:1">${o.kind === 'coin' ? '🐟' : '🚧'}</div>`
           ).join('');
 
           if (timeLeft <= 0) {
