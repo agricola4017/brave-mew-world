@@ -1027,17 +1027,53 @@
       .ch-polaroid:nth-child(2){transform:rotate(4deg)}
       .ch-polaroid img{width:100%!important;height:36px!important}
       /* capsule */
-      .ch-globe{position:relative;width:216px;height:150px;margin:0 auto -6px;border:3px solid var(--ink);border-radius:108px 108px 24px 24px;background:#E6F6FB;overflow:hidden}
-      .ch-ball{position:absolute;width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);background:linear-gradient(#fff 0 48%,var(--c) 52% 100%)}
-      .ch-globe.shake .ch-ball{animation:chJig .28s ease-in-out infinite}
-      @keyframes chJig{25%{transform:translate(3px,-5px) rotate(12deg)}75%{transform:translate(-3px,3px) rotate(-12deg)}}
+      .ch-sign{width:264px;margin:0 auto 4px;text-align:center;line-height:1.25}
+      .ch-sign b{display:block;font-size:14px;letter-spacing:1px}
+      .ch-sign>span:last-child{font-size:11.5px;font-weight:700;opacity:.75}
+      .ch-eye{display:inline-block;width:46px;height:26px;border:3px solid var(--ink);border-radius:50%;background:#fff;position:relative;overflow:hidden}
+      .ch-eye i{position:absolute;left:14px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--alert);border:2px solid var(--ink)}
+      .ch-globe{position:relative;width:264px;height:196px;margin:0 auto -6px;border:3px solid var(--ink);border-radius:132px 132px 24px 24px;background:#E6F6FB;overflow:hidden;touch-action:none;user-select:none;cursor:grab}
+      .ch-ball{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--ink);background:linear-gradient(#fff 0 48%,var(--c) 52% 100%);will-change:transform}
+      .ch-intern{background:rgba(255,253,249,.92);display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .ch-intern svg,.ch-intern img{width:34px!important;height:34px!important;pointer-events:none}
+      .ch-say-ball{position:absolute;transform:translateX(-50%);z-index:5;background:#FFFDF9;border:2px solid var(--ink);border-radius:12px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+      .ch-outlet{width:130px;height:44px;margin:6px auto 0;border:3px solid var(--ink);border-radius:8px 8px 20px 20px;background:var(--ink);position:relative;overflow:visible}
+      .ch-drop{position:absolute;left:46px;top:1px;width:32px;height:32px;border-radius:50%;border:2.5px solid #FFFDF9;background:linear-gradient(#fff 0 48%,#D9A773 52%);animation:chDrop .6s cubic-bezier(.4,0,.6,1) both}
+      @keyframes chDrop{0%{transform:translateY(-90px) rotate(0)}55%{transform:translateY(0) rotate(220deg)}72%{transform:translateY(-18px) rotate(300deg)}88%{transform:translateY(0) rotate(345deg)}94%{transform:translateY(-5px) rotate(355deg)}100%{transform:translateY(0) rotate(360deg)}}
       .ch-base{width:250px;margin:0 auto;border:3px solid var(--ink);border-radius:20px;background:var(--mint);padding:10px 0 7px;text-align:center}
       .ch-knob{width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);margin:0 auto;background:var(--mustard);box-shadow:0 4px 0 var(--ink);position:relative;touch-action:none;cursor:grab}
       .ch-knob:before{content:"";position:absolute;left:8px;right:8px;top:36px;height:18px;border-radius:9px;border:3px solid var(--ink);background:#FFFDF9}
       .ch-knob:after{content:"";position:absolute;right:6px;top:32px;width:24px;height:24px;border-radius:50%;border:3px solid var(--ink);background:var(--salmon)}
-      .ch-big{width:140px;height:140px;margin:8px auto;border-radius:50%;border:4px solid var(--ink);background:linear-gradient(#fff 0 47%,var(--ink) 47% 53%,var(--c) 53%);cursor:pointer}
+      .ch-big{width:150px;height:150px;margin:14px auto 6px;position:relative;touch-action:none;user-select:none;cursor:grab;animation:chWait 2.2s ease-in-out infinite}
+      .ch-big i{position:absolute;left:0;right:0;height:75px;border:4px solid var(--ink)}
+      .ch-top{top:0;border-radius:75px 75px 0 0;background:#fff;z-index:2}
+      .ch-bot{bottom:0;border-radius:0 0 75px 75px;background:var(--c)}
+      .ch-big svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+      .ch-big svg path{opacity:0}
+      .ch-big.c1 .k1,.ch-big.c2 .k2,.ch-big.c3 .k3{opacity:1}
       .ch-big.hit{animation:chHit .3s}
+      .ch-big.loose .ch-top{animation:chLid .5s ease-in-out infinite}
+      .ch-big.open .ch-top{animation:none;transform:translateY(-150px) rotate(-50deg)!important;opacity:0;transition:.38s ease-out}
+      .ch-big.open .ch-bot{transform:translateY(30px);opacity:0;transition:.38s ease-in}
+      .ch-big.open svg{display:none}
+      @keyframes chWait{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-7deg)}90%{transform:rotate(7deg)}95%{transform:rotate(-3deg)}}
       @keyframes chHit{25%{transform:rotate(-16deg) scale(1.08)}60%{transform:rotate(14deg)}}
+      @keyframes chLid{50%{transform:translateY(-9px) rotate(-4deg)}}
+      .ch-noise{font-size:13px;font-weight:700;font-style:italic;min-height:20px;margin:2px 0 6px}
+      .ch-tip{font-size:11px;opacity:.6;margin-top:2px}
+      .ch-sheet{position:relative}
+      .ch-pop .ch-prize{position:relative;cursor:pointer;touch-action:manipulation;animation:chPop .45s cubic-bezier(.2,1.7,.4,1) both}
+      .ch-pop .ch-prize.poked{animation:chPoke .45s ease-out}
+      @keyframes chPop{from{transform:translateY(40px) scale(.2)}}
+      @keyframes chPoke{30%{transform:scale(1.2,.78)}60%{transform:scale(.9,1.12)}}
+      .ch-approve{width:100%;background:var(--mint);font-weight:900;min-height:52px}
+      .ch-stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-14deg);border:5px double var(--alert);color:var(--alert);border-radius:10px;padding:8px 14px;font-size:30px;font-weight:900;letter-spacing:3px;background:rgba(255,253,249,.82);white-space:nowrap;pointer-events:none;animation:chStamp .25s cubic-bezier(.3,1.5,.5,1) both}
+      .ch-stamp small{display:block;font-size:10px;letter-spacing:1px}
+      @keyframes chStamp{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.6);opacity:0}}
+      .ch-ten{touch-action:none}
+      .ch-cell.shut{animation:chIn .45s cubic-bezier(.3,1.6,.5,1) both}
+      .ch-cell.popped{animation:chPoke .4s ease-out}
+      @keyframes chIn{from{transform:translateY(-120px) rotate(-90deg);opacity:0}}
       .ch-prize{height:140px;display:flex;align-items:center;justify-content:center;font-size:90px}
       .ch-prize img,.ch-prize svg{max-width:150px!important;max-height:140px!important}
       .ch-stars{color:#D49A2A;font-size:19px;letter-spacing:2px}
@@ -1991,16 +2027,118 @@
           qa('[data-cap]', sc).forEach(b => b.onclick = () => { capTab = b.dataset.cap; playSfx('flip'); renderScreen(); });
           ({ machine, album, trade })[capTab](qs('#chCap', sc));
         }
+        // ---------- The dispenser is a toy: loose capsules you can poke, fling and crank into a storm ----------
+        const BALL_R = 19;
+        const CAT_GRIPES = ['mrrp.', 'this is not my desk.', 'I want a lawyer.', 'soup?', 'put me down.', 'I was napping.', 'file a form first.'];
+        const PRIZE_GRIPES = ['blinks slowly. Suspicious.', 'demands rations.', 'has already napped on your forms.', 'files a complaint about the capsule.', 'licks the Ministry seal.', 'pretends not to know you.'];
+        let pit = null; // kept between redraws so the pile stays how you left it
+        function newPit(w, h) {
+          const colors = [COL.C, COL.A, COL.C, '#F6A896', COL.S, '#B8D8F0'];
+          const balls = [];
+          for (let i = 0; i < 18; i++) balls.push({ x: w / 2 - 100 + (i % 6) * 40 + rnd(-3, 3), y: h - BALL_R - Math.floor(i / 6) * 38, vx: 0, vy: 0, a: rnd(-25, 25), c: colors[(i * 5) % 6] });
+          balls[14].cat = pick(state.unlocked.length ? state.unlocked : ['mochi']);
+          return { w, h, balls };
+        }
+        function capsulePit(globe, eye) {
+          const w = globe.clientWidth, h = globe.clientHeight;
+          if (!w) return { churn() {} };
+          if (!pit || pit.w !== w || pit.h !== h) pit = newPit(w, h);
+          const balls = pit.balls;
+          const nodes = balls.map(b => {
+            const n = el(`<i class="ch-ball${b.cat ? ' ch-intern' : ''}" style="--c:${b.c}">${b.cat ? catSVG(catById(b.cat), 'happy', 34) : ''}</i>`);
+            globe.appendChild(n); return n;
+          });
+          let held = null, churn = 0, spinDir = 1, lastSay = 0, look = null;
+          const at = e => { const r = globe.getBoundingClientRect(); return [e.clientX - r.left - globe.clientLeft, e.clientY - r.top - globe.clientTop]; };
+          const say = b => {
+            const now = performance.now(); if (now - lastSay < 2200) return; lastSay = now;
+            const s = el(`<span class="ch-say-ball">${pick(CAT_GRIPES)}</span>`);
+            s.style.left = clamp(b.x, 60, w - 60) + 'px'; s.style.top = clamp(b.y - 40, 6, h - 40) + 'px';
+            globe.appendChild(s); setTimeout(() => s.remove(), 1400); playSfx('meow');
+          };
+          globe.onpointerdown = e => {
+            e.preventDefault();
+            const [x, y] = at(e); look = [x, y];
+            const near = balls.map(b => [Math.hypot(b.x - x, b.y - y), b]).sort((a, b) => a[0] - b[0])[0];
+            if (near[0] < BALL_R + 10) {
+              held = near[1]; held.tx = x; held.ty = y; buzz(10); playSfx('crate');
+              if (held.cat) say(held);
+              drag(e, ev => { const [px, py] = at(ev); held && (held.tx = px, held.ty = py); look = [px, py]; }, () => { held = null; });
+            } else {
+              // A knock on the glass: everything nearby jumps.
+              playSfx('bonk'); buzz(15);
+              balls.forEach(b => {
+                const d = Math.hypot(b.x - x, b.y - y) || 1; if (d > 110) return;
+                const k = (1 - d / 110) * 520;
+                b.vx += (b.x - x) / d * k; b.vy += (b.y - y) / d * k - k * 0.7;
+                if (b.cat) say(b);
+              });
+            }
+          };
+          const walls = b => {
+            const R = BALL_R, dome = w / 2;
+            const hit = v => { if (b.cat && Math.abs(v) > 330) say(b); };
+            if (b.x < R) { hit(b.vx); b.x = R; b.vx = Math.abs(b.vx) * 0.6; }
+            if (b.x > w - R) { hit(b.vx); b.x = w - R; b.vx = -Math.abs(b.vx) * 0.6; }
+            if (b.y > h - R) { hit(b.vy); b.y = h - R; b.vy = -Math.abs(b.vy) * 0.35; b.vx *= 0.96; }
+            if (b.y < dome) {
+              const dx = b.x - w / 2, dy = b.y - dome, d = Math.hypot(dx, dy), max = dome - R;
+              if (d > max) { const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny; b.x = w / 2 + nx * max; b.y = dome + ny * max; if (vn > 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; } }
+            }
+          };
+          const step = dt => {
+            if (held) {
+              held.vx = clamp((held.tx - held.x) / dt, -1500, 1500); held.vy = clamp((held.ty - held.y) / dt, -1500, 1500);
+              held.x = held.tx; held.y = held.ty; walls(held);
+            }
+            balls.forEach(b => {
+              if (b === held) return;
+              b.vy += 1100 * dt;
+              if (churn > 0.02) {
+                // Cranking paddles the pile round and throws the bottom ones up.
+                const dx = b.x - w / 2, dy = b.y - h * 0.62;
+                b.vx += -dy * spinDir * 14 * churn * dt; b.vy += dx * spinDir * 14 * churn * dt;
+                if (b.y > h - 50) b.vy -= rnd(0, 4200) * churn * dt;
+              }
+              b.vx *= 0.995; b.x += b.vx * dt; b.y += b.vy * dt;
+              walls(b);
+            });
+            for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+              const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+              if (d >= BALL_R * 2 || d === 0) continue;
+              const nx = dx / d, ny = dy / d, over = BALL_R * 2 - d, wa = a === held ? 0 : b === held ? 1 : 0.5;
+              a.x -= nx * over * wa; a.y -= ny * over * wa; b.x += nx * over * (1 - wa); b.y += ny * over * (1 - wa);
+              const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+              if (vn < 0) { const j2 = -vn * 1.4; a.vx -= nx * j2 * wa; a.vy -= ny * j2 * wa; b.vx += nx * j2 * (1 - wa); b.vy += ny * j2 * (1 - wa); }
+            }
+          };
+          let last = performance.now();
+          const frameLoop = now => {
+            if (!globe.isConnected) return;
+            const dt = Math.min(0.032, (now - last) / 1000) || 0.016; last = now;
+            step(dt / 2); step(dt / 2);
+            churn = Math.max(0, churn - dt * 1.6);
+            balls.forEach((b, i) => { b.a += b.vx * dt * 2.2; nodes[i].style.transform = `translate(${b.x - BALL_R}px,${b.y - BALL_R}px) rotate(${b.a}deg)`; });
+            if (eye) {
+              // The Ministry eye follows your finger, or the intern.
+              const t = look || (b => [b.x, b.y])(balls.find(b => b.cat));
+              eye.style.transform = `translate(${clamp((t[0] - w / 2) / w * 22, -9, 9)}px,${clamp(t[1] / h * 6, 0, 6) - 2}px)`;
+            }
+            requestAnimationFrame(frameLoop);
+          };
+          requestAnimationFrame(frameLoop);
+          return { churn(deg) { churn = 1; spinDir = deg >= 0 ? 1 : -1; look = null; } };
+        }
         function machine(host) {
           const d = data(), p = d.pity[d.pool];
-          let balls = ''; for (let i = 0; i < 19; i++) { const row = i < 7 ? 0 : i < 13 ? 1 : 2, col = i - [0, 7, 13][row]; balls += `<i class="ch-ball" style="left:${col * 31 + [0, 14, 30][row]}px;bottom:${row * 29 + 1}px;--c:${[COL.C, COL.A, COL.C, '#F6A896', COL.S, '#B8D8F0'][(i * 5) % 6]};animation-delay:${i * -.07}s"></i>`; }
           host.innerHTML = `
             <div class="ch-tabs">${Object.entries(POOL_NAMES).map(([k, v]) => `<button type="button" class="${d.pool === k ? 'ch-on' : ''}" data-pool="${k}">${v}</button>`).join('')}</div>
             ${d.pool === 'cats' ? `<div class="card ch-row" style="background:#E3D9F5;font-size:13px;font-weight:700"><span style="flex:none">${catSVG(catById('disco'), 'happy', 44)}</span><div><b>Disco Night</b><br>Disco Mackerel and Overlord Biscuit show up more often.</div></div>` : ''}
-            <div class="ch-globe">${balls}</div>
+            <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it. Fling them. One capsule per citizen.</span></div>
+            <div class="ch-globe" aria-label="Loose capsules"></div>
             <div class="ch-base"><div class="ch-knob" role="button" aria-label="Turn the crank"></div>
               <div class="ch-meter" style="width:170px;margin:8px auto 0"><i style="width:0%"></i></div>
-              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank (1 🎟️ · you have ${state.vouchers})</div></div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank (1 🎟️ · you have ${state.vouchers})</div><div class="ch-outlet"></div></div>
             <div class="ch-row" style="margin:9px 0;font-size:12.5px;font-weight:700">
               <div class="ch-grow">Officer or better within ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
               <div class="ch-grow">Politburo within ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
@@ -2009,14 +2147,21 @@
           qa('[data-pool]', host).forEach(b => b.onclick = () => { d.pool = b.dataset.pool; saveState(); playSfx('flip'); renderScreen(); });
           qs('#chBuy', host).onclick = () => { if (state.chips < TICKET_CHIPS) return; state.chips -= TICKET_CHIPS; state.vouchers++; saveState(); playSfx('ding'); renderScreen(); };
           qs('#chTen', host).onclick = () => { if (state.vouchers < 10 || busy) return; busy = true; state.vouchers -= 10; const res = Array.from({ length: 10 }, roll); saveState(); updateHud(); playSfx('squish'); openTen(res); };
-          const knob = qs('.ch-knob', host), bar = qs('.ch-base .ch-meter i', host), globe = qs('.ch-globe', host);
+          const knob = qs('.ch-knob', host), bar = qs('.ch-base .ch-meter i', host), outlet = qs('.ch-outlet', host);
+          const loose = capsulePit(qs('.ch-globe', host), qs('.ch-eye i', host));
           let turned = 0;
-          const pull = () => { busy = true; globe.classList.remove('shake'); state.vouchers--; const res = roll(); saveState(); updateHud(); playSfx('squish'); buzz(40); setTimeout(() => openOne(res), 260); };
+          const pull = () => {
+            busy = true; state.vouchers--; const res = roll(); saveState(); updateHud(); playSfx('squish'); buzz(40);
+            // The capsule clunks into the tray before it opens.
+            outlet.innerHTML = '<i class="ch-drop"></i>'; outlet.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            setTimeout(() => { playSfx('crate'); buzz(30); }, 320);
+            setTimeout(() => { outlet.innerHTML = ''; openOne(res); }, 850);
+          };
           const turn = deg => {
             spin += deg; knob.style.transform = `rotate(${spin}deg)`;
             const before = Math.floor(turned / 45); turned = Math.min(360, turned + Math.abs(deg));
             if (Math.floor(turned / 45) > before) { playSfx('crate'); buzz(8); }
-            bar.style.width = turned / 3.6 + '%'; globe.classList.toggle('shake', turned > 20 && turned < 360);
+            bar.style.width = turned / 3.6 + '%'; loose.churn(deg);
             if (turned >= 360 && !busy) pull();
           };
           knob.onpointerdown = e => {
@@ -2027,7 +2172,7 @@
             drag(e, ev => { const a = Math.atan2(ev.clientY - cy, ev.clientX - cx); let x = a - last; if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; last = a; x *= 180 / Math.PI; moved += Math.abs(x); if (!busy) turn(x); },
               () => {
                 if (moved < 12 && !busy) { const iv = setInterval(() => { if (!knob.isConnected || busy) return clearInterval(iv); turn(18); }, 30); }
-                else if (!busy) { turned = 0; bar.style.width = '0%'; globe.classList.remove('shake'); }
+                else if (!busy) { turned = 0; bar.style.width = '0%'; }
               });
           };
         }
@@ -2037,22 +2182,79 @@
             <div class="ch-prize ${r.shiny ? 'ch-shiny' : ''}">${itemPic(it)}</div><h2 class="ch-h2">${it.name}</h2><div class="ch-stars">${stars(r.stars)}</div>
             <p class="ch-p">${r.isNew ? (it.kind === 'furn' ? 'Ready to place in your house.' : it.kind === 'cat' ? (state.catHouseMap[it.id] ? 'Moved into your house.' : 'Waiting in your Box.') : 'Added to your album.') : `Star up, +${r.stamps} ✦${r.chips ? ` and +${r.chips} 🐟` : ''}.`}</p>`;
         }
+        // Shake it until it cracks, then swipe the lid off. Plain taps do both too.
         function openOne(res, then) {
-          let hits = 0; const g = res.it.g;
+          let hits = 0, opened = false; const g = res.it.g;
           // The shell starts plain and may turn mint or gold while you crack it.
           const shades = g === 'S' ? [COL.C, COL.A, COL.S] : g === 'A' ? [COL.C, COL.C, COL.A] : [COL.C, COL.C, COL.C];
-          const v = el(`<div class="ch-veil"><div class="ch-sheet"><b class="ch-hint">Tap the capsule to crack it</b><div class="ch-big" style="--c:${shades[0]}"></div><div class="ch-pips" style="font-size:22px">○○○</div></div></div>`);
+          const v = el(`<div class="ch-veil"><div class="ch-sheet"><b class="ch-hint">Shake it! Drag the capsule side to side</b>
+            <div class="ch-big" style="--c:${shades[0]}"><i class="ch-top"></i><i class="ch-bot"></i>
+              <svg viewBox="0 0 100 100"><path class="k1" d="M50 3 L44 18 L55 27 L47 44"/><path class="k2" d="M97 56 L82 60 L78 72 L63 70 L58 82"/><path class="k3" d="M4 44 L18 48 L22 36 L35 42 L40 52 L52 48 L62 56 L74 46"/></svg></div>
+            <div class="ch-noise">&nbsp;</div><div class="ch-pips">○○○</div><div class="ch-tip">Tapping works too</div></div></div>`);
           frame().appendChild(v);
-          const big = qs('.ch-big', v);
-          big.onclick = () => {
-            hits++; big.classList.remove('hit'); void big.offsetWidth; big.classList.add('hit'); buzz(20);
-            if (hits < 3) {
-              if (shades[hits] !== shades[hits - 1]) { qs('.ch-hint', v).textContent = shades[hits] === COL.S ? 'It turned GOLD!' : 'The shell changed color!'; playSfx('ding'); } else playSfx('squish');
-              big.style.setProperty('--c', shades[hits]); qs('.ch-pips', v).textContent = '●'.repeat(hits) + '○'.repeat(3 - hits); return;
-            }
-            playSfx(g === 'C' && !res.shiny ? 'flip' : 'fanfare');
-            qs('.ch-sheet', v).innerHTML = resultHtml(res) + '<button type="button" style="width:100%;background:var(--mint)">Keep it</button>';
-            qs('button', v).onclick = () => { v.remove(); arrivals([res]); busy = false; renderScreen(); if (then) then(); };
+          const big = qs('.ch-big', v), top = qs('.ch-top', v), noise = qs('.ch-noise', v);
+          const open = () => {
+            if (opened) return; opened = true;
+            big.classList.add('open'); top.style.transform = '';
+            playSfx(g === 'C' && !res.shiny ? 'flip' : 'fanfare'); buzz(g === 'S' ? [40, 40, 90] : 35);
+            const bits = g === 'S' ? ['⭐', '✨', '👑', '📄'] : g === 'A' ? ['✨', '🐾', '📄'] : ['🐾', '📄'];
+            const box = qs('.ch-sheet', v);
+            for (let i = 0; i < (g === 'S' ? 18 : 10); i++) spark(box, big.offsetLeft + rnd(0, big.offsetWidth), big.offsetTop + rnd(0, big.offsetHeight), pick(bits));
+            setTimeout(reveal, 420);
+          };
+          const reveal = () => {
+            const box = qs('.ch-sheet', v);
+            box.innerHTML = resultHtml(res) + `<div class="ch-noise">Poke ${res.it.kind === 'cat' ? 'your new comrade' : 'it'}.</div><button type="button" class="ch-approve">📠 STAMP: APPROVED</button>`;
+            box.classList.add('ch-pop');
+            const prize = qs('.ch-prize', box);
+            prize.onclick = () => {
+              prize.classList.remove('poked'); void prize.offsetWidth; prize.classList.add('poked');
+              playSfx(res.it.kind === 'cat' ? pick(['meow', 'purr', 'squish']) : 'squish'); buzz(12);
+              spark(prize, rnd(40, prize.clientWidth - 60), rnd(10, 80), pick(['♥', '!', '💢', '💤']));
+              qs('.ch-noise', box).textContent = res.it.kind === 'cat' ? `${res.it.name} ${pick(PRIZE_GRIPES)}` : 'Smells like a government warehouse.';
+            };
+            const done = qs('.ch-approve', box);
+            done.onclick = () => {
+              done.disabled = true;
+              box.appendChild(el('<div class="ch-stamp">APPROVED<small>PROPERTY OF THE MINISTRY</small></div>'));
+              playSfx('crate'); buzz(60);
+              setTimeout(() => { v.remove(); arrivals([res]); busy = false; renderScreen(); if (then) then(); }, 650);
+            };
+          };
+          const crack = () => {
+            if (hits >= 3) return;
+            hits++;
+            big.classList.add('c' + hits); big.classList.remove('hit'); void big.offsetWidth; big.classList.add('hit'); buzz(25);
+            qs('.ch-pips', v).textContent = '●'.repeat(hits) + '○'.repeat(3 - hits);
+            const changed = hits < 3 && shades[hits] !== shades[hits - 1];
+            if (hits < 3) big.style.setProperty('--c', shades[hits]);
+            noise.textContent = pick(['*mrrp*', '*paperwork noises*', '"let me out"', '*angry purring*', '*rattle*']);
+            if (changed) { qs('.ch-hint', v).textContent = shades[hits] === COL.S ? '👁️ It turned GOLD. The Politburo is watching.' : 'The shell changed color!'; playSfx('ding'); }
+            else playSfx('squish');
+            if (hits === 3) { big.classList.add('loose'); qs('.ch-hint', v).textContent = 'Cracked! Swipe UP to pop the lid'; qs('.ch-tip', v).textContent = 'Or just tap'; }
+          };
+          let from = null, travel = 0;
+          big.onpointerdown = e => {
+            e.preventDefault(); if (opened) return;
+            from = { x: e.clientX, y: e.clientY, last: e.clientX, moved: 0, cracked: hits };
+            drag(e, ev => {
+              if (opened) return;
+              const dx = ev.clientX - from.x, dy = ev.clientY - from.y, step = Math.abs(ev.clientX - from.last);
+              from.last = ev.clientX; from.moved = Math.max(from.moved, Math.hypot(dx, dy));
+              if (hits < 3) {
+                travel += step;
+                big.style.transform = `translateX(${clamp(dx * 0.6, -60, 60)}px) rotate(${clamp(dx * 0.35, -35, 35)}deg)`;
+                if (travel >= 110) { travel = 0; crack(); }
+              } else if (from.cracked === 3) {
+                top.style.transform = `translateY(${Math.min(0, dy)}px) rotate(${Math.min(0, dy) * 0.25}deg)`;
+                if (dy < -55) open();
+              }
+            }, () => {
+              big.style.transform = '';
+              if (opened) return;
+              top.style.transform = '';
+              if (from.moved < 10) { if (hits < 3) crack(); else open(); }
+            });
           };
           return v;
         }
@@ -2066,19 +2268,23 @@
           if (res.shiny) data().shiny[it.id] = true;
           saveState();
           const v = openOne(res, then); v.classList.add('ch-starter');
-          qs('.ch-hint', v).innerHTML = 'WELCOME, ASSOCIATE #4092.<br>The Ministry is assigning you one cat.<br><span style="opacity:.7">Tap the capsule to meet them.</span>';
+          qs('.ch-hint', v).innerHTML = 'WELCOME, ASSOCIATE #4092.<br>The Ministry is assigning you one cat.<br><span style="opacity:.7">Shake the capsule to meet them.</span>';
         }
         function openTen(res) {
           const open = new Set();
-          const v = el(`<div class="ch-veil"><div class="ch-sheet"><b class="ch-hint">Tap each capsule, or open them all</b><div class="ch-ten">${res.map((r, i) => `<button type="button" class="ch-cell shut" data-i="${i}" style="--c:${COL[r.it.g]}" aria-label="Capsule ${i + 1}"></button>`).join('')}</div><div class="ch-detail"></div><button type="button" class="ch-all" style="width:100%">Open all</button></div></div>`);
+          const v = el(`<div class="ch-veil"><div class="ch-sheet"><b class="ch-hint">Swipe across the capsules to pop them</b><div class="ch-ten">${res.map((r, i) => `<button type="button" class="ch-cell shut" data-i="${i}" style="--c:${COL[r.it.g]};animation-delay:${i * 0.07}s" aria-label="Capsule ${i + 1}"></button>`).join('')}</div><div class="ch-detail"></div><button type="button" class="ch-all" style="width:100%">Open all</button></div></div>`);
           frame().appendChild(v);
           const reveal = (i, quiet) => {
             const r = res[i], c = qs(`[data-i="${i}"]`, v);
-            if (!open.has(i)) { open.add(i); c.className = 'ch-cell' + (r.shiny ? ' ch-shiny' : ''); c.style.background = r.it.g === 'S' ? '#FCE39D' : r.it.g === 'A' ? '#C8E6D5' : '#FFFDF9'; c.innerHTML = itemPic(r.it) + (r.isNew ? '<span class="tag">NEW</span>' : ''); if (!quiet) playSfx(r.it.g === 'C' ? 'flip' : 'fanfare'); }
+            if (!open.has(i)) { open.add(i); c.className = 'ch-cell popped' + (r.shiny ? ' ch-shiny' : ''); buzz(12); c.style.background = r.it.g === 'S' ? '#FCE39D' : r.it.g === 'A' ? '#C8E6D5' : '#FFFDF9'; c.innerHTML = itemPic(r.it) + (r.isNew ? '<span class="tag">NEW</span>' : ''); if (!quiet) playSfx(r.it.g === 'C' ? 'flip' : 'fanfare'); }
             if (!quiet) qs('.ch-detail', v).innerHTML = `<p class="ch-p"><b>${r.it.name}</b> · ${RANK[r.it.g]}${r.shiny ? ' · ✨ shiny' : ''}<br><span class="ch-stars">${stars(r.stars)}</span></p>`;
             if (open.size === 10) { qs('.ch-hint', v).textContent = `${res.filter(r => r.isNew).length} new · +${res.reduce((a, r) => a + r.stamps, 0)} ✦ · +${res.reduce((a, r) => a + r.chips, 0)} 🐟`; qs('.ch-all', v).textContent = 'Done'; }
           };
           qa('[data-i]', v).forEach(c => c.onclick = () => reveal(+c.dataset.i));
+          qs('.ch-ten', v).onpointerdown = e => {
+            const pop = ev => { const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-i]'); if (c && v.contains(c) && !open.has(+c.dataset.i)) reveal(+c.dataset.i); };
+            pop(e); drag(e, pop);
+          };
           qs('.ch-all', v).onclick = () => { if (open.size === 10) { v.remove(); arrivals(res); busy = false; renderScreen(); return; } res.forEach((_, i) => reveal(i, true)); playSfx('fanfare'); };
         }
         function cell(it) {
