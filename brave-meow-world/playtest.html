@@ -811,7 +811,7 @@
       }
 
       .toast {
-        position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+        position: absolute; top: calc(env(safe-area-inset-top, 0px) + 62px); left: 50%; transform: translateX(-50%);
         background: #FFFDF9; border: 2.5px solid var(--ink); border-radius: 99px;
         padding: 7px 14px; font-family: "Courier New", monospace; font-size: 14px; font-weight: 900;
         width: max-content; max-width: 92%; text-align: center; z-index: 90; border-radius: 16px;
@@ -1122,7 +1122,7 @@
           furn_shelf: { w: .25, tags: ['fancy', 'play'], cost: 80, name: 'Bookshelf', draw: () => svg(`<rect x="8" y="6" width="84" height="100" rx="4" fill="#C89B6E" ${S}/><path d="M10 40 H90 M10 74 H90" ${S}/><g ${S}><rect x="18" y="14" width="10" height="26" fill="#F6A896"/><rect x="28" y="18" width="9" height="22" fill="#C8E6D5"/><rect x="37" y="12" width="11" height="28" fill="#F2CC8F"/><rect x="62" y="52" width="10" height="22" fill="#B8D8F0"/><rect x="72" y="48" width="10" height="26" fill="#F6A896"/><circle cx="30" cy="62" r="11" fill="#FFFDF9"/><rect x="50" y="86" width="30" height="20" fill="#D9A773"/></g>`, '0 0 100 112') },
           furn_fish: { w: .3, tags: ['snack', 'play', 'fancy'], cost: 110, name: 'Fish Tank', draw: () => svg(`<rect x="10" y="78" width="100" height="14" rx="4" fill="#C89B6E" ${S}/><rect x="14" y="10" width="92" height="70" rx="10" fill="#BFE6F5" ${S}/><path d="M38 36 q14 -12 26 0 q-12 12 -26 0 l-10 -8 v16z" fill="#F6A896" ${S}/><path d="M70 60 q10 -9 20 0 q-10 9 -20 0 l-8 -6 v12z" fill="#F2CC8F" ${S}/><path d="M28 78 q-6 -14 2 -24 q8 10 -2 24" fill="#8FCB9B" ${S}/>`, '0 0 120 96') },
           furn_bowl: { w: .17, tags: ['snack'], cost: 25, name: 'Treat Bowl', draw: () => svg(`<ellipse cx="50" cy="26" rx="40" ry="12" fill="#D9A773" ${S}/><path d="M10 26 Q14 58 50 58 Q86 58 90 26 Q70 40 50 40 Q30 40 10 26Z" fill="#F6A896" ${S}/><path d="M36 22 q8 -8 18 0 q-8 8 -18 0 l-6 -5 v10z" fill="#FFFDF9" ${S}/>`, '0 6 100 56') },
-          furn_yarn: { w: .2, tags: ['play'], cost: 30, name: 'Yarn Basket', draw: () => svg(`<circle cx="36" cy="34" r="20" fill="#F6A896" ${S}/><circle cx="66" cy="38" r="18" fill="#B8D8F0" ${S}/><path d="M20 30 q16 -10 32 4 M24 46 q14 -16 26 -22 M52 30 q18 2 28 14" fill="none" ${S}/><path d="M12 50 H88 L78 88 H22Z" fill="#E8C391" ${S}/><path d="M17 64 H83 M20 76 H80" ${S}/>`, '0 6 100 90') },
+          furn_yarn: { w: .2, tags: ['play'], cost: 30, name: 'Yarn Basket', draw: () => svg(`<path d="M30 14 L44 50 M74 10 L60 48" stroke="#8D99AE" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="13" r="4" fill="#F2CC8F" ${S}/><circle cx="74" cy="9" r="4" fill="#F2CC8F" ${S}/><circle cx="38" cy="36" r="19" fill="#B497D6" ${S}/><path d="M22 28 Q38 20 54 32 M20 38 Q38 28 56 42 M26 50 Q40 38 52 50 M30 19 Q22 36 32 54" fill="none" stroke="#7A5BA8" stroke-width="2.2" stroke-linecap="round"/><circle cx="66" cy="40" r="16" fill="#7CCFC2" ${S}/><path d="M53 36 Q66 28 80 38 M52 44 Q66 36 81 47 M62 25 Q56 40 64 55" fill="none" stroke="#3E9C8E" stroke-width="2.2" stroke-linecap="round"/><path d="M84 46 Q96 60 88 72 Q82 82 92 92" fill="none" stroke="#7A5BA8" stroke-width="2.5" stroke-linecap="round"/><path d="M12 50 H88 L78 88 H22Z" fill="#E8C391" ${S}/><path d="M17 62 H83 M19 74 H81 M30 52 L32 86 M50 52 V87 M70 52 L68 86" stroke="#B5875A" stroke-width="2"/>`, '0 0 100 96') },
           furn_kotatsu: { w: .36, tags: ['cozy', 'hide', 'snack'], cost: 130, name: 'Kotatsu', draw: () => svg(`<path d="M16 40 H104 L118 82 Q60 96 2 82Z" fill="#E57A77" ${S}/><path d="M30 46 l-8 38 M60 48 v42 M90 46 l8 38" stroke="#FAF3E6" stroke-width="4" fill="none"/><path d="M10 34 H110 L104 46 H16Z" fill="#C89B6E" ${S}/><circle cx="46" cy="24" r="10" fill="#F2A65A" ${S}/><circle cx="66" cy="26" r="9" fill="#F2A65A" ${S}/>`, '0 12 120 82') },
           furn_hammock: { w: .34, tags: ['cozy', 'sun'], cost: 75, name: 'Hammock', draw: () => svg(`<path d="M10 10 V90 M110 10 V90 M2 90 H20 M100 90 H118" ${S} fill="none"/><path d="M10 26 Q60 90 110 26 Q60 56 10 26Z" fill="#C8E6D5" ${S}/>`, '0 4 120 92') },
           furn_castle: { w: .34, tags: ['hide', 'play'], cost: 95, name: 'Box Castle', draw: () => svg(`<path d="M10 112 V44 H24 V32 H36 V44 H48 V20 H58 V32 H70 V20 H82 V44 H94 V32 H106 V44 H110 V112Z" fill="#D9A773" ${S}/><path d="M46 112 V84 Q60 66 74 84 V112Z" fill="#4A3728"/><circle cx="28" cy="68" r="8" fill="#4A3728"/><circle cx="92" cy="68" r="8" fill="#4A3728"/><path d="M65 20 V2 L86 8 L65 14" fill="#F6A896" ${S}/>`, '0 0 120 116') },
@@ -1236,8 +1236,9 @@
           const d = data(), eq = state.equipped, porch = eq.paint === 'paint_porch';
           const v = vibes(), house = getActiveHouse(), here = getHouseCats();
           const framed = d.mem.filter(m => m.framed).slice(0, 3);
+          // While decorating the wall, show the top of the room picture (the wall) instead of the floor.
           const back = porch
-            ? `background:#C89B6E url('${PORCH}') bottom center/cover`
+            ? `background:#C89B6E url('${PORCH}') ${arranging && tray === 'wall' ? 'top' : 'bottom'} center/cover`
             : '';
           sc.innerHTML = `
             <div class="house-preview ch-room ${arranging ? 'ch-arranging' : ''}" style="height:${arranging ? 'calc(100% - 184px)' : 'calc(100% - 8px)'};min-height:${arranging ? 290 : 440}px;margin-bottom:${arranging ? 6 : 0}px;${back}">
@@ -1251,8 +1252,8 @@
                 <div style="display:flex;gap:4px">
                   ${arranging ? '' : `<button type="button" style="padding:4px 8px" onclick="snapHousePhoto()" title="Snap Photo (+5 🐟)">📸</button>
                   <button type="button" style="background:var(--mint);padding:4px 8px;font-size:13px" onclick="openPcBoxModal()">📦 Box</button>
-                  <button type="button" style="background:var(--salmon);padding:4px 8px;font-size:13px" onclick="CH.openDiary()">🧶 Play</button>`}
-                  <button type="button" id="chArrange" style="background:var(--mustard);padding:4px 8px;font-size:13px">${arranging ? '✓ Done' : '🛋️ Decorate'}</button>
+                  <button type="button" style="background:#D9C8F0;padding:4px 8px;font-size:13px" onclick="CH.openDiary()">🧶 Play</button>`}
+                  ${arranging ? '' : '<button type="button" id="chArrange" style="background:var(--mustard);padding:4px 8px;font-size:13px">🛋️ Decorate</button>'}
                 </div>
               </div>
               ${state.placedFurn.includes('furn_laser') && !arranging ? '<div id="laserDot" class="laser-dot"></div>' : ''}
@@ -1260,7 +1261,7 @@
                 ${here.map((cid, i) => {
                   const cat = catById(cid);
                   return `<div class="house-cat ${i % 2 === 0 ? 'hop' : ''}" id="hcat-${cid}" style="left:${here.length > 1 ? 1 + i * (60 / (here.length - 1)) : 30}%;bottom:${i % 2 ? 62 : 8}px" onpointerdown="startHouseCatInteract(event, '${cid}')">
-                    <span class="house-emote" id="hemote-${cid}">${['♥', 'zZz', '✨', '🐟'][i % 4]}</span>
+                    <span class="house-emote" id="hemote-${cid}">${['♥', 'zZz', '✨', '🍣'][i % 4]}</span>
                     <div id="hsvg-${cid}">${catSVG(cat, 'happy', HOUSE_CAT_PX)}</div>
                   </div>`;
                 }).join('')}
@@ -1274,8 +1275,12 @@
                   </div>`).join('')}
               </div>`}
             </div>
-            ${arranging ? `<div class="ch-tabs">${[['furn', 'Furniture'], ['wall', 'On wall'], ['deco', 'Paint/floor'], ['sets', `Sets ${d.setsFound.length}/${SETS.length}`]].map(([k, l]) => `<button class="${tray === k ? 'ch-on' : ''}" data-tray="${k}">${l}</button>`).join('')}</div><div id="chTray"></div>` : ''}`;
-          qs('#chArrange', sc).onclick = () => { arranging = !arranging; sel = null; playSfx('flip'); renderScreen(); };
+            ${arranging ? `<div class="ch-tabs">${[['furn', 'Furniture'], ['wall', 'On wall'], ['deco', 'Paint/floor'], ['sets', `Sets ${d.setsFound.length}/${SETS.length}`]].map(([k, l]) => `<button class="${tray === k ? 'ch-on' : ''}" data-tray="${k}">${l}</button>`).join('')}<button type="button" class="ch-done" data-done style="background:var(--mint)">✓ Done</button></div><div id="chTray"></div>` : ''}`;
+          const finishDecor = () => { arranging = false; sel = null; playSfx('flip'); renderScreen(); };
+          const arrBtn = qs('#chArrange', sc);
+          if (arrBtn) arrBtn.onclick = () => { arranging = true; sel = null; playSfx('flip'); renderScreen(); };
+          qa('[data-done]', sc).forEach(b => b.onclick = finishDecor);
+          CH._finishDecor = finishDecor;
           drawPieces(); drawMood(); drawWish(); if (arranging) drawTray(sc);
           const layer = qs('#chLayer', sc);
           layer.onpointerdown = e => { if (e.target === layer && sel) { sel = null; drawPieces(); } };
@@ -1315,12 +1320,13 @@
           });
           if (arranging && sel && state.placedFurn.includes(sel)) {
             const p = pos(sel), id = sel;
-            const t = el('<div class="ch-tools"><button type="button">↔ Flip</button><button type="button">Put away</button></div>');
+            const t = el('<div class="ch-tools"><button type="button">↔ Flip</button><button type="button">Put away</button><button type="button" style="background:var(--mint)">✓ Done</button></div>');
             t.style.left = clamp(p.x * 100, 30, 70) + '%';
             t.style.top = p.y > .72 ? (box.clientHeight * p.y - (qs(`[data-id="${id}"]`, layer)?.offsetHeight || 60) - 48) + 'px' : (p.y * 100) + '%';
             t.style.zIndex = 500;
             t.children[0].onclick = () => { p.flip = !p.flip; saveState(); drawPieces(); };
             t.children[1].onclick = () => { state.placedFurn = state.placedFurn.filter(x => x !== id); sel = null; saveState(); renderScreen(); };
+            t.children[2].onclick = () => { saveState(); CH._finishDecor ? CH._finishDecor() : (arranging = false, sel = null, renderScreen()); };
             box.appendChild(t);
           }
         }
@@ -1378,7 +1384,10 @@
           }
           host.dataset.tab = tray;
           if (was === tray && host.firstElementChild) { host.firstElementChild.scrollLeft = sl; host.firstElementChild.scrollTop = st; }
-          qa('[data-tray]').forEach(b => b.onclick = () => { tray = b.dataset.tray; playSfx('flip'); qa('[data-tray]').forEach(x => x.classList.toggle('ch-on', x === b)); drawTray(); });
+          qa('[data-tray]').forEach(b => b.onclick = () => {
+            tray = b.dataset.tray; playSfx('flip'); qa('[data-tray]').forEach(x => x.classList.toggle('ch-on', x === b)); drawTray();
+            const room = qs('.ch-room'); if (room && state.equipped.paint === 'paint_porch') room.style.backgroundPosition = `center ${tray === 'wall' ? 'top' : 'bottom'}`;
+          });
         }
         function useItem(id) {
           const q = DECOR.find(x => x.id === id);
@@ -1417,12 +1426,12 @@
               const r = node.getBoundingClientRect();
               left = clamp((r.left + r.width / 2 - sr.left - w / 2) / sr.width * 100, 0, max);
               bottom = clamp(sr.bottom - r.bottom, 2, sr.height - HOUSE_CAT_PX - 20);
-              if (em) em.textContent = FURN[target].tags.includes('cozy') ? 'zZz' : FURN[target].tags.includes('snack') ? '🐟' : '♪';
+              if (em) em.textContent = FURN[target].tags.includes('cozy') ? 'zZz' : FURN[target].tags.includes('snack') ? '🍣' : '♪';
             } else {
               // Cats without a favorite spot keep to their own lane, so they don't pile up.
               const lane = here.length > 1 ? i / (here.length - 1) : .5;
               left = clamp(1 + lane * (max - 2) + rnd(-6, 6), 0, max); bottom = (i % 2 ? rnd(58, 96) : rnd(4, 26));
-              if (em && Math.random() > .4) em.textContent = pick(['♥', 'zZz', '✨', '🐟', '🎵']);
+              if (em && Math.random() > .4) em.textContent = pick(['♥', 'zZz', '✨', '🍣', '🎵']);
             }
             cat.style.left = left + '%'; cat.style.bottom = bottom + 'px';
             if (wrap) wrap.innerHTML = catSVG(catById(cid), 'happy', HOUSE_CAT_PX);
@@ -1596,7 +1605,7 @@
         }
 
         // ---------- Cat diaries ----------
-        const TOYS = { wand: ['🪶', 'Wand'], yarn: ['🧶', 'Yarn'], brush: ['🪮', 'Brush'], treats: ['🐟', 'Treats'], hide: ['📦', 'Hide'] };
+        const TOYS = { wand: ['🪶', 'Wand'], yarn: ['🧶', 'Yarn'], brush: ['🪮', 'Brush'], treats: ['🍣', 'Sushi'], hide: ['📦', 'Hide'] };
         const TRAIT = { Glutton: 'Treats count double. Too many ends in a food coma.', Diva: 'Loves a good brushing. Refuses anything off the floor.', Sleepy: 'Tires fast and may nod off mid-game.', Cuddly: 'Brushing builds bond twice as fast.',
           Shy: 'Jerk the wand near them and they bolt. Go slow.', Proud: 'Stop brushing when they have had enough.', Chaotic: 'Hits yarn like it owes them money.', Curious: 'Extra bond from hide and seek.',
           Hunter: 'Earned by catching the feather 5 times. Pounces faster.', Velvet: 'Earned by 4 full brushings.', Acrobat: 'Earned by 4 mid-air treat catches.', Rallyer: 'Earned by a yarn rally of 6.', Detective: 'Earned by finding them 4 times.' };
@@ -1801,8 +1810,8 @@
               if (!down && done && off <= 0) { happy = Math.max(0, happy - 25 * dt); if (happy === 0) { done = false; look(); } drawGauge(); }
             };
           } else if (toy === 'treats') {
-            const home = [W * .5, H - 70], t = toyEl('🐟'); let tx = home[0], ty = home[1], fly = null, held = false, eaten = 0, busyT = 0, ground = false;
-            cat.y = H * .5; put(); move(t, tx, ty); hello('Flick the fish toward them. Catch it in the air for style.');
+            const home = [W * .5, H - 70], t = toyEl('🍣'); let tx = home[0], ty = home[1], fly = null, held = false, eaten = 0, busyT = 0, ground = false;
+            cat.y = H * .5; put(); move(t, tx, ty); hello('Flick the sushi toward them. Catch it in the air for style.');
             G.gauge = () => `<div>Snacks ${eaten}<br>${eaten >= 4 ? 'Getting full' : 'Still hungry'}</div>`;
             P.onpointerdown = e => {
               const [px, py] = xy(e); if (fly || ground || busyT > 0 || Math.hypot(px - tx, py - ty) > 70 || tired()) return; held = true; const hist = [[px, py, e.timeStamp]];
@@ -2006,9 +2015,7 @@
         // Pre-wired starter factory: ALL 5 core ingredients point onto ONE singular main belt -> ONE chute!
         put(0, 0, 'dispenser_rice', 1);   // ↓ onto main belt
         put(1, 0, 'dispenser_salmon', 1); // ↓ onto main belt
-        put(2, 0, 'dispenser_egg', 1);    // ↓ onto main belt
-        put(1, 2, 'dispenser_tuna', 3);   // ↑ onto main belt
-        put(2, 2, 'dispenser_nori', 3);   // ↑ onto main belt
+        // Starts with just Salmon Nigiri: rice + salmon. Add egg, tuna and nori yourself later.
         put(0, 1, 'belt', 0);
         put(1, 1, 'belt', 0);
         put(2, 1, 'belt', 0);
@@ -2130,6 +2137,8 @@
             customNames: state.customNames,
             metrics: state.metrics,
             bestYeet: state.bestYeet || 0,
+            demandIdx: typeof state.demandIdx === 'number' ? state.demandIdx : 0,
+            demandNextAt: state.demandNextAt || 0,
             factoryV2: true,
             ch: state.ch,
           };
@@ -2227,12 +2236,33 @@
       // (the clock only runs while you're playing), and the game pauses to announce it.
       const DEMAND_PERIOD_S = 180;
       let demandSecsLeft = DEMAND_PERIOD_S;
+      let demandAnnouncePending = false;
+      // The clock is real time and saved, so it keeps running in the hub, during minigames and across
+      // reloads. If it runs out while you're busy, the announcement waits until you're back on the shift.
+      function syncDemandClock() {
+        if (typeof state === 'undefined' || !state) return;
+        const now = Date.now();
+        if (typeof state.demandIdx === 'number') currentDemandIdx = state.demandIdx;
+        if (!state.demandNextAt) state.demandNextAt = now + DEMAND_PERIOD_S * 1000;
+        if (now >= state.demandNextAt) {
+          let next = currentDemandIdx;
+          while (next === currentDemandIdx && DEMAND_METAS.length > 1) next = Math.floor(Math.random() * DEMAND_METAS.length);
+          currentDemandIdx = next;
+          state.demandIdx = next;
+          const missed = Math.floor((now - state.demandNextAt) / (DEMAND_PERIOD_S * 1000));
+          state.demandNextAt += (missed + 1) * DEMAND_PERIOD_S * 1000;
+          demandAnnouncePending = true;
+          saveState();
+        }
+        demandSecsLeft = Math.max(0, Math.ceil((state.demandNextAt - now) / 1000));
+      }
       function fmtClock(sec) { const m = Math.floor(sec / 60), r = sec % 60; return `${m}:${String(r).padStart(2, '0')}`; }
       function demandChipText() {
         const dm = getDemandMeta();
         return `${dm.label} · ⏱ ${fmtClock(Math.max(0, demandSecsLeft))}`;
       }
       function demandPanelHtml() {
+        syncDemandClock();
         const dm = getDemandMeta();
         const cells = [['salmon', 'Salmon'], ['tamago', 'Tamago'], ['tuna', 'Tuna']].map(([id, name]) =>
           `<div class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 26)}<span>${dm.weights[id]}%</span></div>`).join('');
@@ -2261,7 +2291,7 @@
           <div class="mama-banner"><strong>⏸️ PAUSED · MINISTRY DEMAND SHIFT</strong></div>
           <div class="board" style="min-height:0;gap:6px;text-align:center">
             <div style="font-family:'Black Ops One','Impact',sans-serif;font-size:24px;color:#C84B31;letter-spacing:1px">${dm.label}</div>
-            <div style="font-size:13px;font-weight:800">For the next ${fmtClock(DEMAND_PERIOD_S)} of play, new cats will crave:</div>
+            <div style="font-size:13px;font-weight:800">For the next ${fmtClock(DEMAND_PERIOD_S)}, new cats will crave:</div>
             <div style="display:flex;flex-direction:column;gap:4px;text-align:left">${rows}</div>
             <div style="font-size:11px;font-weight:800;opacity:0.8">Tip: switch your ⚙️ Sushi Makers to match.</div>
           </div>
@@ -2269,13 +2299,9 @@
         playSfx('fanfare');
       }
       setInterval(() => {
-        if (state.mode !== 'landscape' || state.cookingOpen || document.hidden) return;
-        demandSecsLeft--;
-        if (demandSecsLeft <= 0) {
-          let next = currentDemandIdx;
-          while (next === currentDemandIdx && DEMAND_METAS.length > 1) next = Math.floor(Math.random() * DEMAND_METAS.length);
-          currentDemandIdx = next;
-          demandSecsLeft = DEMAND_PERIOD_S;
+        syncDemandClock();
+        if (demandAnnouncePending && state.mode === 'landscape' && !state.cookingOpen && !document.hidden) {
+          demandAnnouncePending = false;
           announceDemandShift();
           updateShiftLiveDOM();
           updateFactoryLiveDOM();
@@ -2993,9 +3019,7 @@
               <div class="belt-wrap" style="margin-top:4px">
                 <div class="chute-feed" id="chuteFeed" onclick="state.landscapeTab='factory';renderScreen()" title="Open the Factory"></div>
                 <div class="caution"></div>
-                <div class="belt belt-factory" id="beltFactory0"><span class="belt-label">⚙️ FACTORY BELT A</span></div>
-                <div class="belt-divider"></div>
-                <div class="belt belt-factory" id="beltFactory1"><span class="belt-label">⚙️ FACTORY BELT B</span></div>
+                <div class="belt belt-factory" id="beltFactory0"><span class="belt-label">⚙️ FACTORY BELT</span></div>
                 <div class="caution"></div>
               </div>
               <div class="cats-row">
@@ -3498,10 +3522,8 @@
             };
           // Your own sushi rides the belt below the cats; factory sushi rides the two belts above.
           const platesHtml = state.plates.filter(p => !p.auto).map(plateHtml).join('');
-          [0, 1].forEach(lane => {
-            const fb = document.getElementById('beltFactory' + lane);
-            if (fb) fb.innerHTML = `<span class="belt-label">⚙️ FACTORY BELT ${lane ? 'B' : 'A'}</span>` + state.plates.filter(p => p.auto && (p.lane || 0) === lane).map(plateHtml).join('');
-          });
+          const fb = document.getElementById('beltFactory0');
+          if (fb) fb.innerHTML = `<span class="belt-label">⚙️ FACTORY BELT</span>` + state.plates.filter(p => p.auto).map(plateHtml).join('');
           const sleeperHtml = state.beltSleeper ? (() => {
             const sc = CATS.find(c => c.id === state.beltSleeper.catId) || CATS[0];
             return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Tap to pet the sleeping cat off the belt: +5 🐟 and ingredients for your pantry!">
@@ -3628,6 +3650,44 @@
         }
       }
 
+      // Each box (house) keeps its own decorations: furniture, where it sits, paint, print and floor.
+      // A box you open for the first time starts with its own background.
+      const HOUSE_LOOKS = {
+        house_1: { paint: 'paint_porch', print: 'print_none', arch: 'arch_tatami' },
+        house_2: { paint: 'paint_sky', print: 'print_none', arch: 'arch_hardwood' },
+        house_3: { paint: 'paint_night', print: 'print_none', arch: 'arch_penthouse' },
+      };
+      const EXTRA_LOOKS = [
+        { paint: 'paint_mint', print: 'print_stripes', arch: 'arch_tatami' },
+        { paint: 'paint_blush', print: 'print_paw', arch: 'arch_hardwood' },
+      ];
+      function stashHouseDecor(h) {
+        if (!h) return;
+        h.decor = {
+          placedFurn: [...(state.placedFurn || [])],
+          equipped: { ...(state.equipped || {}) },
+          roomPos: JSON.parse(JSON.stringify((state.ch && state.ch.roomPos) || {})),
+        };
+      }
+      function applyHouseDecor(h, idx) {
+        if (!h) return;
+        if (!h.decor) {
+          const look = HOUSE_LOOKS[h.id] || EXTRA_LOOKS[idx % EXTRA_LOOKS.length];
+          h.decor = { placedFurn: [], equipped: { ...look }, roomPos: {} };
+        }
+        state.placedFurn = [...h.decor.placedFurn];
+        state.equipped = { ...state.equipped, ...h.decor.equipped };
+        if (state.ch) state.ch.roomPos = JSON.parse(JSON.stringify(h.decor.roomPos || {}));
+      }
+      window.setActiveHouse = (hid) => {
+        ensureHouses();
+        if (hid === state.activeHouseId) return;
+        stashHouseDecor(getActiveHouse());
+        state.activeHouseId = hid;
+        const idx = state.houses.findIndex(x => x.id === hid);
+        applyHouseDecor(state.houses[idx], idx);
+      };
+
       function getActiveHouse() {
         ensureHouses();
         return state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
@@ -3689,7 +3749,7 @@
       };
 
       window.selectActiveHouse = (hid) => {
-        state.activeHouseId = hid;
+        setActiveHouse(hid);
         saveState();
         openPcBoxModal();
       };
@@ -3699,7 +3759,7 @@
         if (!h || h.unlocked || state.chips < h.cost) return;
         state.chips -= h.cost;
         h.unlocked = true;
-        state.activeHouseId = hid;
+        setActiveHouse(hid);
         playSfx('fanfare');
         saveState();
         openPcBoxModal();
@@ -3791,7 +3851,9 @@
         const scaleMax = Math.max(40, Math.ceil(Math.max(dist, best) / 20) * 20 + 10);
         const pct = m => 6 + (m / scaleMax) * 86;
         const marks = [];
-        for (let m = 0; m <= scaleMax; m += 10) marks.push(`<span class="yf-mark" style="left:${pct(m)}%">${m}m</span>`);
+        // At most ~6 markers, on round steps (10, 20, 25, 50, 100 m...)
+        const markStep = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(st => scaleMax / st <= 6) || Math.ceil(scaleMax / 6);
+        for (let m = 0; m <= scaleMax; m += markStep) marks.push(`<span class="yf-mark" style="left:${pct(m)}%">${m}m</span>`);
         const field = document.createElement('div');
         field.className = 'yeet-field';
         field.innerHTML = `
@@ -6722,7 +6784,7 @@
           if (t.machine === 'chute' && t.holding) {
             if (t.holding.startsWith('dish_')) {
               // Finished sushi rides the top belt to the cats (waits if the belt start is crowded).
-              const freeLane = [0, 1].find(l => !(state.plates || []).some(p => p.auto && (p.lane || 0) === l && p.x < 9));
+              const freeLane = [0].find(l => !(state.plates || []).some(p => p.auto && p.x < 9));
               if (freeLane !== undefined) {
                 spawnedDishes.push({ dishId: t.holding.slice(5), lane: freeLane });
                 t.holding = null; t.holdUid = null;
@@ -6800,8 +6862,8 @@
         //     (only ingredients ever travel on the grid; a full Maker waits if both belts are busy)
         state.factory.forEach(t => {
           if (t.machine !== 'assembler' || t.napCat || !makerFull(t)) return;
-          const freeLane = [0, 1].find(l => !(state.plates || []).some(p => p.auto && (p.lane || 0) === l && p.x < 9)
-            && !spawnedDishes.some(d => d.lane === l));
+          const freeLane = [0].find(l => !(state.plates || []).some(p => p.auto && p.x < 9)
+            && !spawnedDishes.length);
           if (freeLane === undefined) return;
           spawnedDishes.push({ dishId: t.recipe || 'salmon', lane: freeLane });
           t.buffer = [];
