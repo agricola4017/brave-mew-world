@@ -259,6 +259,11 @@
         background-size: 48px 100%;
         animation: scrollBelt 1.2s linear infinite;
       }
+      .belt.belt-factory {
+        height: 46px;
+        background: repeating-linear-gradient(90deg, #CFC6B6 0 18px, #BDB3A2 18px 24px);
+        background-size: 48px 100%;
+      }
       .belt.belt-ingredients {
         height: 48px;
         background: repeating-linear-gradient(90deg, #CFE3D5 0 18px, #B8D4C2 18px 24px);
@@ -1038,7 +1043,9 @@
       ];
 
       // === PHASE 3: FACTORIO-LITE MACHINE CATALOG ===
-      const FCOLS = 7, FROWS = 4;
+      const FCOLS = 7, FROWS_BASE = 4, FROWS_MAX = 8;
+      let FROWS = FROWS_BASE;   // grows when you buy extra factory rows
+      const FACTORY_ROW_COSTS = { 5: 120, 6: 200, 7: 300, 8: 450 };
       const DIR_ARROW = ['→', '↓', '←', '↑'];
       const DIR_DELTA = [[1,0], [0,1], [-1,0], [0,-1]];
 
@@ -1055,8 +1062,8 @@
         { type: 'dispenser_egg', name: 'Egg Coop', short: 'Egg', cost: 35, color: '#F4D37B', icon: '🍳', desc: 'Outputs Fresh Egg onto adjacent belt.' },
         { type: 'dispenser_tuna', name: 'Tuna Vat', short: 'Tuna', cost: 50, color: '#E57A77', icon: TUNA_ICON, desc: 'Outputs Ruby Tuna onto adjacent belt.' },
         { type: 'dispenser_nori', name: 'Nori Dryer', short: 'Nori', cost: 25, color: '#D8EFE2', icon: '🌿', desc: 'Dries crisp Nori onto adjacent belt.' },
-        { type: 'assembler', name: 'Sushi Maker', short: 'Maker', cost: 60, color: '#FFE3C2', icon: '🍱', desc: 'Collects the ingredients for its recipe and rolls finished sushi out its arrow side. Other ingredients pass straight through. Tap a placed Maker with this tool to switch recipe.' },
-        { type: 'chute', name: 'Belt Chute', short: 'Chute', cost: 45, color: '#A8D5BA', icon: '📤', desc: 'End of the line: puts finished sushi onto the Sushi Belt for the cats. Loose ingredients go to your pantry for cooking by hand.' },
+        { type: 'assembler', name: 'Sushi Maker', short: 'Maker', cost: 60, color: '#FFE3C2', icon: '🍱', desc: 'Combines the ingredients for its recipe and sends the finished sushi straight to the Factory Belts in the restaurant. Ingredients it does not need pass out its arrow side. Tap a placed Maker with this tool to switch recipe.' },
+        { type: 'chute', name: 'Belt Chute', short: 'Chute', cost: 45, color: '#A8D5BA', icon: '📤', desc: 'End of the line: sends loose ingredients to your pantry for cooking by hand.' },
         { type: 'sanctuary_petter', name: 'Petter Arm', short: 'PetArm', cost: 70, color: '#B8E0D2', icon: '🦾', desc: 'Pets your Cat House cats from afar: keeps 💤 Cozy & 🍣 Fed topped up. House needs at 70%+ = +15% sushi tips! (No belt needed.)' },
         { type: 'sanctuary_laser', name: 'Laser Node', short: 'Laser', cost: 75, color: '#F7C5CC', icon: '🔴', desc: 'Beams a laser dot into the Cat House: keeps 🧶 Play topped up. House needs at 70%+ = +15% sushi tips! (No belt needed.)' },
       ];
@@ -1071,7 +1078,7 @@
 
       function createStarterFactory() {
         const grid = [];
-        for (let y = 0; y < FROWS; y++) {
+        for (let y = 0; y < FROWS_BASE; y++) {
           for (let x = 0; x < FCOLS; x++) {
             grid.push({ x, y, machine: null, dir: 0, holding: null, progress: 0, napCat: null });
           }
@@ -1164,7 +1171,8 @@
             oriented: typeof parsed.oriented === 'boolean' ? parsed.oriented : false,
             cookingOpen: false,
             rollingCapsule: false,
-            factory: Array.isArray(parsed.factory) && parsed.factory.length === FCOLS * FROWS
+            factory: Array.isArray(parsed.factory) && parsed.factory.length % FCOLS === 0
+              && parsed.factory.length >= FCOLS * FROWS_BASE && parsed.factory.length <= FCOLS * FROWS_MAX
               ? parsed.factory
               : createStarterFactory(),
           };
@@ -1174,6 +1182,7 @@
       }
 
       let state = migrateFactoryV2(loadState());
+      FROWS = Math.round(state.factory.length / FCOLS);
       let activeMinigameTimer = null;
       let toastTimer = null;
 
@@ -1970,8 +1979,8 @@
             const ni = nxt.y * FCOLS + nxt.x;
             if (path.includes(ni)) return null;
             path.push(ni);
-            if (nxt.machine === 'chute') return path;
-            if (nxt.machine !== 'belt' && nxt.machine !== 'assembler') return null;
+            if (nxt.machine === 'chute' || nxt.machine === 'assembler') return path;
+            if (nxt.machine !== 'belt') return null;
             cur = nxt;
           }
           return null;
@@ -1983,10 +1992,9 @@
         grid.forEach((t, idx) => {
           if (t.machine === 'chute') { chutes++; linked.add(idx); if (t.holding) incoming.push({ steps: 0, item: t.holding, ing: FACTORY_ITEM_ING[t.holding] }); }
           if (t.machine === 'assembler') {
-            const path = follow(t);
-            makers.push({ idx, recipe: t.recipe || 'salmon', linked: !!path });
-            if (path) { linked.add(idx); path.forEach(i => linked.add(i)); }
-            if (path && t.holding) incoming.push({ steps: path.length, item: t.holding, ing: FACTORY_ITEM_ING[t.holding] });
+            const combo = makerCombo(t.recipe || 'salmon');
+            makers.push({ idx, recipe: t.recipe || 'salmon', linked: true, have: Math.min(combo.length, (t.buffer || []).length), need: combo.length });
+            linked.add(idx);
           }
           const ing = DISPENSER_ING[t.machine];
           if (ing) {
@@ -2049,8 +2057,11 @@
               </div>
               <div class="shop-title-sign">🍣 BRAVE MEW WORLD: FELINOCRACY 🐾</div>
               <div class="belt-wrap" style="margin-top:4px">
+                <div class="chute-feed" id="chuteFeed" onclick="state.landscapeTab='factory';renderScreen()" title="Open the Factory"></div>
                 <div class="caution"></div>
-                <div class="belt" id="beltDishes"><span class="belt-label">🍣 SUSHI BELT</span></div>
+                <div class="belt belt-factory" id="beltFactory0"><span class="belt-label">⚙️ FACTORY BELT A</span></div>
+                <div class="belt-divider"></div>
+                <div class="belt belt-factory" id="beltFactory1"><span class="belt-label">⚙️ FACTORY BELT B</span></div>
                 <div class="caution"></div>
               </div>
               <div class="cats-row">
@@ -2067,9 +2078,13 @@
                   </div>`;
                 }).join('')}
               </div>
-              <div class="demand-panel" id="demandPanel" onclick="explainDemand()" title="Ministry demand: what new cats will crave">${demandPanelHtml()}</div>
               <div class="belt-wrap">
-                <div class="chute-feed" id="chuteFeed" onclick="state.landscapeTab='factory';renderScreen()" title="Open the Factory"></div>
+                <div class="caution"></div>
+                <div class="belt" id="beltDishes"><span class="belt-label">🔪 YOUR SUSHI BELT</span></div>
+                <div class="caution"></div>
+              </div>
+              <div class="demand-panel" id="demandPanel" onclick="explainDemand()" title="Ministry demand: what new cats will crave" style="margin-top:6px">${demandPanelHtml()}</div>
+              <div class="belt-wrap">
                 <div class="caution"></div>
                 <div class="pantry">
                   <div class="pantry-head"><span>🧺 PANTRY · tap to add to the Chef's Mat</span><button type="button" class="pantry-restock" onclick="restockAllIngredients()">📦 Fill all 🐟10</button></div>
@@ -2140,6 +2155,7 @@
                 <button type="button" style="background:${state.selectedTool === 'move' ? 'var(--mint)' : '#fff'};padding:5px" onclick="selectTool('move')">✋ Move</button>
                 <button type="button" style="background:${state.selectedTool === 'rotate' ? 'var(--mustard)' : '#fff'};padding:5px" onclick="selectTool('rotate')">🔄 Rotate</button>
                 <button type="button" style="background:${state.selectedTool === 'remove' ? 'var(--salmon)' : '#fff'};padding:5px" onclick="selectTool('remove')">🧹 Clear</button>
+                <button type="button" style="grid-column:1 / -1;background:#FCE39D;padding:5px;font-size:13px" onclick="expandFactory()" ${FROWS >= FROWS_MAX ? 'disabled' : ''}>${FROWS >= FROWS_MAX ? `🏭 Max size (${FCOLS}×${FROWS})` : `➕ Expand grid: +1 row for 🐟${FACTORY_ROW_COSTS[FROWS + 1]} (${FROWS}/${FROWS_MAX} rows)`}</button>
               </div>
             </div>
           </div>
@@ -2151,7 +2167,7 @@
         if (state.mode !== 'landscape' || state.landscapeTab !== 'factory') return;
         updateHud();
         const sentEl = document.getElementById('facSentCount');
-        if (sentEl) sentEl.textContent = `📤 SENT TO BELT: ${state.factoryProduced}`;
+        if (sentEl) sentEl.textContent = `🍣 SUSHI SENT: ${state.factoryProduced}`;
         const needsEl = document.getElementById('facHouseNeeds');
         if (needsEl) {
           const avg = Math.round((state.needs.fed + state.needs.amused + state.needs.cozy) / 3);
@@ -2171,7 +2187,7 @@
           const isBelt = t.machine === 'belt';
           const dispIng = DISPENSER_ING[t.machine];
           const isMaker = t.machine === 'assembler';
-          const linkCls = (dispIng || isBelt || isMaker) ? (flow.linked.has(idx) ? 'linked' : ((dispIng || isMaker) ? 'unlinked' : '')) : '';
+          const linkCls = (dispIng || isBelt || isMaker) ? (flow.linked.has(idx) ? 'linked' : (dispIng ? 'unlinked' : '')) : '';
           let body;
           if (!def) {
             body = `<span style="opacity:0.25;font-family:monospace">${state.selectedTool === 'move' && window._moveFrom != null ? '⬇' : '+'}</span>`;
@@ -2189,9 +2205,10 @@
             body = `<span style="position:relative;z-index:2;line-height:1">${pixelDishSVG(t.recipe || 'salmon', 22)}</span>`
               + `<span class="ftile-lbl" style="font-size:9px;letter-spacing:-1px">${slots}</span>`
               + `<span class="ftile-out d${t.dir || 0}"></span>`
-              + `<span class="ftile-badge ${flow.linked.has(idx) ? 'ok' : 'bad'}">🍱</span>`;
+              + `<span class="ftile-badge ok">🍱</span>`
+              + (t.flash && Date.now() - t.flash < 3500 ? `<span class="ftile-fx">🍣 SENT!</span>` : '');
           } else if (t.machine === 'chute') {
-            body = `<span style="font-size:17px;line-height:1;position:relative;z-index:2">📤</span><span class="ftile-lbl">TO 🍣 BELT</span>`;
+            body = `<span style="font-size:17px;line-height:1;position:relative;z-index:2">📤</span><span class="ftile-lbl">TO 🧺 PANTRY</span>`;
           } else {
             body = `<span style="font-size:16px;line-height:1">${def.icon}</span><span class="ftile-lbl">${def.short}</span>`;
           }
@@ -2257,16 +2274,28 @@
         const icons = ING_ICONS;
         const bad = [...flow.notLinkedIngs].map(i => icons[i]).join(' ');
         const next = flow.incoming.slice(0, 5).map(o => `<span>${factoryItemBadge(o.item)}</span>`).join('');
-        const live = flow.makers.filter(m => m.linked);
-        const makersTxt = live.length
-          ? live.map(m => `${pixelDishSVG(m.recipe, 16)}${DISHES[m.recipe] ? DISHES[m.recipe].name : m.recipe}`).join(' · ')
+        const makersTxt = flow.makers.length
+          ? flow.makers.map(m => `${pixelDishSVG(m.recipe, 16)}${DISHES[m.recipe] ? DISHES[m.recipe].name : m.recipe} ${m.have}/${m.need}`).join(' · ')
           : '';
-        el.innerHTML = !flow.chutes
-          ? `<span class="flow-bad">⚠ No 📤 Chute yet. Put one at the end of a belt to send sushi to the cats.</span>`
-          : `<div>🍱 MAKING SUSHI: ${makersTxt ? `<span class="flow-ok">${makersTxt}</span>` : '<span class="flow-bad">⚠ no Sushi Maker before the chute yet</span>'}${bad ? ` <span class="flow-bad">· ⚠ not linked: ${bad}</span>` : ''}</div>`
-            + `<div>📤 NEXT INTO CHUTE: <span class="flow-next">${next || '<em style="font-weight:700;opacity:0.7">nothing on the belt yet</em>'}</span></div>`
-            + `<div style="opacity:0.8">🍣 sushi sent: ${state.factoryProduced || 0} · loose ingredients ▸ 🧺 pantry</div>`;
+        el.innerHTML = `<div>🍱 SUSHI MAKERS ▸ restaurant: ${makersTxt ? `<span class="flow-ok">${makersTxt}</span>` : '<span class="flow-bad">⚠ none yet: place a 🍱 Maker at the end of a belt</span>'}${bad ? ` <span class="flow-bad">· ⚠ not linked: ${bad}</span>` : ''}</div>`
+            + `<div>📤 CHUTE ▸ pantry, next: <span class="flow-next">${next || '<em style="font-weight:700;opacity:0.7">nothing</em>'}</span></div>`
+            + `<div style="opacity:0.8">🍣 factory sushi sent: ${state.factoryProduced || 0}</div>`;
       }
+
+      window.expandFactory = () => {
+        if (FROWS >= FROWS_MAX) { showToast('🏭 The factory is already at its biggest size.'); return; }
+        const cost = FACTORY_ROW_COSTS[FROWS + 1];
+        if (state.chips < cost) { playSfx('bonk'); showToast(`Need 🐟 ${cost} Fish-Chips to add a factory row!`); return; }
+        state.chips -= cost;
+        for (let x = 0; x < FCOLS; x++) {
+          state.factory.push({ x, y: FROWS, machine: null, dir: 0, holding: null, progress: 0, napCat: null });
+        }
+        FROWS++;
+        playSfx('fanfare');
+        showToast(`🏭 Factory expanded to ${FCOLS}×${FROWS}!`);
+        saveState();
+        renderScreen();
+      };
 
       window._moveFrom = null;
       window.selectTool = (tool) => {
@@ -2613,8 +2642,7 @@
 
         const beltDishes = document.getElementById('beltDishes');
         if (beltDishes) {
-          const platesHtml = state.plates
-            .map(p => {
+          const plateHtml = p => {
               const fx = p.quality === 'Perfect'
                 ? '<span class="plate-fx">✨</span>'
                 : p.quality === 'Good'
@@ -2624,16 +2652,21 @@
                     : '';
               const autoTag = p.auto ? '<span class="auto-badge">⚙️</span>' : '';
               const gl = (DISH_GRADES[p.quality] || DISH_GRADES.Fair).letter;
-              return `<div class="plate ${p.quality}" style="left:${p.x}%" title="${p.quality}${p.auto ? ' (Factory Auto)' : ''}">${pixelDishSVG(p.dishId, 42)}${fx}${autoTag}<span class="plate-grade">${gl}</span></div>`;
-            })
-            .join('');
+              return `<div class="plate ${p.quality}" style="left:${p.x}%" title="${p.quality}${p.auto ? ' (Factory Auto)' : ''}">${pixelDishSVG(p.dishId, p.auto ? 36 : 42)}${fx}${autoTag}<span class="plate-grade">${gl}</span></div>`;
+            };
+          // Your own sushi rides the belt below the cats; factory sushi rides the two belts above.
+          const platesHtml = state.plates.filter(p => !p.auto).map(plateHtml).join('');
+          [0, 1].forEach(lane => {
+            const fb = document.getElementById('beltFactory' + lane);
+            if (fb) fb.innerHTML = `<span class="belt-label">⚙️ FACTORY BELT ${lane ? 'B' : 'A'}</span>` + state.plates.filter(p => p.auto && (p.lane || 0) === lane).map(plateHtml).join('');
+          });
           const sleeperHtml = state.beltSleeper ? (() => {
             const sc = CATS.find(c => c.id === state.beltSleeper.catId) || CATS[0];
             return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Tap to pet the sleeping cat off the belt: +5 🐟 and ingredients for your pantry!">
               ${catSVG(sc, 'sleeping', 48)}<span class="plate-fx">zZz</span><span class="auto-badge" style="font-size:9px;bottom:-8px;right:-8px">TAP 🎁</span>
             </div>`;
           })() : '';
-          beltDishes.innerHTML = '<span class="belt-label">🍣 SUSHI BELT</span>' + platesHtml + sleeperHtml;
+          beltDishes.innerHTML = '<span class="belt-label">🔪 YOUR SUSHI BELT</span>' + platesHtml + sleeperHtml;
         }
 
         const neededIngs = getNeededIngredients();
@@ -4491,17 +4524,15 @@
         const el = document.getElementById('chuteFeed');
         if (!el) return;
         const flow = computeFactoryFlow();
-        const nextSushi = flow.incoming.filter(o => (o.item || '').startsWith('dish_')).slice(0, 3);
-        const makers = flow.makers.filter(m => m.linked);
-        const making = makers.map(m => pixelDishSVG(m.recipe, 16)).join('');
+        const makers = flow.makers;
         const dropping = window._chuteLastDrop && Date.now() - window._chuteLastDrop < 900;
-        const key = [nextSushi.map(o => o.item).join(','), makers.map(m => m.recipe).join(','), flow.chutes, dropping].join('|');
+        const key = [makers.map(m => m.recipe + m.have).join(','), dropping].join('|');
         if (el.dataset.key === key) return;
         el.dataset.key = key;
         el.classList.toggle('dropping', !!dropping);
-        el.innerHTML = !flow.chutes || !makers.length
-          ? `⚙️ FACTORY ▸ <span class="cf-warn">⚠ no Sushi Maker feeding a chute: open ⚙️ Factory</span>`
-          : `⚙️ FACTORY SUSHI ▸ <span class="cf-items">${nextSushi.length ? nextSushi.map(o => `<span>${factoryItemBadge(o.item)}</span>`).join('') : '<em style="font-weight:700;opacity:0.8">being rolled…</em>'}</span><span style="opacity:0.8;margin-left:auto;display:inline-flex;align-items:center;gap:2px">makers: ${making}</span>`;
+        el.innerHTML = !makers.length
+          ? `⚙️ FACTORY ▸ <span class="cf-warn">⚠ no Sushi Maker yet: open ⚙️ Factory</span>`
+          : `⚙️ FACTORY MAKERS ▸ <span class="cf-items">${makers.map(m => `<span style="display:inline-flex;align-items:center;gap:2px">${pixelDishSVG(m.recipe, 16)}${m.have}/${m.need}</span>`).join('')}</span><span style="opacity:0.8;margin-left:auto">tap for ⚙️</span>`;
       }
 
       function renderOrderBoard() {
@@ -5936,8 +5967,9 @@
           if (t.machine === 'chute' && t.holding) {
             if (t.holding.startsWith('dish_')) {
               // Finished sushi rides the top belt to the cats (waits if the belt start is crowded).
-              if (!(state.plates || []).some(p => p.x < 9)) {
-                spawnedDishes.push(t.holding.slice(5));
+              const freeLane = [0, 1].find(l => !(state.plates || []).some(p => p.auto && (p.lane || 0) === l && p.x < 9));
+              if (freeLane !== undefined) {
+                spawnedDishes.push({ dishId: t.holding.slice(5), lane: freeLane });
                 t.holding = null; t.holdUid = null;
               }
             } else {
@@ -6009,14 +6041,16 @@
           }
         });
 
-        // 3b. Sushi Makers roll a finished dish once their recipe is complete
+        // 3b. Sushi Makers combine a full recipe and send the sushi straight to a free Factory Belt
+        //     (only ingredients ever travel on the grid; a full Maker waits if both belts are busy)
         state.factory.forEach(t => {
-          if (t.machine !== 'assembler' || t.napCat) return;
-          if (!t.holding && makerFull(t)) {
-            t.holding = 'dish_' + (t.recipe || 'salmon');
-            t.holdUid = 'fd' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-            t.buffer = [];
-          }
+          if (t.machine !== 'assembler' || t.napCat || !makerFull(t)) return;
+          const freeLane = [0, 1].find(l => !(state.plates || []).some(p => p.auto && (p.lane || 0) === l && p.x < 9)
+            && !spawnedDishes.some(d => d.lane === l));
+          if (freeLane === undefined) return;
+          spawnedDishes.push({ dishId: t.recipe || 'salmon', lane: freeLane });
+          t.buffer = [];
+          t.flash = Date.now();
         });
 
         // 4. Comedic Cat Napping on Warm Machine!
@@ -6039,7 +6073,7 @@
           state.factoryProduced += spawnedDishes.length;
           window._chuteLastDrop = Date.now();
           bumpMemo('memo_factory', spawnedDishes.length);
-          spawnedDishes.forEach(dishId => { if (DISHES[dishId]) state.plates.push({ dishId, quality: 'Fair', x: 2, auto: true }); });
+          spawnedDishes.forEach(d => { if (DISHES[d.dishId]) state.plates.push({ dishId: d.dishId, quality: 'Fair', x: 2, auto: true, lane: d.lane }); });
           saveState();
         }
         updateStockUI();
