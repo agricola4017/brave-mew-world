@@ -10,8 +10,9 @@ Open `playtest.html` directly in any desktop or mobile browser to play all **Pha
   - **Factory Grid (7×4 Factorio-Lite Backroom)**: Spend Fish-Chips (`🐟`) to place, rotate, and clear **Ingredient Dispensers** (Salmon Tank, Egg Coop, Tuna Vat), **Prep Bots** (Auto-Slicer, Auto-Press, Auto-Roller), **Conveyor Belts**, **Belt Chutes** (feeding Fair-grade plates live onto the Sushi Belt!), and **Sanctuary Automators** (Petter Arm, Laser Node). Watch out for cats napping on warm machines—tap `zZz TAP!` to gently pet them awake for `+3 🐟`!
 - **Portrait Hub (`🐾 Roster`, `🏠 House`, `🎰 Capsule`, `📋 Memos`)**:
   - **12 Unique Cats** across Grades **C (Citizen)**, **A (Officer)**, and **S (Politburo)** with crisp 12×12 pixel-art PFPs, tiered flat-line SVG sprites, passive buffs, and satirical quotes.
-  - **Animated Multi-Cat Sanctuary & Decorator**: All unlocked cats roam together, chase laser dots, nap near warm 38°C server racks, and display 3 Welfare Needs (**Fed**, **Amused**, **Cozy**). Unlock & equip Wall Paints, Wallpaper Prints (stripes, pawprints, propaganda posters), Flooring/Architecture (Tatami, Hardwood, Skylight Loft, Executive Penthouse), and multi-placeable Cat Furniture/Toys.
-  - **HR Capsule Dispenser & Daily Corporate Memos**: Pull the lever with HR Vouchers (`🎟️`) for drop/wobble/reveal animations and duplicate Severance Fish-Chips (`C: +35`, `A: +65`, `S: +120`).
+  - **Cat House you arrange yourself**: All cats in the house roam, drift to furniture their personality likes, and show 3 Welfare Needs (**Fed**, **Amused**, **Cozy**). Tap **Decorate** to drag furniture, change walls and floors, and complete five matching sets.
+  - **HR Capsule Dispenser & Daily Corporate Memos**: Turn the crank for Cats, Furniture or Keepsakes (`🎟️`), with pity meters, shiny cats, star-ups, an album and a stamp exchange.
+  - **Cat Diaries**: every cat has an age, personality traits, a bond level and a memory book, plus five games (wand, yarn, brush, treats, hide and seek).
 
 ## React + TypeScript + Capacitor Source (`src/`)
 When Node.js is available:
