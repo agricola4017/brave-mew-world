@@ -81,7 +81,7 @@
             opts=o;view=v;applyBg(view,'bg_ration_desk');
             S={...deal(o.day),i:0,pay:0,wrong:[],mercy:0,asked:null,busy:false};
             render();
-            intro('Ration Desk',['Cats queue at your door. Stamp them by the directives.','You may ask each visitor for a name or a job, never both. Nobody keeps a list but you.','Some come back. Some come back in disguise.']);
+            intro('Ration Desk',['Stamp each cat by the rules.','Ask a name or a job, never both.','Some come back in disguise.']);
           }
           // A paper bag over part of the cat: the head end the second time, somewhere else the third.
           function bag(v){
@@ -156,7 +156,7 @@
             $$('[data-d]',view).forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();serve(b.dataset.d);}));
             $('#slip',view).onclick=()=>{if(S.over)return;if(S.under>=3)return toast('It has told you everything.');S.hold=!S.hold;sfx('pop');};
             paintSeats();
-            intro('The Eye',['Feed your house cats to keep your Compliance up.','A stray with no papers is waiting at your back door. Tap to start slipping it a fish, and tap again to pull your paw back before the eye opens.','Feed it enough and it starts telling you things. Mostly weird things.'],()=>{stop=loop(tick);});
+            intro('The Eye',['Keep your cats fed.','Tap to sneak the stray a fish. Tap again before the eye opens.'],()=>{stop=loop(tick);});
           }
           function serve(d){
             if(S.over)return;
@@ -254,7 +254,7 @@
             S.targets=[...Object.keys(ITEMS).filter(banned),...gifts];
             view.innerHTML=header('The Knock','<span class="pill" id="count"></span>')+
               `<div class="strip" style="color:var(--ink)"><div class="line"><span id="lab">Find and tap</span><span id="clock"></span></div><div class="meter"><i id="bar"></i></div></div>
-               <div class="play"><div class="kroom">${room(gifts)}</div><p class="hint" id="hint">Tap what is banned. Lift the cushion, carpet and curtain.</p><div class="row" style="flex:none"><button class="grow" id="peek">📄 Peek (costs 3s)</button><button class="grow go" id="done">✔ I am done</button></div></div>`;
+               <div class="play"><div class="kroom">${room(gifts)}</div><p class="hint" id="hint">Tap banned things. Check under everything.</p><div class="row" style="flex:none"><button class="grow" id="peek">📄 Peek (costs 3s)</button><button class="grow go" id="done">✔ I am done</button></div></div>`;
             const notice=()=>S.rules.map(r=>RULES[r]).join('<br>')+(gifts.length?'<br>Anything you were given today':'');
             $$('.kroom [data-id]',view).forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();tap(el);}));
             $$('.kroom [data-cover]',view).forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='hide')return;el.classList.add('open');sfx('pop');}));
@@ -409,25 +409,28 @@
         function leave() { close(); state.cookingOpen = false; saveState(); renderScreen(); }
 
         // The three doors on the house screen, with the suspicion meter and keepsakes beside them.
-        function houseRow() {
+        const GAME_DOORS = [['desk', '📋', 'Ration Desk'], ['eye', '📺', 'The Eye'], ['knock', '🚪', 'The Knock']];
+        function houseButton() {
           ensureAuditStyle();
-          const D = data();
-          const audit = D.suspicion >= 65;
-          const shelfStr = window.ECON && typeof ECON.shelfIcons === 'function' ? ECON.shelfIcons() : '';
-          const fallbackGifts = D.gifts.map(k => giftName(k).split(' ')[0]).slice(0, 3).join('');
-          const icons = shelfStr || fallbackGifts;
-          const door = (id, icon, name, sub) => `<button type="button" onclick="DARK.open('${id}')" style="padding:2px;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:11px;white-space:nowrap;overflow:hidden"><span>${icon} ${name}</span><span style="font-size:9px;opacity:.75">${sub}${paidToday(id) ? ' ✓' : ''}</span></button>`;
-          const badge = audit
-            ? `<span style="display:inline-block;background:#C84B31;color:#FFFDF9;border-radius:5px;padding:0 3px;font-size:8.5px;font-weight:900;white-space:nowrap;animation:bmwAuditPulse 1.1s ease-in-out infinite">🚨 AUDIT</span>`
-            : `<span style="white-space:nowrap;color:${D.suspicion >= 50 ? '#C84B31' : 'inherit'}">👁️${D.suspicion}%</span>`;
-          return `<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;border-top:2px dashed rgba(74,55,40,.35);padding-top:4px">
-              ${door('desk', '📋', 'Ledger', 'Ration Desk')}${door('eye', '📺', 'Telescreen', 'The Eye')}${door('knock', '🚪', 'Door', 'The Knock')}
-              <button type="button" onclick="ECON.openShelf()" title="${audit ? `AUDIT ACTIVE (${D.suspicion}%) — ` : `Suspicion ${D.suspicion}% — `}Tap for Keepsake Shelf, Daily Purr & Black Market" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:50px;max-width:64px;min-height:38px;padding:2px 3px;font-family:monospace;font-size:10px;font-weight:900;line-height:1.2;text-align:center;background:${audit ? '#FCE4DE' : '#FFFDF9'};border-color:${audit ? '#C84B31' : 'var(--ink)'}">
-                ${badge}<span style="font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:58px">${icons || '🏆'}</span></button>
+          const audit = data().suspicion >= 65, left = GAME_DOORS.filter(([id]) => !paidToday(id)).length;
+          return `<button type="button" id="nightBtn" class="${audit ? 'audit' : ''}" onclick="DARK.night()"><span>${audit ? '🚨' : '🌙'}</span>Night${left ? `<i class="nbadge">${left}</i>` : ''}</button>`;
+        }
+        function night() {
+          const D = data(), audit = D.suspicion >= 65;
+          const shelf = (window.ECON && typeof ECON.shelfIcons === 'function' && ECON.shelfIcons()) || '';
+          document.getElementById('modalBg').classList.add('open');
+          document.getElementById('modalContent').innerHTML = `
+            <div class="sheet-head"><strong>🌙 After dark</strong><button type="button" onclick="closeCooking()" aria-label="Close">✕</button></div>
+            <div class="sus ${audit ? 'audit' : ''}"><span>${audit ? '🚨 Audit' : '👁️ Suspicion'}</span><span class="need-bar"><span class="need-fill" style="width:${D.suspicion}%"></span></span><b>${D.suspicion}%</b></div>
+            <div class="doors">${GAME_DOORS.map(([id, icon, name]) => `<button type="button" onclick="closeCooking();DARK.open('${id}')"><span>${icon}</span><b>${name}</b><small>${paidToday(id) ? '✓ Done' : '🐟 today'}</small></button>`).join('')}</div>
+            <div class="ch-econ-strip">
+              <button type="button" onclick="ECON.openPaper()">📰 Paper</button>
+              <button type="button" onclick="ECON.openShelf()">🏺 Shelf${shelf ? ' ' + shelf : ''}</button>
+              <button type="button" onclick="ECON.openBlackMarket()">🕶️ Alley</button>
             </div>`;
         }
 
-        return { open, close, leave, houseRow, data, setSuspicion, debug: () => ({ root, current }) };
+        return { open, close, leave, houseButton, night, data, setSuspicion, debug: () => ({ root, current }) };
       })();
 
       // === UNDERGROUND ECONOMY, KEEPSAKE SHELF & THE DAILY PURR ===
@@ -766,7 +769,11 @@
             </button>`;
           }).join('');
 
-          const cardsHtml = KEEPSAKES.map(k => {
+          const locked = KEEPSAKES.filter(k => !ownsKeep(k.id)).map(k => {
+            const rs = RANK_STYLE[k.rarity] || RANK_STYLE.C;
+            return `<span class="keep-locked" title="${rs.label}" style="background:${rs.tag}">${k.source === 'dark' ? '🌙' : '🎰'}</span>`;
+          }).join('');
+          const cardsHtml = KEEPSAKES.filter(k => ownsKeep(k.id)).map(k => {
             const owned = ownsKeep(k.id);
             const on = E.shelf.includes(k.id);
             const rs = RANK_STYLE[k.rarity] || RANK_STYLE.C;
@@ -796,7 +803,7 @@
               <div style="font-size:10.5px;font-weight:800;color:#2E7D57;text-align:center">${formatBonuses(b)}</div>
               ${audit ? '<div style="margin-top:5px;font-size:10px;font-weight:800;color:#C84B31;text-align:center">Serve Good/Perfect sushi (+35% pay, -6% Sus) or visit the Alley to clear audit!</div>' : ''}
             </div>
-            <div class="board" style="min-height:0;max-height:46vh;overflow-y:auto;padding:8px;justify-content:flex-start">${cardsHtml}</div>
+            <div class="board" style="min-height:0;max-height:40vh;overflow-y:auto;padding:8px;justify-content:flex-start">${cardsHtml}${locked ? `<div class="keep-hint">Still hidden: 🌙 night games · 🎰 capsule</div><div class="keep-grid">${locked}</div>` : ''}</div>
             <button type="button" onclick="ECON.closeModal()" style="width:100%;margin-top:8px;background:var(--mint)">DONE</button>
           `);
         }
@@ -1085,7 +1092,7 @@
           if (typeof state === 'undefined' || !state || !state.oriented || state.cookingOpen) return false;
           if (document.getElementById('darkHost') || document.querySelector('.ch-full') || document.querySelector('.ch-veil')) return false;
           const E = data();
-          if (E.editionReadDay === today()) return false;
+          if (E.editionReadDay === today() || !state.dishesServed) return false;
           openPaper();
           return true;
         }

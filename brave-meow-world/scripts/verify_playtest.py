@@ -18,7 +18,7 @@ BROWSER_CANDIDATES = [
 
 TEST_SCRIPT = r"""
 <script>
-(function () {
+(async function () {
   const results = { pass: [], fail: [], errors: [], info: {} };
   const origErr = console.error;
   console.error = function (...args) {
@@ -215,6 +215,8 @@ TEST_SCRIPT = r"""
     state.subTab = 'house';
     state.equipped.paint = 'paint_curfew';
     renderScreen();
+    // Paper, Shelf and Alley live in the After dark sheet.
+    DARK.night();
     const econStrip = document.querySelector('.ch-econ-strip');
     const curfewRoom = document.querySelector('.ch-room');
     check('house_render_curfew', !!curfewRoom && !!econStrip);
@@ -227,6 +229,25 @@ TEST_SCRIPT = r"""
       results.info.houseEconStrip = { frameW: Math.round(fr.width), stripW: Math.round(er.width), stripScrollW: econStrip.scrollWidth };
       check('house_econ_strip_no_overflow', er.right <= fr.right + 4, `stripRight=${er.right} frameRight=${fr.right}`);
     }
+    closeCooking();
+    check('nav_five_tabs', document.querySelectorAll('#navBar [data-nav]').length === 5);
+    // A cat that is using a toy is drawn with it, so the room's own copy is put away.
+    state.placedFurn = ['furn_box', 'furn_server'];
+    renderScreen();
+    const toyCat = 'mochi';
+    state.catHouseMap[toyCat] = state.activeHouseId;
+    renderScreen();
+    const shown = id => document.querySelector(`.ch-piece[data-id="${id}"]`).style.visibility !== 'hidden';
+    check('toy_pieces_shown_when_idle', shown('furn_box') && shown('furn_server'));
+    for (const [mood, piece] of [['box', 'furn_box'], ['server', 'furn_server']]) {
+      CH.goToToy(toyCat, mood);
+      document.getElementById('hsvg-' + toyCat).innerHTML = catSVG(CATS.find(c => c.id === toyCat), mood, 132);
+      await new Promise(r => setTimeout(r, 0));
+      check('toy_piece_hidden_' + mood, !shown(piece));
+    }
+    document.getElementById('hsvg-' + toyCat).innerHTML = catSVG(CATS.find(c => c.id === toyCat), 'happy', 132);
+    await new Promise(r => setTimeout(r, 0));
+    check('toy_pieces_back_after', shown('furn_box') && shown('furn_server'));
     state.equipped.paint = 'paint_penthouse';
     renderScreen();
     const penthouseRoom = document.querySelector('.ch-room');

@@ -1192,3 +1192,175 @@
         0%, 100% { background: #C84B31; box-shadow: 0 0 0 0 rgba(200, 75, 49, 0.45); }
         50% { background: #E05A47; box-shadow: 0 0 10px 2px rgba(255, 59, 48, 0.55); }
       }
+
+      /* === MOBILE LAYOUT: top bar, bottom nav, one-screen pages === */
+      .main { min-height: 0; }
+      .hud { padding: 5px 10px; }
+      .hud .pill { font-size: 14px; }
+      .hud-btn { position: relative; min-height: 40px; min-width: 44px; padding: 4px 8px; font-size: 18px; }
+      .hud-btn.on { background: var(--cream); box-shadow: inset 0 0 0 2px var(--ink); }
+      .nbadge {
+        position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; z-index: 3;
+        display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 99px;
+        background: var(--alert); color: #fff; font: 800 11px/1 "Fredoka", system-ui, sans-serif; font-style: normal;
+      }
+      .nbadge[hidden] { display: none; }
+      .navbar {
+        flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+        padding: 5px 6px 6px; background: var(--mustard); border-top: 3px solid var(--ink);
+      }
+      .navbar button {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        min-height: 52px; padding: 4px 0 3px; font-size: 12px; background: transparent; border-color: transparent; box-shadow: none;
+      }
+      .navbar button span { font-size: 21px; line-height: 1.15; }
+      .navbar button.on { background: var(--cream); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+      .navbar .nbadge { top: 0; right: 8px; }
+
+      .page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .page-head h2 { margin: 0; font-size: 20px; white-space: nowrap; }
+      .page-head h2 small { font-size: 14px; opacity: 0.65; }
+      .chips { display: flex; gap: 5px; }
+      .chips button { min-height: 38px; padding: 4px 11px; font-size: 13px; border-radius: 99px; }
+      .chips button.active { background: var(--mustard); }
+      button.go { background: var(--mint); }
+      button.wide { width: 100%; margin-top: 10px; }
+      .empty { text-align: center; font-weight: 700; }
+
+      .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .cat-tile {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 6px 4px 5px; border-radius: 16px; overflow: visible;
+      }
+      .cat-tile.g-S { background: #FFF1C4; }
+      .cat-tile.g-A { background: #E3F3EA; }
+      .cat-tile.locked { background: #EFE6D5; }
+      .cat-tile .art { display: flex; justify-content: center; align-items: flex-end; height: 86px; }
+      .cat-tile .art * { animation: none !important; }
+      .cat-tile.locked .art, .cat-card-art.locked { filter: brightness(0); opacity: 0.22; }
+      .cat-tile .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+      .cat-tile .hearts { font-size: 11px; color: #D9534F; line-height: 1; }
+      .cat-tile .grade { position: absolute; top: 4px; left: 8px; font-size: 11px; opacity: 0.6; }
+
+      .sheet-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+      .sheet-head strong { flex: 1; min-width: 0; font-size: 19px; }
+      .sheet-head button { min-height: 40px; min-width: 42px; padding: 4px 8px; }
+      .cat-card { text-align: center; }
+      .cat-card-art { display: flex; justify-content: center; margin-bottom: 4px; }
+      .cat-title { margin: 6px 0; font-weight: 700; font-size: 13px; }
+      .cat-buff { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 8px; }
+      .cat-quote { margin: 6px 0; font-size: 12.5px; font-style: italic; }
+      .cat-card .ch-row { text-align: left; }
+
+      .goal { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; min-height: 0; }
+      .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+      .goal-row b { font-size: 15px; }
+      .goal-row em { font-style: normal; font-weight: 700; font-size: 13px; }
+      .goal small { font-size: 12px; opacity: 0.7; margin-top: -5px; }
+      .goal .need-bar { display: block; }
+      .goal .need-fill { display: block; }
+      .goal .go { min-height: 40px; padding: 4px 18px; }
+      .goal.done { opacity: 0.55; }
+
+      /* Home: the room is the screen */
+      .home-scroll { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .home-scroll .house-preview { flex: 0 0 auto; min-height: 0; margin: 0; border-width: 0; border-radius: 0; }
+      .home-scroll .ch-arranging { min-height: 290px; margin-bottom: 6px; }
+      .home-scroll .ch-tabs, .home-scroll #chTray { margin-left: 8px; margin-right: 8px; }
+      .home-top { position: relative; z-index: 11; height: 0; }
+      .home-house { position: absolute; top: 0; left: 0; min-height: 40px; padding: 3px 10px; font-size: 13px; border-radius: 99px; background: var(--cream); white-space: nowrap; }
+      .home-rail { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 9px; }
+      .home-rail button {
+        position: relative; width: 54px; min-height: 54px; padding: 3px 0; border-radius: 18px; background: rgba(250, 243, 230, 0.95);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; line-height: 1.1;
+      }
+      .home-rail button span { font-size: 22px; line-height: 1.15; }
+      .home-rail button.audit { background: #FCE4DE; border-color: #C84B31; }
+      .needs-strip { position: relative; z-index: 8; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .needs-strip button { display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 4px 8px; border-radius: 99px; background: rgba(250, 243, 230, 0.95); }
+      .needs-strip .ni { font-size: 15px; }
+      .needs-strip .need-bar { flex: 1; display: block; margin: 0; }
+      .needs-strip .need-fill { display: block; }
+      .home-scroll .ch-wish { padding: 3px 4px 3px 10px; min-height: 32px; font-size: 12.5px; border-radius: 99px; }
+      .home-scroll .ch-wish .ch-grow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      /* After dark sheet */
+      .sus { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+      .sus .need-bar { flex: 1; display: block; }
+      .sus .need-fill { display: block; background: var(--alert); }
+      .sus.audit { color: #C84B31; }
+      .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+      .doors button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; min-height: 96px; }
+      .doors span { font-size: 30px; line-height: 1.2; }
+      .doors b { font-size: 13px; }
+      .doors small { font-size: 11px; opacity: 0.7; }
+
+      /* Cook screen */
+      .cook-top { padding: 5px 8px; gap: 6px; }
+      .poster.cook-quota { flex: 1; min-width: 0; padding: 3px 10px 5px; cursor: pointer; }
+      .cq-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 24px; }
+      .poster .cq-line strong { font-size: 13px; white-space: nowrap; }
+      .poster .cq-line small { white-space: nowrap; overflow: hidden; margin-right: auto; }
+      .cq-line img { width: 22px; height: 22px; object-fit: contain; }
+      .cook-icon { min-height: 40px; width: 42px; padding: 0; font-size: 19px; align-items: center; justify-content: center; background: #FCE39D; }
+      .demand-panel { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 8px; margin: 4px 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+      .demand-panel .dp-label { font-size: 12px; }
+      .demand-panel .dp-cell { padding: 0 3px; gap: 2px; font-size: 13px; border-width: 1px; }
+      .demand-panel .dp-clock { font-size: 12px; }
+      .controls { flex: 1 0 auto; gap: 6px; padding: 7px 10px; }
+      .mat-text { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; font-size: 14px; font-weight: 700; border: 2px dashed var(--ink); border-radius: 10px; background: #FFFDF9; }
+      .mat-row { display: flex; gap: 8px; }
+      .controls .pantry-restock { flex: 0 0 auto; font-size: 13px; min-height: 46px; }
+
+      /* First-run welcome */
+      .welcome { text-align: center; display: flex; flex-direction: column; align-items: center; }
+      .welcome h2 { margin: 4px 0 10px; font-size: 21px; }
+      .welcome .step { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-weight: 700; margin-bottom: 7px; }
+      .welcome .step b { flex: 0 0 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 99px; background: var(--mustard); }
+      .ch-event { background: #E3D9F5; font-size: 12.5px; padding: 4px 8px; margin-bottom: 6px; }
+      .mini-why { display: none; }
+      .keep-hint { margin: 4px 0 6px; text-align: center; font-size: 11px; font-weight: 700; opacity: 0.75; }
+      .keep-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+      .keep-locked { display: flex; align-items: center; justify-content: center; height: 40px; border: 2px dashed rgba(74,55,40,.45); border-radius: 10px; font-size: 17px; opacity: 0.7; }
+      @media (max-height: 880px) { .ch-globe { height: 168px; } .ch-outlet { height: 34px; } }
+      /* The room's turret is the laser: the cat only needs the dot. */
+      .house-cat .rg-beam { display: none; }
+
+      @media (max-height: 800px) {
+        .home-rail { gap: 6px; }
+        .home-rail button { width: 50px; min-height: 48px; }
+        #portraitScroll:has(.ch-globe) .ch-tabs { margin-bottom: 4px; }
+        #portraitScroll:has(.ch-globe) .ch-tabs button { min-height: 34px; }
+        #portraitScroll .ch-event, #portraitScroll .ch-sign .ch-eye, #portraitScroll .ch-sign > span:last-child { display: none; }
+        #portraitScroll .ch-globe { height: 150px; }
+        #portraitScroll .ch-knob { width: 76px; height: 76px; }
+      }
+
+      .main.cooking { overflow-y: auto; }
+      @media (max-height: 800px) {
+        .cooking .cook-top { padding: 3px 8px; }
+        .cooking .cq-line { height: 20px; }
+        .cooking .cook-icon { min-height: 36px; }
+        .cooking .chute-feed { padding: 1px 8px; }
+        .cooking .caution { height: 3px; }
+        .cooking .belt { height: 42px; }
+        .cooking .belt.belt-factory { height: 30px; }
+        .cooking .belt-factory .plate { transform: translateY(-50%) scale(0.75); }
+        .cooking .cats-row { min-height: 0; padding-top: 1px; padding-bottom: 2px; }
+        .cooking .bubble { padding: 2px 6px; gap: 2px; margin-bottom: 0; min-width: 76px; }
+        .cooking .pbar { width: 66px; height: 9px; }
+        .cooking .seat [id^="catsvg-"] { height: 68px; }
+        .cooking .seat [id^="catsvg-"] > svg, .cooking .seat [id^="catsvg-"] > img { width: 68px !important; height: 68px !important; }
+        .cooking .seat [id^="catsvg-"] > div { height: 68px !important; }
+        .cooking .nametag { font-size: 10px; padding: 1px 5px; }
+        .cooking .demand-panel { margin: 2px 8px; padding: 0 8px; }
+        .cooking .pantry { padding: 3px 8px 4px; }
+        .cooking .pantry-btn { min-height: 46px; padding: 1px 2px; }
+        .cooking .pantry-btn .pi { font-size: 19px; }
+        .cooking .controls { padding: 4px 10px 5px; gap: 4px; }
+        .cooking .mat-text { min-height: 22px; font-size: 13px; }
+        .cooking .controls button { min-height: 40px; padding: 4px 10px; }
+      }
+      @media (max-width: 380px) { .nametag { font-size: 9.5px; letter-spacing: -0.3px; padding: 1px 4px; } }
+      /* The spin meter takes the top of the room while you wind a cat up. */
+      .ch-room:has(.spin-meter) .home-top { visibility: hidden; }
