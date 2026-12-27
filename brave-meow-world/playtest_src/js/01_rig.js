@@ -680,7 +680,7 @@
       const dotPulse = staticMode ? '' : `<animate attributeName="r" values="6;8.5;6" dur="0.65s" repeatCount="indefinite"/>`;
       const sprite = spriteFor({ anim: 'pounce', tail: 'lash', face: c => eyes(c, 'wide') });
       const laser =
-        `<path d="M12 40 L54 222" fill="none" stroke="#FF4A52" stroke-width="2.4" stroke-linecap="round" opacity=".24">${beamPulse}</path>` +
+        `<path class="rg-beam" d="M12 40 L54 222" fill="none" stroke="#FF4A52" stroke-width="2.4" stroke-linecap="round" opacity=".24">${beamPulse}</path>` +
         `<g class="rg-laser">` +
         `<ellipse cx="54" cy="222" rx="16" ry="7" fill="none" stroke="#E0353C" stroke-width="2" opacity=".6"/>` +
         `<circle cx="54" cy="222" r="7" fill="#FF2D3A">${dotPulse}</circle>` +
@@ -752,6 +752,13 @@
     const [bw, bh] = dimsOf(id), box = Math.max(bw, bh);
     const vb = stage ? '0 0 260 250' : `${130 - box / 2} ${232 - bh / 2 - box / 2} ${box} ${box}`;
     const staticMode = size <= 50;
+    // Which toy is painted into this picture, so the house can put its own copy away.
+    const toyOf = art => !art ? null
+      : /^pose_.*_box$/.test(art) || art === 'mochi_box' || art === 'act_box_butt_v5' ? 'box'
+      : /^pose_.*_server$/.test(art) || art === 'act_server_loaf_v5' || art === 'yuzu_nap' ? 'server'
+      : art === 'act_mitten_pet_v5' ? 'mitten'
+      : /^pose_.*_laser$/.test(art) || art === 'ink_laser' ? 'laser' : null;
+    const withToy = (svg, toy) => toy ? svg.replace('<svg ', `<svg data-toy="${toy}" `) : svg;
     const svgOpen = `<svg class="rg${staticMode ? ' rg-still' : ''}" width="${size}" height="${size}" viewBox="${vb}" role="img" aria-label="${escAttr(cat.name)}"${filter ? ` style="filter:${escAttr(filter)}"` : ''}>` +
       (stage ? '<ellipse cx="130" cy="233" rx="92" ry="9" fill="rgba(74,55,40,.18)"/>' : '');
 
@@ -760,7 +767,7 @@
     if (dyn && hasAsset(dyn.art)) {
       const [w, h] = dimsOf(dyn.art), k = dyn.k || 1;
       const ox = 130 - w * k / 2, oy = 232 - h * k;
-      return svgOpen +
+      return withToy(svgOpen, toyOf(dyn.art)) +
         `<g transform="translate(${ox} ${oy}) scale(${k})"><g class="rg-body rg-${dyn.anim}" style="transform-origin:${w / 2}px ${h}px"><use href="#rgimg-${dyn.art}"/></g></g>` +
         (dyn.fx ? FX[dyn.fx](Math.max(26, oy - 6)) : '') + '</svg>';
     }
@@ -780,14 +787,15 @@
       art += clip ? `<g clip-path="url(#rgc-${clip})">${body}</g>` : body;
       if (direct.face) art += direct.face();
       if (direct.over) art += direct.over();
-      return svgOpen +
+      return withToy(svgOpen, toyOf(direct.art)) +
         `<g transform="translate(${ox} ${oy}) scale(${k})"><g class="rg-body rg-${direct.anim}" style="transform-origin:${w / 2}px ${h}px">${art}</g></g>` +
         (direct.fx ? FX[direct.fx](Math.max(26, oy - 6)) : '') + '</svg>';
     }
 
     // 3. Per-cat rigged toy compositor for toy states without bespoke art
     if (['box', 'hide', 'server', 'mitten', 'laser', 'drone', 'squish'].includes(state)) {
-      return svgOpen + composeToyScene(id, state, staticMode) + '</svg>';
+      const toy = state === 'hide' ? 'box' : ['box', 'server', 'mitten', 'laser'].includes(state) ? state : null;
+      return withToy(svgOpen, toy) + composeToyScene(id, state, staticMode) + '</svg>';
     }
 
     // 4. Safe fallback to idle (using base portrait)

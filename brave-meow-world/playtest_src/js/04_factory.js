@@ -773,7 +773,7 @@
         function inspect(F, flow) {
           const box = $('.info'), n = sel && node(sel);
           if (!n) {
-            set(box, `<p class="hint">${F.paused ? '<b>Everything is stopped.</b> Press Start all to run.' : flow.brown < 0.999 ? '<b>Brownout:</b> not enough power. Slow or switch off a Maker.' : tool === 'erase' ? 'Tap a belt or machine to remove it. A dock removes all its belts.' : tool !== 'belt' ? 'Tap an empty square to build.' : 'Tap an ingredient, then tap a Maker. Double fish/egg belts make luxury sushi!'}</p>`);
+            set(box, `<p class="hint">${F.paused ? '<b>Everything is stopped.</b> Press Start all to run.' : flow.brown < 0.999 ? '<b>Brownout:</b> not enough power. Slow or switch off a Maker.' : tool === 'erase' ? 'Tap a belt or machine to remove it.' : tool !== 'belt' ? 'Tap an empty square to build.' : 'Tap an ingredient, then a Maker.'}</p>`);
             return;
           }
           if (GADGETS[n.type]) { set(box, `<p class="hint"><b>${GADGETS[n.type].e} ${GADGETS[n.type].name}</b><br>${GADGETS[n.type].does}</p>`); return; }
@@ -814,10 +814,10 @@
           const refund = F.refund ? `<div style="background:#FCE39D;border:2px solid var(--ink);border-radius:10px;padding:6px 8px">The Ministry rebuilt your factory and paid you back <b>🐟 ${F.refund}</b> for the old parts.</div>` : '';
           gameModal(`<div class="mama-banner"><strong>⚙️ FACTORY FLOOR</strong></div>
             <div class="board" style="min-height:0;gap:8px;font-size:13px;font-weight:700;text-align:left">${refund}
-              <div>Tap an ingredient, then tap a Maker, and the belt lays itself. You can also draw it with your finger.</div>
-              <div>Try <b>2 belts</b> of salmon, egg, or tuna — or salmon + tuna — for luxury high-value sushi!</div>
-              <div>Tap a Maker to set speed, install modules, or assign <b>🐾 Cat Staff</b> with unique shift roles.</div>
-              <div>Toggle <b>📊</b> at top to spot starved belts and dock utilization at a glance.</div>
+              <div>➰ Tap an ingredient, then a Maker.</div>
+              <div>🍣 Two fish belts = luxury sushi.</div>
+              <div>🐾 Tap a Maker for speed and cat staff.</div>
+              <div>📊 shows starved belts.</div>
             </div>
             <button type="button" style="width:100%;margin-top:10px;background:var(--mint)" onclick="closeCooking()">GOT IT</button>`);
           F.seenIntro = true; saveState(); updateHud();

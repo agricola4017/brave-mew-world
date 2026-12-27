@@ -256,29 +256,17 @@
 
       function openOrientationModal() {
         const boss = CATS.find(c => c.id === state.unlocked[0]) || CATS[0];
+        const step = (n, text) => `<div class="step"><b>${n}</b><span>${text}</span></div>`;
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
-          <div style="background:#1F2A24;color:#C8E6D5;border:3px solid var(--ink);border-radius:14px;padding:14px;font-family:'Courier New',monospace;box-shadow:inset 0 0 24px rgba(200,230,213,0.18)">
-            <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.85;border-bottom:1px dashed #C8E6D5;padding-bottom:5px;margin-bottom:10px">
-              <span>NEKO-CORP CRT // TERMINAL 04</span>
-              <span>● BOOT OK</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-              <div style="background:#FAF3E6;border:2px solid #C8E6D5;border-radius:12px;padding:4px">${catSVG(boss, 'happy', 76)}</div>
-              <div style="font-size:12px;font-weight:900;line-height:1.4;color:#FCE39D">
-                "WELCOME, ASSOCIATE #4092.<br/>YOUR SUPERVISOR IS HUNGRY."
-              </div>
-            </div>
-            <div style="font-size:10px;line-height:1.45;margin-bottom:12px;color:#E8F5EE">
-              &gt; 1. Each cat's bubble shows the sushi it wants. Learn the recipes in 📖 Recipes.<br/>
-              &gt; 2. TAP ingredients in the 🧺 Pantry onto the Chef's Mat. (Your ⚙️ Factory's Sushi Makers also roll sushi onto the belt by themselves.)<br/>
-              &gt; 3. Tap 🔪 COOK SUSHI, win the minigame, and the plate rides the top belt to the cat.<br/>
-              &gt; Fill the Purr Quota to earn 🎟️ capsule pulls.<br/>
-              &gt; Your cat lives in the 🏠 House. Tap 🍣 Shift (top right) when you are ready to serve.
-            </div>
-            <button type="button" style="width:100%;background:var(--salmon);color:var(--ink);font-size:13px;padding:9px;border-color:#FAF3E6" onclick="completeOrientation()">BEGIN ORIENTATION 🍣</button>
-          </div>
-        `;
+          <div class="welcome">
+            ${catSVG(boss, 'happy', 96)}
+            <h2>${getCatName(boss)} is hungry</h2>
+            ${step(1, 'Tap ingredients')}
+            ${step(2, 'Cook, then win the mini game')}
+            ${step(3, 'Fill the quota for 🎟️ tickets')}
+            <button type="button" class="go wide" onclick="completeOrientation()">Start 🍣</button>
+          </div>`;
       }
 
       window.completeOrientation = () => {
@@ -286,7 +274,7 @@
         saveState();
         document.getElementById('modalBg').classList.remove('open');
         playSfx('fanfare');
-        showToast(`🍣 Orientation complete! Tap 🍣 Shift to serve ${getCatName(CATS.find(c => c.id === state.unlocked[0]) || CATS[0])}.`);
+        showToast('🍣 Tap Cook to serve your cat');
         setTimeout(handleResumeHooks, 450);
       };
 
@@ -340,8 +328,8 @@
         syncDemandClock();
         const dm = getDemandMeta();
         const cells = [['salmon', 'Salmon'], ['tamago', 'Tamago'], ['tuna', 'Tuna']].map(([id, name]) =>
-          `<div class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 26)}<span>${dm.weights[id]}%</span></div>`).join('');
-        return `<div class="dp-head"><span>📊 ${dm.label}</span><span class="dp-clock">next change ⏱ ${fmtClock(Math.max(0, demandSecsLeft))}</span></div><div class="dp-row">${cells}</div>`;
+          `<span class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 20)}${dm.weights[id]}%</span>`).join('');
+        return `<span class="dp-label">📊 Demand</span>${cells}<span class="dp-clock">⏱ ${fmtClock(Math.max(0, demandSecsLeft))}</span>`;
       }
       function updateDemandChip() {
         const chip = document.getElementById('demandChip');
@@ -965,20 +953,35 @@
 
       // Same icons as the Sushi Shift ingredient belts, so you can follow an item from factory to restaurant.
       const ING_ICONS = { rice: '🍚', salmon: SALMON_ICON, egg: '🍳', tuna: TUNA_ICON, nori: '🌿', uni: UNI_ICON };
+      // The bottom bar is the whole map of the game. Goals (memos + quota) sits in the top bar.
+      function navKey() {
+        if (state.mode === 'landscape') return state.landscapeTab === 'factory' ? 'factory' : 'cook';
+        return { house: 'home', gacha: 'capsule', cats: 'cats', memos: 'goals' }[state.subTab] || 'home';
+      }
+      window.goNav = (key) => {
+        CH.leaveHouse();
+        if (key === 'cook' || key === 'factory') {
+          state.mode = 'landscape';
+          state.landscapeTab = key === 'factory' ? 'factory' : 'shift';
+        } else {
+          state.mode = 'portrait';
+          state.subTab = { home: 'house', capsule: 'gacha', cats: 'cats', goals: 'memos' }[key] || 'house';
+        }
+        playSfx('flip');
+        renderScreen();
+      };
       function updateHud() {
         document.getElementById('chipsPill').textContent = `🐟 ${state.chips}`;
         document.getElementById('vouchersPill').textContent = `🎟️ ${state.vouchers}`;
-        const lTabs = document.getElementById('landscapeTabs');
-        lTabs.style.display = state.mode === 'landscape' ? 'flex' : 'none';
-        const tBtn = document.getElementById('tabToggleBtn');
-        if (tBtn) {
-          tBtn.className = `tab-pill ${state.landscapeTab === 'shift' ? 'active-factory' : 'active-shift'}`;
-          tBtn.textContent = state.landscapeTab === 'shift' ? '⚙️ Factory' : '🍣 Sushi Shift';
-        }
+        const key = navKey();
+        document.querySelectorAll('#navBar [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === key));
+        const goals = document.getElementById('goalsBtn');
+        goals.classList.toggle('on', key === 'goals');
         const unclaimed = state.memos.filter(m => m.progress >= m.goal && !m.claimed).length;
-        document.getElementById('modeBtn').textContent = state.mode === 'landscape'
-          ? `🏠 Hub${unclaimed > 0 ? ' 🔴' : ''}`
-          : '🍣 Shift';
+        const badge = (el, text) => { const d = el && el.querySelector('.nbadge'); if (!d) return; d.hidden = !text; d.textContent = text || ''; };
+        badge(goals, unclaimed ? String(unclaimed) : '');
+        badge(document.querySelector('#navBar [data-nav="capsule"]'), state.vouchers > 0 ? String(Math.min(99, state.vouchers)) : '');
+        badge(document.querySelector('#navBar [data-nav="cats"]'), CH.unread() ? '!' : '');
       }
 
       // === RENDER FULL SHELL ON TAB/MODE SWITCH ===
@@ -987,6 +990,7 @@
         const frame = document.getElementById('frame');
         frame.className = 'frame';
         const main = document.getElementById('main');
+        main.classList.toggle('cooking', state.mode === 'landscape' && state.landscapeTab === 'shift');
 
         if (state.mode === 'landscape') {
           if (state.landscapeTab === 'shift') {
@@ -998,19 +1002,14 @@
             const hasUni = (state.stock.uni || 0) > 0;
             const pantryKeys = hasUni ? ['rice', 'salmon', 'egg', 'tuna', 'nori', 'uni'] : ['rice', 'salmon', 'egg', 'tuna', 'nori'];
             main.innerHTML = `
-              <div class="wall" id="shiftWall" style="${isRush ? 'background:#FCE39D;box-shadow:inset 0 0 0 2px var(--alert)' : ''}">
-                <div class="poster" id="shiftPoster" role="button" onclick="explainQuota()" title="What is the Purr Quota?" style="cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:54px;box-sizing:border-box;overflow:hidden;${isRush ? 'background:#FFF4E0;border-color:var(--alert)' : ''}"><img src="${BMW_ASSETS['shift_poster']}" style="width:30px;height:36px;object-fit:contain;flex-shrink:0" alt="Big Whisker Poster" /><div>
-                  <small id="posterSub" style="white-space:nowrap">${quotaSub(isRush)}</small>
-                  <strong id="quotaText" style="white-space:nowrap">PURR QUOTA ${Math.min(100, Math.round(state.quota))}%</strong><div class="quota-bar"><i id="quotaFill" style="width:${Math.min(100, state.quota)}%"></i></div></div><img src="${BMW_ASSETS['shift_siren']}" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;visibility:${isRush ? 'visible' : 'hidden'}" id="rushSiren" alt="Rush Siren" />
+              <div class="wall cook-top" id="shiftWall" style="${isRush ? 'background:#FCE39D;box-shadow:inset 0 0 0 2px var(--alert)' : ''}">
+                <div class="poster cook-quota" id="shiftPoster" role="button" onclick="explainQuota()" title="What is the Purr Quota?" style="${isRush ? 'border-color:var(--alert)' : ''}">
+                  <span class="cq-line"><strong id="quotaText">QUOTA ${Math.min(100, Math.round(state.quota))}%</strong><small id="posterSub">${quotaSub(isRush)}</small><img id="rushSiren" src="${BMW_ASSETS['shift_siren']}" alt="" style="visibility:${isRush ? 'visible' : 'hidden'}" /></span>
+                  <div class="quota-bar"><i id="quotaFill" style="width:${Math.min(100, state.quota)}%"></i></div>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px">
-                  <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:13px">🔥 x0</span>
-                  <button type="button" style="background:#FCE39D;padding:6px 10px;font-size:13px;min-height:42px" onclick="openCookbook()">📖 Recipes</button>
-                </div>
-              </div>
-              <div class="shop-title-sign" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🍣 BRAVE MEW WORLD</span>
-                <button type="button" id="dailyModPill" class="daily-mod-pill" style="display:${econMod ? 'inline-flex' : 'none'}" onclick="window.ECON && ECON.openPaper()">${econMod ? `📰 ${econMod.title}` : ''}</button>
+                <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E">🔥 x0</span>
+                <button type="button" id="dailyModPill" class="cook-icon" style="display:${econMod ? 'inline-flex' : 'none'}" onclick="window.ECON && ECON.openPaper()" aria-label="Today's paper" title="${econMod ? econMod.name : ''}">📰</button>
+                <button type="button" class="cook-icon" onclick="openCookbook()" aria-label="Recipes">📖</button>
               </div>
               <div id="inspectAlert" class="inspect-alert" style="display:${inspectOn ? 'flex' : 'none'}">
                 <img src="${BMW_ASSETS['prop_cctv'] || BMW_ASSETS['shift_siren']}" alt="CCTV" />
@@ -1046,7 +1045,6 @@
               <div class="belt-wrap">
                 <div class="caution"></div>
                 <div class="pantry">
-                  <div class="pantry-head"><span>🧺 PANTRY · tap to add to the Chef's Mat</span><button type="button" class="pantry-restock" onclick="restockAllIngredients()">📦 Fill all 🐟10</button></div>
                   <div class="pantry-row" id="pantryRow" style="${hasUni ? 'grid-template-columns:repeat(6,1fr)' : ''}">
                     ${pantryKeys.map(k => `<button type="button" class="pantry-btn" id="pbtn-${k}" onclick="addIngredient('${k}')"><span class="pi">${ING_ICONS[k]}</span><span class="pn">${ING_NAMES[k]}</span><span class="pc" id="stk-${k}">${state.stock[k] ?? 0}</span></button>`).join('')}
                   </div>
@@ -1055,12 +1053,11 @@
               </div>
               <div class="controls">
                 <div id="prepMatDrop" ondragover="event.preventDefault();this.style.background='#D8EFE2'" ondragleave="this.style.background='#FFFDF9'" ondrop="event.preventDefault();this.style.background='#FFFDF9';addIngredient(event.dataTransfer.getData('text/plain'))" style="display:flex;flex-direction:column;gap:8px;background:#FFFDF9;border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;transition:background 0.15s">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                    <div id="prepMatText" style="font-family:monospace;font-size:14px;font-weight:900">🔪 CHEF'S MAT: Tap ingredients in the pantry!</div>
-                  </div>
-                  <div style="display:flex;gap:8px;justify-content:flex-end">
-                    <button type="button" style="flex:0 0 auto;background:#EFE6D5" onclick="clearPrepMat()">🗑️ Clear</button>
-                    <button type="button" id="cookComboBtn" style="flex:1;background:var(--salmon);font-size:15px" onclick="cookFromPrepMat()">🔪 COOK SUSHI!</button>
+                  <div id="prepMatText" class="mat-text">🔪 Tap ingredients</div>
+                  <div class="mat-row">
+                    <button type="button" style="background:#EFE6D5" onclick="clearPrepMat()" aria-label="Clear the mat">🗑️</button>
+                    <button type="button" class="pantry-restock" onclick="restockAllIngredients()">📦 Refill 🐟10</button>
+                    <button type="button" id="cookComboBtn" style="flex:1;background:var(--salmon);font-size:16px" onclick="cookFromPrepMat()">🔪 COOK</button>
                   </div>
                 </div>
               </div>
@@ -1076,62 +1073,32 @@
 
       // === PHASE 2: PORTRAIT HUB (ROSTER, HOUSE DECORATOR, CAPSULE, MEMOS) ===
       function renderPortraitHub(main) {
-        const unclaimed = state.memos.filter(m => m.progress >= m.goal && !m.claimed).length;
-        main.innerHTML = `
-          <div class="subtabs">
-            <button class="${state.subTab==='cats'?'active':''}" onclick="setSubTab('cats')">🐾 Roster</button>
-            <button class="${state.subTab==='house'?'active':''}" onclick="setSubTab('house')">🏠 House</button>
-            <button class="${state.subTab==='gacha'?'active':''}" onclick="setSubTab('gacha')">🎰 Capsule</button>
-            <button class="${state.subTab==='memos'?'active':''}" onclick="setSubTab('memos')">📋 Memos${unclaimed>0?' 🔴':''}</button>
-          </div>
-          <div class="scroll" id="portraitScroll"></div>
-        `;
+        main.innerHTML = `<div class="scroll ${state.subTab === 'house' ? 'home-scroll' : ''}" id="portraitScroll"></div>`;
         const sc = document.getElementById('portraitScroll');
 
         if (state.subTab === 'cats') {
           const rf = state.rosterFilter || 'owned';
-          const filteredCats = CATS.filter(c => {
-            const ok = state.unlocked.includes(c.id);
-            if (rf === 'owned') return ok;
-            if (rf === 'unowned') return !ok;
-            return true;
-          });
+          const list = CATS.filter(c => rf === 'all' ? true : (rf === 'owned') === state.unlocked.includes(c.id))
+            .sort((a, b) => state.unlocked.includes(b.id) - state.unlocked.includes(a.id));
           sc.innerHTML = `
-            <div class="card" style="background:#EFE6D5;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-family:monospace;font-size:11px;font-weight:900">CITIZENS: ${state.unlocked.length} / ${CATS.length}</span>
-              <button style="background:var(--salmon);padding:4px 8px" onclick="setSubTab('gacha')">🎰 Roll (${state.vouchers} 🎟️)</button>
+            <div class="page-head">
+              <h2>Cats <small>${state.unlocked.length}/${CATS.length}</small></h2>
+              <div class="chips">
+                ${[['owned', 'Mine'], ['unowned', 'Missing'], ['all', 'All']].map(([k, l]) => `<button type="button" class="${rf === k ? 'active' : ''}" onclick="setRosterFilter('${k}')">${l}</button>`).join('')}
+              </div>
             </div>
-            <div class="cat-tabs" style="grid-template-columns:repeat(3,1fr)">
-              <button class="${rf==='all'?'active':''}" onclick="setRosterFilter('all')">All (${CATS.length})</button>
-              <button class="${rf==='owned'?'active':''}" onclick="setRosterFilter('owned')">Owned (${state.unlocked.length})</button>
-              <button class="${rf==='unowned'?'active':''}" onclick="setRosterFilter('unowned')">Unowned (${CATS.length - state.unlocked.length})</button>
+            ${list.length === 0 ? `<p class="empty">You have every cat. Glory to the Felinocracy!</p>` : ''}
+            <div class="cat-grid">
+              ${list.map(c => {
+                const ok = state.unlocked.includes(c.id);
+                return `<button type="button" class="cat-tile g-${c.grade} ${ok ? '' : 'locked'}" onclick="openCatCard('${c.id}')" aria-label="${ok ? getCatName(c) : 'Unknown cat'}">
+                  <b class="grade">${c.grade}</b>${ok && CH.unread(c.id) ? '<i class="nbadge">!</i>' : ''}
+                  <span class="art">${catSVG(c, 'waiting', 84)}</span>
+                  <span class="name">${ok ? getCatName(c) : '???'}</span>
+                  <span class="hearts">${ok ? CH.bondHearts(c.id) : '&nbsp;'}</span>
+                </button>`;
+              }).join('')}
             </div>
-            ${filteredCats.length === 0 ? `<div class="card" style="text-align:center;font-family:monospace;font-size:11px">All ${CATS.length} Citizens recruited! Glory to the Felinocracy!</div>` : ''}
-            ${filteredCats.map(c => {
-              const ok = state.unlocked.includes(c.id);
-              const badgeBg = c.grade === 'S' ? '#FCE39D' : c.grade === 'A' ? '#C8E6D5' : '#FAF3E6';
-              return `<div class="card" style="display:flex;align-items:center;gap:10px;opacity:${ok?1:0.66}">
-                ${pixelPfpSVG(c, ok, 48)}
-                <div style="min-width:0;flex:1">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-                    <span style="font-size:12px;font-weight:900">
-                      ${ok ? getCatName(c) : '??? (Classified)'}
-                      ${ok ? `<button type="button" style="padding:1px 5px;font-size:9px;margin-left:4px" onclick="renameCat('${c.id}')" title="Rename cat">✏️</button>` : ''}
-                    </span>
-                    <span class="pill" style="font-size:9px;background:${badgeBg}">GRADE ${c.grade} • ${c.rarity.toUpperCase()}</span>
-                  </div>
-                  <div style="font-size:10px;font-family:monospace;opacity:0.8">${c.title}</div>
-                  ${ok ? `
-                    <div style="display:flex;align-items:center;gap:5px;background:var(--cream);border-radius:6px;padding:2px 5px;margin-top:3px">
-                      ${pixelDishSVG(c.fav, 18)}
-                      <span style="font-family:monospace;font-size:9px;font-weight:800">${c.trait}</span>
-                    </div>
-                    <div style="font-size:10px;font-style:italic;margin-top:2px">"${c.quote}"</div>
-                    ${CH.rosterLine(c.id)}
-                  ` : ''}
-                </div>
-              </div>`;
-            }).join('')}
           `;
         } else if (state.subTab === 'house') {
           CH.renderHouse(sc);
@@ -1139,40 +1106,61 @@
           CH.renderCapsule(sc);
         } else {
           const allClaimed = state.memos.every(m => m.claimed);
+          const q = Math.min(100, Math.round(state.quota));
           sc.innerHTML = `
-            <div class="card" style="background:#EFE6D5;display:flex;justify-content:space-between;align-items:center">
-              <div>
-                <div style="font-size:12px;font-weight:900">📋 Daily Corporate Memos</div>
-                <div style="font-size:10px;font-family:monospace">No streak stress — pure bite-sized rewards!</div>
-              </div>
-              ${allClaimed ? `<button style="background:var(--mustard)" onclick="refreshMemos()">🔄 New Memos</button>` : ''}
-            </div>
+            <div class="page-head"><h2>Today's goals</h2>${allClaimed ? `<button type="button" class="go" onclick="refreshMemos()">🔄 New</button>` : ''}</div>
+            <button type="button" class="card goal" onclick="explainQuota()">
+              <span class="goal-row"><b>Purr Quota</b><em>${q}% → 🎟️</em></span>
+              <span class="need-bar"><span class="need-fill" style="width:${q}%;background:var(--salmon)"></span></span>
+            </button>
             ${state.memos.map(m => {
               const ready = m.progress >= m.goal && !m.claimed;
               const pct = Math.min(100, Math.round((m.progress / m.goal) * 100));
-              return `<div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-                  <div>
-                    <div style="font-size:12px;font-weight:900">${m.title}</div>
-                    <div style="font-size:10px;opacity:0.75">${m.sub}</div>
-                  </div>
-                  <span style="font-family:monospace;font-size:11px;font-weight:900">${Math.min(m.progress, m.goal)}/${m.goal}</span>
-                </div>
-                <div class="need-bar" style="margin:7px 0"><div class="need-fill" style="width:${pct}%"></div></div>
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span style="font-family:monospace;font-size:10px;font-weight:800">Reward: +${m.vouchers} 🎟️ & +${m.chips} 🐟</span>
-                  <button ${!ready ? 'disabled' : ''} style="background:${m.claimed?'var(--cream)':ready?'var(--mint)':'#fff'}" onclick="claimMemo('${m.id}')">
-                    ${m.claimed ? 'CLAIMED ✓' : ready ? 'CLAIM REWARD!' : 'IN PROGRESS'}
-                  </button>
-                </div>
+              const [title, hint] = MEMO_TEXT[m.id] || [m.title, ''];
+              return `<div class="card goal${m.claimed ? ' done' : ''}">
+                <span class="goal-row"><b>${title}</b><em>${Math.min(m.progress, m.goal)}/${m.goal}</em></span>
+                ${hint ? `<small>${hint}</small>` : ''}
+                <span class="need-bar"><span class="need-fill" style="width:${pct}%"></span></span>
+                <span class="goal-row"><em>+${m.vouchers} 🎟️ +${m.chips} 🐟</em>
+                  ${m.claimed ? '<em>✓ Claimed</em>' : ready ? `<button type="button" class="go" onclick="claimMemo('${m.id}')">Claim</button>` : ''}
+                </span>
               </div>`;
             }).join('')}
           `;
         }
       }
 
+      const MEMO_TEXT = {
+        memo_serve: ['Serve 4 cats', ''],
+        memo_artisan: ['Cook 2 great dishes', 'Good or Perfect'],
+        memo_factory: ['Factory serves 2 plates', 'Or wake a napping cat'],
+      };
+
+      window.openCatCard = (cid) => {
+        const c = CATS.find(x => x.id === cid);
+        if (!c) return;
+        const ok = state.unlocked.includes(cid);
+        const modalBg = document.getElementById('modalBg');
+        modalBg.classList.add('open');
+        document.getElementById('modalContent').innerHTML = `
+          <div class="sheet-head"><strong>${ok ? getCatName(c) : '???'}</strong>
+            ${ok ? `<button type="button" onclick="renameCat('${c.id}')" aria-label="Rename">✏️</button>` : ''}
+            <button type="button" onclick="closeCooking()" aria-label="Close">✕</button></div>
+          <div class="cat-card">
+            <div class="cat-card-art ${ok ? '' : 'locked'}">${catSVG(c, 'happy', 132)}</div>
+            <span class="pill">Grade ${c.grade} · ${c.rarity}</span>
+            ${ok ? `
+              <p class="cat-title">${c.title}</p>
+              <div class="cat-buff">${pixelDishSVG(c.fav, 24)}<span>${c.trait}</span></div>
+              <p class="cat-quote">"${c.quote}"</p>
+              ${CH.rosterLine(c.id)}
+            ` : `<p class="cat-title">Not recruited yet.</p>
+              <button type="button" class="go wide" onclick="closeCooking();goNav('capsule')">🎰 Find in Capsule</button>`}
+          </div>`;
+      };
+
       // The line above the quota says what filling it gets you.
-      function quotaSub(isRush) { return isRush ? '🚨 1.25× TIPS · 100% = 🎟️ ⓘ' : 'FILL IT: +1 🎟️ CAPSULE PULL ⓘ'; }
+      function quotaSub(isRush) { return isRush ? '🚨 RUSH 1.25×' : 'FILL → 🎟️'; }
       window.explainQuota = () => {
         state.cookingOpen = true;   // pauses the belts, patience and the factory while you read
         document.getElementById('modalBg').classList.add('open');
@@ -1180,11 +1168,10 @@
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner"><strong>PURR QUOTA · ${Math.min(100, Math.round(state.quota))}%</strong></div>
           <div class="board" style="min-height:0;gap:8px">
-            ${row('🍣', 'Every dish a cat eats fills it: Perfect +22%, Good +16%, Fair +10%, Bad +4%. Golden Mega orders and some cats add more.')}
-            ${row('🎟️', '<b>At 100%</b> you get 1 ticket for one capsule pull (new cats and furniture). The bar starts again.')}
-            ${row('🚨', '<b>From 75%</b> it is rush hour: 1.25× Fish-Chips, and new regular orders are doubles.')}
-            ${row('💢', '<b>You lose some</b> when a cat storms out (−5%), you clear the Chef\'s Mat (−4%) or the pantry overflows (−4%).')}
-            ${row('🕰️', 'There is no deadline. Nothing is taken away if you never fill it.')}
+            ${row('🍣', 'Each dish fills the bar. Better dishes fill more.')}
+            ${row('🎟️', '<b>100%</b> = 1 capsule ticket.')}
+            ${row('🚨', '<b>75%+</b> is rush hour: 1.25× 🐟, double orders.')}
+            ${row('💢', 'Lost when a cat storms out, you clear the mat, or the pantry overflows.')}
           </div>
           <button type="button" style="width:100%;margin-top:10px;background:var(--mint);font-size:16px" onclick="closeCooking()">GOT IT ▸ RESUME</button>`;
       };
@@ -1204,7 +1191,7 @@
         if (modPill) {
           const econMod = (window.ECON && typeof ECON.modifier === 'function') ? ECON.modifier() : null;
           modPill.style.display = econMod ? 'inline-flex' : 'none';
-          if (econMod) modPill.textContent = `📰 ${econMod.title}`;
+          if (econMod) modPill.title = econMod.name;
         }
         const inspectAlert = document.getElementById('inspectAlert');
         if (inspectAlert) {
@@ -1218,7 +1205,7 @@
         const sw = document.getElementById('shiftWall');
         const sp = document.getElementById('shiftPoster');
         const isRush = state.quota >= 75;
-        if (qt) qt.textContent = `PURR QUOTA ${Math.min(100, Math.round(state.quota))}%`;
+        if (qt) qt.textContent = `QUOTA ${Math.min(100, Math.round(state.quota))}%`;
         const ps = document.getElementById('posterSub');
         if (ps) ps.textContent = quotaSub(isRush);
         const qf = document.getElementById('quotaFill');
@@ -1226,11 +1213,10 @@
         const siren = document.getElementById('rushSiren');
         if (siren) siren.style.visibility = isRush ? 'visible' : 'hidden';
         if (sw) {
-          sw.style.background = isRush ? '#FCE39D' : '#EFE6D5';
+          sw.style.background = isRush ? '#FCE39D' : '';
           sw.style.boxShadow = isRush ? 'inset 0 0 0 2px var(--alert)' : 'none';
         }
         if (sp) {
-          sp.style.background = isRush ? '#FFF4E0' : '#fff';
           sp.style.borderColor = isRush ? 'var(--alert)' : 'var(--ink)';
         }
 
@@ -1254,7 +1240,7 @@
           if (fb) fb.innerHTML = `<span class="belt-label">⚙️ FACTORY BELT</span>` + state.plates.filter(p => p.auto).map(plateHtml).join('');
           const sleeperHtml = state.beltSleeper ? (() => {
             const sc = CATS.find(c => c.id === state.beltSleeper.catId) || CATS[0];
-            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Tap to pet the sleeping cat off the belt: +5 🐟 and ingredients for your pantry!">
+            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Wake the napper: +5 🐟 and ingredients">
               ${catSVG(sc, 'sleeping', 48)}<span class="plate-fx">zZz</span><span class="auto-badge" style="font-size:9px;bottom:-8px;right:-8px">TAP 🎁</span>
             </div>`;
           })() : '';
@@ -1322,7 +1308,7 @@
               cs.className = '';
               cs.innerHTML = `<div style="height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;opacity:0.75">🪑<span style="font-size:10px;font-weight:900;background:#EFE6D5;border:1.5px solid var(--ink);border-radius:8px;padding:1px 6px;margin-top:2px">🔒 ${lockText}</span></div>`;
             }
-            if (nt) nt.textContent = `🔒 ${lockText}`;
+            if (nt) { nt.textContent = ''; nt.style.visibility = 'hidden'; }
             return;
           }
           if (seatEl) seatEl.style.opacity = s.empty ? '0.28' : '1';
@@ -1330,7 +1316,7 @@
             bubbleEl.className = `bubble ${s.mega ? 'mega-order' : ''}`;
             bubbleEl.style.visibility = s.empty ? 'hidden' : 'visible';
           }
-          if (nt) { nt.textContent = s.empty ? '(Seat Open)' : getCatName(cat); nt.title = nt.textContent; }
+          if (nt) { nt.style.visibility = ''; nt.textContent = s.empty ? '(Seat Open)' : getCatName(cat); nt.title = nt.textContent; }
           if (cr && !s.empty) {
             const list = s.cravings && s.cravings.length ? s.cravings : [s.craving];
             const key = (s.mega ? 'M:' : '') + list.join(',');
@@ -1451,7 +1437,7 @@
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner">
-            <strong>📦 Citizen PC Box & Houses</strong>
+            <strong>📦 Houses</strong>
             <button onclick="closeCooking();renderScreen()">DONE</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
@@ -1473,7 +1459,7 @@
               </div>`;
             }).join('')}
           </div>
-          <div style="font-family:monospace;font-size:10px;font-weight:800;margin-bottom:5px">ASSIGN CITIZENS (Tap Box or House):</div>
+          <div style="font-family:monospace;font-size:10px;font-weight:800;margin-bottom:5px">WHERE DOES EACH CAT LIVE?</div>
           <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
             ${state.unlocked.map(cid => {
               const cat = CATS.find(c => c.id === cid) || CATS[0];
@@ -3192,14 +3178,14 @@
         if (!el) return;
         const icons = ING_ICONS;
         if (prepMat.length === 0) {
-          el.textContent = 'PREP MAT: (Tap ingredients in the pantry!)';
+          el.textContent = '🔪 Tap ingredients';
           const cb = document.getElementById('cookComboBtn');
           if (cb) cb.classList.remove('cook-ready');
           renderOrderBoard();
           return;
         }
         const match = findMatchingRecipe(prepMat);
-        el.innerHTML = `PREP MAT: ${prepMat.map(i => icons[i]).join(' + ')}${match ? ` → ${match.name}! Tap COOK` : ''}`;
+        el.innerHTML = `${prepMat.map(i => icons[i]).join(' + ')}${match ? ` → ${match.name}!` : ''}`;
         const cb = document.getElementById('cookComboBtn');
         if (cb) cb.classList.toggle('cook-ready', !!match);
         renderOrderBoard();
@@ -3507,7 +3493,7 @@
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner">
-            <strong>📖 Ministry Sushi Cookbook & Metrics</strong>
+            <strong>📖 Recipes</strong>
             <button onclick="closeCooking()">CLOSE</button>
           </div>
           <div style="display:flex;justify-content:space-around;background:#EFE6D5;border:2px solid var(--ink);border-radius:10px;padding:6px;margin-bottom:8px;font-family:monospace;font-size:10px;font-weight:800">
@@ -3524,7 +3510,7 @@
                   <div>
                     <div style="font-size:11px;font-weight:900">${r.name} <span class="pill" style="font-size:9px">${r.tier}</span></div>
                     <div style="font-family:monospace;font-size:10px;font-weight:800">${r.combo.map(i => icons[i]).join(' + ')}</div>
-                    <div style="font-size:10px;opacity:0.8">${unlocked ? r.desc : `🔒 Unlock at ${r.unlockAt} Perfect dishes`}</div>
+                    ${unlocked ? '' : `<div style="font-size:11px;opacity:0.8">🔒 ${r.unlockAt} Perfects</div>`}
                   </div>
                 </div>
                 ${unlocked ? `<button style="font-size:10px;background:var(--mint)" onclick="quickLoadRecipe('${r.combo.join(',')}')">Load</button>` : ''}
@@ -4531,10 +4517,6 @@
 
       document.getElementById('modalContent').addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
 
-      document.getElementById('modeBtn').addEventListener('click', () => {
-        state.mode = state.mode === 'landscape' ? 'portrait' : 'landscape';
-        renderScreen();
-      });
 
       // === LOOP 1: KAITEN SUSHI CONVEYOR BELT & SEATED CATS ===
       setInterval(() => {
@@ -4638,7 +4620,7 @@
               if (state.quota >= 100) {
                 state.quota -= 100;
                 state.vouchers++;
-                showToast('🎟️ QUOTA FILLED! +1 capsule pull. Spend it in Hub ▸ Capsule.');
+                showToast('🎟️ Quota filled! +1 capsule ticket');
               }
 
               state.needs.fed = Math.min(100, state.needs.fed + 2.5);
@@ -4804,9 +4786,11 @@
             if (catEl && wrap && !catEl.classList.contains('dragging') && !catEl.classList.contains('petting') && catEl.style.opacity !== '0') {
               const toyMood = toyMoods[Math.floor(Math.random() * toyMoods.length)];
               const cat = CATS.find(c => c.id === cid) || CATS[0];
-              wrap.innerHTML = catSVG(cat, toyMood, HOUSE_CAT_PX);
-              const em = document.getElementById('hemote-' + cid);
-              if (em) em.textContent = toyMood === 'box' ? '📦' : toyMood === 'server' ? '♨️' : toyMood === 'mitten' ? '🫳' : toyMood === 'laser' ? '🔴' : '🚁';
+              if (CH.goToToy(cid, toyMood)) {
+                wrap.innerHTML = catSVG(cat, toyMood, HOUSE_CAT_PX);
+                const em = document.getElementById('hemote-' + cid);
+                if (em) em.textContent = toyMood === 'box' ? '📦' : toyMood === 'server' ? '♨️' : toyMood === 'mitten' ? '🫳' : toyMood === 'laser' ? '🔴' : '🚁';
+              }
             }
           }
         }

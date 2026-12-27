@@ -15,18 +15,22 @@
     <div id="frame" class="frame landscape">
       <div class="hud">
         <div class="hud-left">
-          <div id="landscapeTabs" style="display:flex;gap:4px">
-            <button id="tabToggleBtn" class="tab-pill active-shift" onclick="toggleLandscapeTab()">⚙️ Factory</button>
-          </div>
-        </div>
-        <div class="hud-right">
           <span class="pill" id="chipsPill">🐟 90</span>
           <span class="pill" id="vouchersPill">🎟️ 2</span>
-          <button id="sfxBtn" type="button" onclick="toggleSfx()" title="Toggle Sound Effects" style="padding:4px 7px">🔊</button>
-          <button id="modeBtn">📱 Portrait Hub</button>
+        </div>
+        <div class="hud-right">
+          <button id="sfxBtn" class="hud-btn" type="button" onclick="toggleSfx()" aria-label="Sound on or off">🔊</button>
+          <button id="goalsBtn" class="hud-btn" type="button" onclick="goNav('goals')" aria-label="Today's goals">📋<i class="nbadge" hidden></i></button>
         </div>
       </div>
       <div id="main" class="main"></div>
+      <nav id="navBar" class="navbar">
+        <button type="button" data-nav="home" onclick="goNav('home')"><span>🏠</span>Home</button>
+        <button type="button" data-nav="cook" onclick="goNav('cook')"><span>🍣</span>Cook</button>
+        <button type="button" data-nav="factory" onclick="goNav('factory')"><span>⚙️</span>Factory</button>
+        <button type="button" data-nav="capsule" onclick="goNav('capsule')"><span>🎰</span>Capsule<i class="nbadge" hidden></i></button>
+        <button type="button" data-nav="cats" onclick="goNav('cats')"><span>🐾</span>Cats<i class="nbadge" hidden></i></button>
+      </nav>
       <div id="toast" class="toast" role="status"></div>
     </div>
 

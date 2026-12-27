@@ -303,20 +303,20 @@
             ? `background:${BACKDROPS[eq.paint].bg} url('${bdUrl}') ${arranging && tray === 'wall' ? 'top' : 'bottom'} center/cover`
             : '';
           sc.innerHTML = `
-            <div class="house-preview ch-room ${arranging ? 'ch-arranging' : ''}" style="height:${arranging ? 'calc(100% - 184px)' : 'calc(100% - 8px)'};min-height:${arranging ? 290 : 440}px;margin-bottom:${arranging ? 6 : 0}px;${back}">
+            <div class="house-preview ch-room ${arranging ? 'ch-arranging' : ''}" style="height:${arranging ? 'calc(100% - 184px)' : '100%'};${back}">
               ${porch ? '' : `<div class="ch-wall" style="background:${PRINT[eq.print] ? PRINT[eq.print] + ',' : ''}${SKY[eq.paint] || SKY.paint_cream}"></div><div class="ch-floor" style="background:${FLOOR[eq.arch] || FLOOR.arch_tatami}"></div>`}
               ${eq.print === 'print_posters' ? '<div class="wall-poster" style="top:54px;right:16px">OBEY THE LOAF</div>' : ''}
               ${(eq.arch === 'arch_skylight' || eq.arch === 'arch_penthouse') ? '<div class="skylight"></div>' : ''}
               <div class="ch-polaroids">${framed.map(m => `<button type="button" class="ch-polaroid${m.partner ? ' duo' : ''}" data-mem="${d.mem.indexOf(m)}" aria-label="${m.title}">${m.partner ? `<div class="ch-pol-duo">${catPic(catById(m.cat), m.pose, 30)}${catPic(catById(m.partner), m.poseB || m.pose, 30)}</div>` : catPic(catById(m.cat), m.pose, 40)}<span>${m.title}</span></button>`).join('')}</div>
               <div class="ch-layer" id="chLayer"></div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;position:relative;z-index:11">
-                <span class="pill" style="font-size:12px;white-space:nowrap">🐾 ${here.length}/${house.capacity}</span>
-                <div style="display:flex;gap:4px">
-                  ${arranging ? '' : `<button type="button" style="padding:4px 8px" onclick="snapHousePhoto()" title="Snap Photo (+5 🐟)">📸</button>
-                  <button type="button" style="background:var(--mint);padding:4px 8px;font-size:13px" onclick="openPcBoxModal()">📦 Box</button>
-                  <button type="button" style="background:#D9C8F0;padding:4px 8px;font-size:13px" onclick="CH.openDiary()">🧶 Play${unread() ? ' 🔴' : ''}</button>`}
-                  ${arranging ? '' : '<button type="button" id="chArrange" style="background:var(--mustard);padding:4px 8px;font-size:13px">🛋️ Decorate</button>'}
-                </div>
+              <div class="home-top">
+                <button type="button" class="home-house" onclick="openPcBoxModal()" aria-label="Houses and box">📦 ${here.length}/${house.capacity}</button>
+                ${arranging ? '' : `<div class="home-rail">
+                  <button type="button" id="chArrange"><span>🛋️</span>Decor</button>
+                  <button type="button" onclick="CH.openDiary()"><span>🧶</span>Play${unread() ? '<i class="nbadge">!</i>' : ''}</button>
+                  ${DARK.houseButton()}
+                  <button type="button" onclick="snapHousePhoto()"><span>📸</span>+5🐟</button>
+                </div>`}
               </div>
               ${state.placedFurn.includes('furn_laser') && !arranging ? '<div id="laserDot" class="laser-dot"></div>' : ''}
               <div id="houseStage" style="position:relative;flex:1;z-index:5">
@@ -329,18 +329,11 @@
                 }).join('')}
               </div>
               ${arranging ? '' : `<div id="chWish"></div>
-              <div style="position:relative;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:rgba(250,243,230,0.92);border:2px solid var(--ink);border-radius:12px;padding:5px">
-                ${[['fed', '🍣 Fed'], ['amused', '🧶 Play'], ['cozy', '💤 Cozy']].map(([k, l]) => `
-                  <div style="cursor:pointer" onclick="careNeed('${k}')">
-                    <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;font-weight:900"><span>${l}</span><span id="need-txt-${k}">${Math.round(state.needs[k])}%</span></div>
-                    <div class="need-bar"><div class="need-fill" id="need-bar-${k}" style="width:${state.needs[k]}%"></div></div>
-                  </div>`).join('')}
-                ${DARK.houseRow()}
-                <div class="ch-econ-strip">
-                  <button type="button" onclick="window.ECON && ECON.openPaper()">📰 Paper</button>
-                  <button type="button" onclick="window.ECON && ECON.openShelf()">🏺 Shelf</button>
-                  <button type="button" onclick="window.ECON && ECON.openBlackMarket()">🕶️ Alley</button>
-                </div>
+              <div class="needs-strip">
+                ${[['fed', '🍣', 'Fed'], ['amused', '🧶', 'Play'], ['cozy', '💤', 'Cozy']].map(([k, i, l]) => `
+                  <button type="button" onclick="careNeed('${k}')" aria-label="Top up ${l}">
+                    <span class="ni">${i}</span><span class="need-bar"><span class="need-fill" id="need-bar-${k}" style="width:${state.needs[k]}%"></span></span>
+                  </button>`).join('')}
               </div>`}
             </div>
             ${arranging ? `<div class="ch-tabs">${[['furn', 'Furniture'], ['wall', 'On wall'], ['deco', 'Paint/floor'], ['sets', `Sets ${d.setsFound.length}/${SETS.length}`]].map(([k, l]) => `<button class="${tray === k ? 'ch-on' : ''}" data-tray="${k}">${l}</button>`).join('')}<button type="button" class="ch-done" data-done style="background:var(--mint)">✓ Done</button></div><div id="chTray"></div>` : ''}`;
@@ -351,6 +344,7 @@
           CH._finishDecor = finishDecor;
           qa('[data-mem]', sc).forEach(b => b.onclick = () => { playSfx('flip'); showMemory(+b.dataset.mem); });
           drawPieces(); drawMood(); drawWish(); if (arranging) drawTray(sc);
+          watchToys(sc);
           const layer = qs('#chLayer', sc);
           layer.onpointerdown = e => { if (e.target === layer && sel) { sel = null; drawPieces(); } };
           checkSets();
@@ -387,6 +381,7 @@
               }, () => { sel = id; if (moved) { playSfx('squish'); saveState(); checkSets(); drawMood(); drawTray(); } drawPieces(); });
             };
           });
+          syncToys();
           if (arranging && sel && state.placedFurn.includes(sel)) {
             const p = pos(sel), id = sel;
             const t = el('<div class="ch-tools"><button type="button">↔ Flip</button><button type="button">Put away</button><button type="button" style="background:var(--mint)">✓ Done</button></div>');
@@ -415,10 +410,10 @@
           const d = data(), here = getHouseCats();
           if (!here.length) { host.innerHTML = ''; return; }
           if (d.wishDay !== today()) { d.wishDay = today(); d.wishCount = 0; }
-          if (d.wishCount >= 3) { host.innerHTML = '<div class="ch-wish">All 3 wishes granted today. More tomorrow.</div>'; return; }
+          if (d.wishCount >= 3) { host.innerHTML = ''; return; }
           const w = WISHES[d.wish % WISHES.length], cid = here[w.cat % here.length], v = vibes();
           const met = Object.entries(w.need).every(([t, n]) => (v[t] || 0) >= n);
-          host.innerHTML = `<div class="ch-wish"><div class="ch-grow">${nameOf(cid)} wants ${w.t}<br><span style="opacity:.75">${Object.entries(w.need).map(([t, n]) => `${TAGS[t]} ${Math.min(v[t] || 0, n)}/${n}`).join(' · ')}</span></div>${met ? `<button type="button">+${w.pay} 🐟</button>` : ''}</div>`;
+          host.innerHTML = `<div class="ch-wish" title="${nameOf(cid)} wants ${w.t}"><div class="ch-grow">💭 <b>${nameOf(cid)}</b> wants ${Object.entries(w.need).map(([t, n]) => `${TAGS[t]} ${Math.min(v[t] || 0, n)}/${n}`).join(' ')}</div>${met ? `<button type="button">+${w.pay} 🐟</button>` : ''}</div>`;
           const b = qs('button', host);
           if (b) b.onclick = () => {
             state.chips += w.pay; d.wish++; d.wishCount++; playSfx('fanfare'); life(cid).xp = Math.min(100, life(cid).xp + 6);
@@ -475,6 +470,54 @@
           saveState(); renderScreen();
         }
 
+        // A cat that is using a toy is drawn together with it, so the room's own piece steps aside
+        // (svg[data-toy] is set by rigSVG). Runs whenever a cat's picture changes.
+        const TOY_PIECES = { box: ['furn_box', 'furn_cubicle'], server: ['furn_server'], mitten: ['furn_autopetter'] };
+        function syncToys() {
+          const stage = qs('#houseStage'); if (!stage) return;
+          const room = stage.closest('.ch-room'); if (!room) return;
+          const busy = new Set(), laserDot = qs('#laserDot', room);
+          let chasing = false;
+          // Cats already sitting at a piece keep it, then the rest take what is free.
+          const cats = qa('.house-cat', stage).sort((a, b) => !!b.dataset.piece - !!a.dataset.piece);
+          cats.forEach(cat => {
+            const toy = qs('svg[data-toy]', cat)?.dataset.toy;
+            if (toy === 'laser') chasing = true;
+            const pieces = !arranging && cat.style.opacity !== '0' && TOY_PIECES[toy];
+            if (!pieces) { delete cat.dataset.piece; return; }
+            const here = pieces.filter(id => placed().includes(id)), free = here.filter(id => !busy.has(id));
+            const mine = free.includes(cat.dataset.piece) ? cat.dataset.piece : free[0];
+            if (mine) { busy.add(mine); cat.dataset.piece = mine; return; }
+            delete cat.dataset.piece;
+            // The only copy is taken, so this cat goes back to sitting.
+            const cid = cat.id.slice(5);
+            if (here.length) qs('#hsvg-' + cid, cat).innerHTML = catSVG(catById(cid), 'happy', HOUSE_CAT_PX);
+          });
+          qa('.ch-piece', room).forEach(n => { n.style.visibility = busy.has(n.dataset.id) ? 'hidden' : ''; });
+          if (laserDot) laserDot.style.visibility = chasing ? 'hidden' : '';
+        }
+        // Send a cat over to a toy's spot, so the toy does not jump across the room. False if another cat has it.
+        function goToToy(cid, mood) {
+          const stage = qs('#houseStage'), cat = qs('#hcat-' + cid);
+          if (!stage || !cat) return false;
+          const pieces = TOY_PIECES[mood];
+          if (!pieces) return true;
+          const others = qa('.house-cat', stage).filter(c => c !== cat).map(c => c.dataset.piece);
+          const id = pieces.find(x => placed().includes(x) && !others.includes(x));
+          const node = id && qs(`.ch-piece[data-id="${id}"]`);
+          if (!node) return false;
+          const sr = stage.getBoundingClientRect(), r = node.getBoundingClientRect(), w = cat.offsetWidth || HOUSE_CAT_PX;
+          cat.dataset.piece = id;
+          cat.style.left = clamp((r.left + r.width / 2 - sr.left - w / 2) / sr.width * 100, 0, Math.max(5, 100 - w / sr.width * 100)) + '%';
+          cat.style.bottom = clamp(sr.bottom - r.bottom - 6, 2, Math.max(2, sr.height - HOUSE_CAT_PX - 20)) + 'px';
+          return true;
+        }
+        function watchToys(sc) {
+          const stage = qs('#houseStage', sc);
+          if (stage) new MutationObserver(syncToys).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+          syncToys();
+        }
+
         // House cats drift toward the furniture their personality likes.
         const LIKES = { Glutton: ['snack'], Sleepy: ['cozy'], Cuddly: ['cozy'], Shy: ['hide'], Curious: ['play', 'hide'], Chaotic: ['play'], Diva: ['fancy', 'cozy'], Proud: ['fancy', 'sun'] };
         function roam() {
@@ -490,7 +533,8 @@
             if (!cat || cat.classList.contains('dragging') || cat.classList.contains('petting') || cat.style.opacity === '0') return;
             if (Math.random() < .45) return;
             const likes = profile(cid)[0].flatMap(t => LIKES[t] || []);
-            const liked = placed().filter(id => !FURN[id].wall && !taken.includes(id) && FURN[id].tags.some(t => likes.includes(t)));
+            const used = qa('.house-cat', stage).filter(c => c !== cat).map(c => c.dataset.piece);
+            const liked = placed().filter(id => !FURN[id].wall && !taken.includes(id) && !used.includes(id) && FURN[id].tags.some(t => likes.includes(t)));
             const target = liked.length && Math.random() < .7 ? pick(liked) : null;
             const node = target && qs(`.ch-piece[data-id="${target}"]`);
             const w = cat.offsetWidth || HOUSE_CAT_PX, max = Math.max(5, 100 - (w / sr.width) * 100);
@@ -507,8 +551,11 @@
               left = clamp(1 + lane * (max - 2) + rnd(-6, 6), 0, max); bottom = (i % 2 ? rnd(58, 96) : rnd(4, 26));
               if (em && Math.random() > .4) em.textContent = pick(['♥', 'zZz', '✨', '🍣', '🎵']);
             }
+            // A cat that walks to a toy gets into it, rather than sitting on top of it.
+            const toyMood = target && Object.keys(TOY_PIECES).find(k => TOY_PIECES[k].includes(target));
+            if (toyMood) cat.dataset.piece = target; else delete cat.dataset.piece;
             cat.style.left = left + '%'; cat.style.bottom = bottom + 'px';
-            if (wrap) wrap.innerHTML = catSVG(catById(cid), 'happy', HOUSE_CAT_PX);
+            if (wrap) wrap.innerHTML = catSVG(catById(cid), toyMood || 'happy', HOUSE_CAT_PX);
           });
         }
 
@@ -682,15 +729,15 @@
           const d = data(), p = d.pity[d.pool];
           host.innerHTML = `
             <div class="ch-tabs">${Object.entries(POOL_NAMES).map(([k, v]) => `<button type="button" class="${d.pool === k ? 'ch-on' : ''}" data-pool="${k}">${v}</button>`).join('')}</div>
-            ${d.pool === 'cats' ? `<div class="card ch-row" style="background:#E3D9F5;font-size:13px;font-weight:700"><span style="flex:none">${catSVG(catById('disco'), 'happy', 44)}</span><div><b>Disco Night</b><br>Disco Mackerel and Overlord Biscuit show up more often.</div></div>` : ''}
-            <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it. Fling them. One capsule per citizen.</span></div>
+            ${d.pool === 'cats' ? `<div class="card ch-row ch-event"><span style="flex:none">${catSVG(catById('disco'), 'happy', 32)}</span><div><b>Disco Night</b> · more Disco &amp; Overlord</div></div>` : ''}
+            <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it!</span></div>
             <div class="ch-globe" aria-label="Loose capsules"></div>
             <div class="ch-base"><div class="ch-knob" role="button" aria-label="Turn the crank"></div>
               <div class="ch-meter" style="width:170px;margin:8px auto 0"><i style="width:0%"></i></div>
-              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank (1 🎟️ · you have ${state.vouchers})</div><div class="ch-outlet"></div></div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank · 1 🎟️</div><div class="ch-outlet"></div></div>
             <div class="ch-row" style="margin:9px 0;font-size:12.5px;font-weight:700">
-              <div class="ch-grow">Officer or better within ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
-              <div class="ch-grow">Politburo within ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
+              <div class="ch-grow">Officer+ in ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
+              <div class="ch-grow">Politburo in ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
             <div class="ch-row"><button type="button" class="ch-grow" id="chTen" ${state.vouchers < 10 ? 'disabled' : ''} style="background:var(--salmon)">Pull 10 (10 🎟️)</button>
               <button type="button" class="ch-grow" id="chBuy" ${state.chips < TICKET_CHIPS ? 'disabled' : ''}>+1 🎟️ for ${TICKET_CHIPS} 🐟</button></div>`;
           qa('[data-pool]', host).forEach(b => b.onclick = () => { d.pool = b.dataset.pool; saveState(); playSfx('flip'); renderScreen(); });
@@ -817,7 +864,7 @@
           if (res.shiny) data().shiny[it.id] = true;
           saveState();
           const v = openOne(res, then); v.classList.add('ch-starter');
-          qs('.ch-hint', v).innerHTML = 'WELCOME, ASSOCIATE #4092.<br>The Ministry is assigning you one cat.<br><span style="opacity:.7">Shake the capsule to meet them.</span>';
+          qs('.ch-hint', v).innerHTML = 'Associate #4092, meet your cat.<br><span style="opacity:.7">Shake!</span>';
         }
         function openTen(res) {
           const open = new Set();
@@ -924,7 +971,7 @@
         }
         function memTab(host) {
           const d = data(), id = d.cur, list = d.mem.filter(m => m.cat === id || m.partner === id);
-          host.innerHTML = `<div class="ch-scroll"><p class="ch-p">Your days with ${nameOf(id)}. Frame up to 3 to hang on the house wall, then tap a photo there to read it.</p>${list.map(m => `<div class="card ch-mem">${catPage(m)}<button type="button" data-fr="${d.mem.indexOf(m)}" class="ch-frame${m.framed ? ' ch-on' : ''}">${m.framed ? 'Framed ✓' : 'Frame it'}</button></div>`).join('')}</div>`;
+          host.innerHTML = `<div class="ch-scroll"><p class="ch-p">Frame up to 3 for your wall.</p>${list.map(m => `<div class="card ch-mem">${catPage(m)}<button type="button" data-fr="${d.mem.indexOf(m)}" class="ch-frame${m.framed ? ' ch-on' : ''}">${m.framed ? 'Framed ✓' : 'Frame it'}</button></div>`).join('')}</div>`;
           // Read now: drop the dots, but leave the NEW tags on screen until you come back.
           list.forEach(m => delete m.fresh); saveState(); drawWho();
           const tabBtn = qs('[data-dt="mem"]', root); if (tabBtn) tabBtn.textContent = memLabel(id);
@@ -1013,7 +1060,7 @@
               sv.querySelector('.grip').setAttribute('d', `M${hx} ${hy} L${gx} ${gy}`);
             };
             aim(); let lx = fx, ly = fy; paint();
-            hello('Hold the handle and wave. Slow the feather near them to tempt a pounce.');
+            hello('Wave the feather. Slow down near them.');
             P.onpointerdown = e => { down = true; hold(e); lx = fx; ly = fy; drag(e, hold, () => { down = false; }); };
             G.tick = dt => {
               const v = Math.hypot(fx - lx, fy - ly) / dt; speed = speed * .8 + v * .2; lx = fx; ly = fy;
@@ -1175,5 +1222,5 @@
           if (record) note(id, 'yeet', 'Frequent flyer', `${nameOf(id)} set a yeet record of ${dist}m and pretends it was on purpose.`, 'zoom', true);
           if (kaboom) note(id, 'kaboom', 'KABOOM', `${nameOf(id)} went supersonic. The paperwork is enormous.`, 'zoom');
         }
-        return { starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, leaveHouse: () => { arranging = false; sel = null; } };
+        return { goToToy, unread, bondHearts: id => hearts(level(life(id))), starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, leaveHouse: () => { arranging = false; sel = null; } };
       })();

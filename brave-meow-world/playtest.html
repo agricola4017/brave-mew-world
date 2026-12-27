@@ -1203,24 +1203,200 @@
         50% { background: #E05A47; box-shadow: 0 0 10px 2px rgba(255, 59, 48, 0.55); }
       }
 
+      /* === MOBILE LAYOUT: top bar, bottom nav, one-screen pages === */
+      .main { min-height: 0; }
+      .hud { padding: 5px 10px; }
+      .hud .pill { font-size: 14px; }
+      .hud-btn { position: relative; min-height: 40px; min-width: 44px; padding: 4px 8px; font-size: 18px; }
+      .hud-btn.on { background: var(--cream); box-shadow: inset 0 0 0 2px var(--ink); }
+      .nbadge {
+        position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; z-index: 3;
+        display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 99px;
+        background: var(--alert); color: #fff; font: 800 11px/1 "Fredoka", system-ui, sans-serif; font-style: normal;
+      }
+      .nbadge[hidden] { display: none; }
+      .navbar {
+        flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+        padding: 5px 6px 6px; background: var(--mustard); border-top: 3px solid var(--ink);
+      }
+      .navbar button {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+        min-height: 52px; padding: 4px 0 3px; font-size: 12px; background: transparent; border-color: transparent; box-shadow: none;
+      }
+      .navbar button span { font-size: 21px; line-height: 1.15; }
+      .navbar button.on { background: var(--cream); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+      .navbar .nbadge { top: 0; right: 8px; }
+
+      .page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+      .page-head h2 { margin: 0; font-size: 20px; white-space: nowrap; }
+      .page-head h2 small { font-size: 14px; opacity: 0.65; }
+      .chips { display: flex; gap: 5px; }
+      .chips button { min-height: 38px; padding: 4px 11px; font-size: 13px; border-radius: 99px; }
+      .chips button.active { background: var(--mustard); }
+      button.go { background: var(--mint); }
+      button.wide { width: 100%; margin-top: 10px; }
+      .empty { text-align: center; font-weight: 700; }
+
+      .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .cat-tile {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 6px 4px 5px; border-radius: 16px; overflow: visible;
+      }
+      .cat-tile.g-S { background: #FFF1C4; }
+      .cat-tile.g-A { background: #E3F3EA; }
+      .cat-tile.locked { background: #EFE6D5; }
+      .cat-tile .art { display: flex; justify-content: center; align-items: flex-end; height: 86px; }
+      .cat-tile .art * { animation: none !important; }
+      .cat-tile.locked .art, .cat-card-art.locked { filter: brightness(0); opacity: 0.22; }
+      .cat-tile .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+      .cat-tile .hearts { font-size: 11px; color: #D9534F; line-height: 1; }
+      .cat-tile .grade { position: absolute; top: 4px; left: 8px; font-size: 11px; opacity: 0.6; }
+
+      .sheet-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+      .sheet-head strong { flex: 1; min-width: 0; font-size: 19px; }
+      .sheet-head button { min-height: 40px; min-width: 42px; padding: 4px 8px; }
+      .cat-card { text-align: center; }
+      .cat-card-art { display: flex; justify-content: center; margin-bottom: 4px; }
+      .cat-title { margin: 6px 0; font-weight: 700; font-size: 13px; }
+      .cat-buff { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 8px; }
+      .cat-quote { margin: 6px 0; font-size: 12.5px; font-style: italic; }
+      .cat-card .ch-row { text-align: left; }
+
+      .goal { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; min-height: 0; }
+      .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+      .goal-row b { font-size: 15px; }
+      .goal-row em { font-style: normal; font-weight: 700; font-size: 13px; }
+      .goal small { font-size: 12px; opacity: 0.7; margin-top: -5px; }
+      .goal .need-bar { display: block; }
+      .goal .need-fill { display: block; }
+      .goal .go { min-height: 40px; padding: 4px 18px; }
+      .goal.done { opacity: 0.55; }
+
+      /* Home: the room is the screen */
+      .home-scroll { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .home-scroll .house-preview { flex: 0 0 auto; min-height: 0; margin: 0; border-width: 0; border-radius: 0; }
+      .home-scroll .ch-arranging { min-height: 290px; margin-bottom: 6px; }
+      .home-scroll .ch-tabs, .home-scroll #chTray { margin-left: 8px; margin-right: 8px; }
+      .home-top { position: relative; z-index: 11; height: 0; }
+      .home-house { position: absolute; top: 0; left: 0; min-height: 40px; padding: 3px 10px; font-size: 13px; border-radius: 99px; background: var(--cream); white-space: nowrap; }
+      .home-rail { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 9px; }
+      .home-rail button {
+        position: relative; width: 54px; min-height: 54px; padding: 3px 0; border-radius: 18px; background: rgba(250, 243, 230, 0.95);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; line-height: 1.1;
+      }
+      .home-rail button span { font-size: 22px; line-height: 1.15; }
+      .home-rail button.audit { background: #FCE4DE; border-color: #C84B31; }
+      .needs-strip { position: relative; z-index: 8; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .needs-strip button { display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 4px 8px; border-radius: 99px; background: rgba(250, 243, 230, 0.95); }
+      .needs-strip .ni { font-size: 15px; }
+      .needs-strip .need-bar { flex: 1; display: block; margin: 0; }
+      .needs-strip .need-fill { display: block; }
+      .home-scroll .ch-wish { padding: 3px 4px 3px 10px; min-height: 32px; font-size: 12.5px; border-radius: 99px; }
+      .home-scroll .ch-wish .ch-grow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      /* After dark sheet */
+      .sus { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+      .sus .need-bar { flex: 1; display: block; }
+      .sus .need-fill { display: block; background: var(--alert); }
+      .sus.audit { color: #C84B31; }
+      .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+      .doors button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; min-height: 96px; }
+      .doors span { font-size: 30px; line-height: 1.2; }
+      .doors b { font-size: 13px; }
+      .doors small { font-size: 11px; opacity: 0.7; }
+
+      /* Cook screen */
+      .cook-top { padding: 5px 8px; gap: 6px; }
+      .poster.cook-quota { flex: 1; min-width: 0; padding: 3px 10px 5px; cursor: pointer; }
+      .cq-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 24px; }
+      .poster .cq-line strong { font-size: 13px; white-space: nowrap; }
+      .poster .cq-line small { white-space: nowrap; overflow: hidden; margin-right: auto; }
+      .cq-line img { width: 22px; height: 22px; object-fit: contain; }
+      .cook-icon { min-height: 40px; width: 42px; padding: 0; font-size: 19px; align-items: center; justify-content: center; background: #FCE39D; }
+      .demand-panel { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 8px; margin: 4px 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+      .demand-panel .dp-label { font-size: 12px; }
+      .demand-panel .dp-cell { padding: 0 3px; gap: 2px; font-size: 13px; border-width: 1px; }
+      .demand-panel .dp-clock { font-size: 12px; }
+      .controls { flex: 1 0 auto; gap: 6px; padding: 7px 10px; }
+      .mat-text { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; font-size: 14px; font-weight: 700; border: 2px dashed var(--ink); border-radius: 10px; background: #FFFDF9; }
+      .mat-row { display: flex; gap: 8px; }
+      .controls .pantry-restock { flex: 0 0 auto; font-size: 13px; min-height: 46px; }
+
+      /* First-run welcome */
+      .welcome { text-align: center; display: flex; flex-direction: column; align-items: center; }
+      .welcome h2 { margin: 4px 0 10px; font-size: 21px; }
+      .welcome .step { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font-weight: 700; margin-bottom: 7px; }
+      .welcome .step b { flex: 0 0 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 99px; background: var(--mustard); }
+      .ch-event { background: #E3D9F5; font-size: 12.5px; padding: 4px 8px; margin-bottom: 6px; }
+      .mini-why { display: none; }
+      .keep-hint { margin: 4px 0 6px; text-align: center; font-size: 11px; font-weight: 700; opacity: 0.75; }
+      .keep-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+      .keep-locked { display: flex; align-items: center; justify-content: center; height: 40px; border: 2px dashed rgba(74,55,40,.45); border-radius: 10px; font-size: 17px; opacity: 0.7; }
+      @media (max-height: 880px) { .ch-globe { height: 168px; } .ch-outlet { height: 34px; } }
+      /* The room's turret is the laser: the cat only needs the dot. */
+      .house-cat .rg-beam { display: none; }
+
+      @media (max-height: 800px) {
+        .home-rail { gap: 6px; }
+        .home-rail button { width: 50px; min-height: 48px; }
+        #portraitScroll:has(.ch-globe) .ch-tabs { margin-bottom: 4px; }
+        #portraitScroll:has(.ch-globe) .ch-tabs button { min-height: 34px; }
+        #portraitScroll .ch-event, #portraitScroll .ch-sign .ch-eye, #portraitScroll .ch-sign > span:last-child { display: none; }
+        #portraitScroll .ch-globe { height: 150px; }
+        #portraitScroll .ch-knob { width: 76px; height: 76px; }
+      }
+
+      .main.cooking { overflow-y: auto; }
+      @media (max-height: 800px) {
+        .cooking .cook-top { padding: 3px 8px; }
+        .cooking .cq-line { height: 20px; }
+        .cooking .cook-icon { min-height: 36px; }
+        .cooking .chute-feed { padding: 1px 8px; }
+        .cooking .caution { height: 3px; }
+        .cooking .belt { height: 42px; }
+        .cooking .belt.belt-factory { height: 30px; }
+        .cooking .belt-factory .plate { transform: translateY(-50%) scale(0.75); }
+        .cooking .cats-row { min-height: 0; padding-top: 1px; padding-bottom: 2px; }
+        .cooking .bubble { padding: 2px 6px; gap: 2px; margin-bottom: 0; min-width: 76px; }
+        .cooking .pbar { width: 66px; height: 9px; }
+        .cooking .seat [id^="catsvg-"] { height: 68px; }
+        .cooking .seat [id^="catsvg-"] > svg, .cooking .seat [id^="catsvg-"] > img { width: 68px !important; height: 68px !important; }
+        .cooking .seat [id^="catsvg-"] > div { height: 68px !important; }
+        .cooking .nametag { font-size: 10px; padding: 1px 5px; }
+        .cooking .demand-panel { margin: 2px 8px; padding: 0 8px; }
+        .cooking .pantry { padding: 3px 8px 4px; }
+        .cooking .pantry-btn { min-height: 46px; padding: 1px 2px; }
+        .cooking .pantry-btn .pi { font-size: 19px; }
+        .cooking .controls { padding: 4px 10px 5px; gap: 4px; }
+        .cooking .mat-text { min-height: 22px; font-size: 13px; }
+        .cooking .controls button { min-height: 40px; padding: 4px 10px; }
+      }
+      @media (max-width: 380px) { .nametag { font-size: 9.5px; letter-spacing: -0.3px; padding: 1px 4px; } }
+      /* The spin meter takes the top of the room while you wind a cat up. */
+      .ch-room:has(.spin-meter) .home-top { visibility: hidden; }
+
     </style>
   </head>
   <body>
     <div id="frame" class="frame landscape">
       <div class="hud">
         <div class="hud-left">
-          <div id="landscapeTabs" style="display:flex;gap:4px">
-            <button id="tabToggleBtn" class="tab-pill active-shift" onclick="toggleLandscapeTab()">⚙️ Factory</button>
-          </div>
-        </div>
-        <div class="hud-right">
           <span class="pill" id="chipsPill">🐟 90</span>
           <span class="pill" id="vouchersPill">🎟️ 2</span>
-          <button id="sfxBtn" type="button" onclick="toggleSfx()" title="Toggle Sound Effects" style="padding:4px 7px">🔊</button>
-          <button id="modeBtn">📱 Portrait Hub</button>
+        </div>
+        <div class="hud-right">
+          <button id="sfxBtn" class="hud-btn" type="button" onclick="toggleSfx()" aria-label="Sound on or off">🔊</button>
+          <button id="goalsBtn" class="hud-btn" type="button" onclick="goNav('goals')" aria-label="Today's goals">📋<i class="nbadge" hidden></i></button>
         </div>
       </div>
       <div id="main" class="main"></div>
+      <nav id="navBar" class="navbar">
+        <button type="button" data-nav="home" onclick="goNav('home')"><span>🏠</span>Home</button>
+        <button type="button" data-nav="cook" onclick="goNav('cook')"><span>🍣</span>Cook</button>
+        <button type="button" data-nav="factory" onclick="goNav('factory')"><span>⚙️</span>Factory</button>
+        <button type="button" data-nav="capsule" onclick="goNav('capsule')"><span>🎰</span>Capsule<i class="nbadge" hidden></i></button>
+        <button type="button" data-nav="cats" onclick="goNav('cats')"><span>🐾</span>Cats<i class="nbadge" hidden></i></button>
+      </nav>
       <div id="toast" class="toast" role="status"></div>
     </div>
 
@@ -1915,7 +2091,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
       const dotPulse = staticMode ? '' : `<animate attributeName="r" values="6;8.5;6" dur="0.65s" repeatCount="indefinite"/>`;
       const sprite = spriteFor({ anim: 'pounce', tail: 'lash', face: c => eyes(c, 'wide') });
       const laser =
-        `<path d="M12 40 L54 222" fill="none" stroke="#FF4A52" stroke-width="2.4" stroke-linecap="round" opacity=".24">${beamPulse}</path>` +
+        `<path class="rg-beam" d="M12 40 L54 222" fill="none" stroke="#FF4A52" stroke-width="2.4" stroke-linecap="round" opacity=".24">${beamPulse}</path>` +
         `<g class="rg-laser">` +
         `<ellipse cx="54" cy="222" rx="16" ry="7" fill="none" stroke="#E0353C" stroke-width="2" opacity=".6"/>` +
         `<circle cx="54" cy="222" r="7" fill="#FF2D3A">${dotPulse}</circle>` +
@@ -1987,6 +2163,13 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
     const [bw, bh] = dimsOf(id), box = Math.max(bw, bh);
     const vb = stage ? '0 0 260 250' : `${130 - box / 2} ${232 - bh / 2 - box / 2} ${box} ${box}`;
     const staticMode = size <= 50;
+    // Which toy is painted into this picture, so the house can put its own copy away.
+    const toyOf = art => !art ? null
+      : /^pose_.*_box$/.test(art) || art === 'mochi_box' || art === 'act_box_butt_v5' ? 'box'
+      : /^pose_.*_server$/.test(art) || art === 'act_server_loaf_v5' || art === 'yuzu_nap' ? 'server'
+      : art === 'act_mitten_pet_v5' ? 'mitten'
+      : /^pose_.*_laser$/.test(art) || art === 'ink_laser' ? 'laser' : null;
+    const withToy = (svg, toy) => toy ? svg.replace('<svg ', `<svg data-toy="${toy}" `) : svg;
     const svgOpen = `<svg class="rg${staticMode ? ' rg-still' : ''}" width="${size}" height="${size}" viewBox="${vb}" role="img" aria-label="${escAttr(cat.name)}"${filter ? ` style="filter:${escAttr(filter)}"` : ''}>` +
       (stage ? '<ellipse cx="130" cy="233" rx="92" ry="9" fill="rgba(74,55,40,.18)"/>' : '');
 
@@ -1995,7 +2178,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
     if (dyn && hasAsset(dyn.art)) {
       const [w, h] = dimsOf(dyn.art), k = dyn.k || 1;
       const ox = 130 - w * k / 2, oy = 232 - h * k;
-      return svgOpen +
+      return withToy(svgOpen, toyOf(dyn.art)) +
         `<g transform="translate(${ox} ${oy}) scale(${k})"><g class="rg-body rg-${dyn.anim}" style="transform-origin:${w / 2}px ${h}px"><use href="#rgimg-${dyn.art}"/></g></g>` +
         (dyn.fx ? FX[dyn.fx](Math.max(26, oy - 6)) : '') + '</svg>';
     }
@@ -2015,14 +2198,15 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
       art += clip ? `<g clip-path="url(#rgc-${clip})">${body}</g>` : body;
       if (direct.face) art += direct.face();
       if (direct.over) art += direct.over();
-      return svgOpen +
+      return withToy(svgOpen, toyOf(direct.art)) +
         `<g transform="translate(${ox} ${oy}) scale(${k})"><g class="rg-body rg-${direct.anim}" style="transform-origin:${w / 2}px ${h}px">${art}</g></g>` +
         (direct.fx ? FX[direct.fx](Math.max(26, oy - 6)) : '') + '</svg>';
     }
 
     // 3. Per-cat rigged toy compositor for toy states without bespoke art
     if (['box', 'hide', 'server', 'mitten', 'laser', 'drone', 'squish'].includes(state)) {
-      return svgOpen + composeToyScene(id, state, staticMode) + '</svg>';
+      const toy = state === 'hide' ? 'box' : ['box', 'server', 'mitten', 'laser'].includes(state) ? state : null;
+      return withToy(svgOpen, toy) + composeToyScene(id, state, staticMode) + '</svg>';
     }
 
     // 4. Safe fallback to idle (using base portrait)
@@ -2358,20 +2542,20 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             ? `background:${BACKDROPS[eq.paint].bg} url('${bdUrl}') ${arranging && tray === 'wall' ? 'top' : 'bottom'} center/cover`
             : '';
           sc.innerHTML = `
-            <div class="house-preview ch-room ${arranging ? 'ch-arranging' : ''}" style="height:${arranging ? 'calc(100% - 184px)' : 'calc(100% - 8px)'};min-height:${arranging ? 290 : 440}px;margin-bottom:${arranging ? 6 : 0}px;${back}">
+            <div class="house-preview ch-room ${arranging ? 'ch-arranging' : ''}" style="height:${arranging ? 'calc(100% - 184px)' : '100%'};${back}">
               ${porch ? '' : `<div class="ch-wall" style="background:${PRINT[eq.print] ? PRINT[eq.print] + ',' : ''}${SKY[eq.paint] || SKY.paint_cream}"></div><div class="ch-floor" style="background:${FLOOR[eq.arch] || FLOOR.arch_tatami}"></div>`}
               ${eq.print === 'print_posters' ? '<div class="wall-poster" style="top:54px;right:16px">OBEY THE LOAF</div>' : ''}
               ${(eq.arch === 'arch_skylight' || eq.arch === 'arch_penthouse') ? '<div class="skylight"></div>' : ''}
               <div class="ch-polaroids">${framed.map(m => `<button type="button" class="ch-polaroid${m.partner ? ' duo' : ''}" data-mem="${d.mem.indexOf(m)}" aria-label="${m.title}">${m.partner ? `<div class="ch-pol-duo">${catPic(catById(m.cat), m.pose, 30)}${catPic(catById(m.partner), m.poseB || m.pose, 30)}</div>` : catPic(catById(m.cat), m.pose, 40)}<span>${m.title}</span></button>`).join('')}</div>
               <div class="ch-layer" id="chLayer"></div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;position:relative;z-index:11">
-                <span class="pill" style="font-size:12px;white-space:nowrap">🐾 ${here.length}/${house.capacity}</span>
-                <div style="display:flex;gap:4px">
-                  ${arranging ? '' : `<button type="button" style="padding:4px 8px" onclick="snapHousePhoto()" title="Snap Photo (+5 🐟)">📸</button>
-                  <button type="button" style="background:var(--mint);padding:4px 8px;font-size:13px" onclick="openPcBoxModal()">📦 Box</button>
-                  <button type="button" style="background:#D9C8F0;padding:4px 8px;font-size:13px" onclick="CH.openDiary()">🧶 Play${unread() ? ' 🔴' : ''}</button>`}
-                  ${arranging ? '' : '<button type="button" id="chArrange" style="background:var(--mustard);padding:4px 8px;font-size:13px">🛋️ Decorate</button>'}
-                </div>
+              <div class="home-top">
+                <button type="button" class="home-house" onclick="openPcBoxModal()" aria-label="Houses and box">📦 ${here.length}/${house.capacity}</button>
+                ${arranging ? '' : `<div class="home-rail">
+                  <button type="button" id="chArrange"><span>🛋️</span>Decor</button>
+                  <button type="button" onclick="CH.openDiary()"><span>🧶</span>Play${unread() ? '<i class="nbadge">!</i>' : ''}</button>
+                  ${DARK.houseButton()}
+                  <button type="button" onclick="snapHousePhoto()"><span>📸</span>+5🐟</button>
+                </div>`}
               </div>
               ${state.placedFurn.includes('furn_laser') && !arranging ? '<div id="laserDot" class="laser-dot"></div>' : ''}
               <div id="houseStage" style="position:relative;flex:1;z-index:5">
@@ -2384,18 +2568,11 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
                 }).join('')}
               </div>
               ${arranging ? '' : `<div id="chWish"></div>
-              <div style="position:relative;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:rgba(250,243,230,0.92);border:2px solid var(--ink);border-radius:12px;padding:5px">
-                ${[['fed', '🍣 Fed'], ['amused', '🧶 Play'], ['cozy', '💤 Cozy']].map(([k, l]) => `
-                  <div style="cursor:pointer" onclick="careNeed('${k}')">
-                    <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;font-weight:900"><span>${l}</span><span id="need-txt-${k}">${Math.round(state.needs[k])}%</span></div>
-                    <div class="need-bar"><div class="need-fill" id="need-bar-${k}" style="width:${state.needs[k]}%"></div></div>
-                  </div>`).join('')}
-                ${DARK.houseRow()}
-                <div class="ch-econ-strip">
-                  <button type="button" onclick="window.ECON && ECON.openPaper()">📰 Paper</button>
-                  <button type="button" onclick="window.ECON && ECON.openShelf()">🏺 Shelf</button>
-                  <button type="button" onclick="window.ECON && ECON.openBlackMarket()">🕶️ Alley</button>
-                </div>
+              <div class="needs-strip">
+                ${[['fed', '🍣', 'Fed'], ['amused', '🧶', 'Play'], ['cozy', '💤', 'Cozy']].map(([k, i, l]) => `
+                  <button type="button" onclick="careNeed('${k}')" aria-label="Top up ${l}">
+                    <span class="ni">${i}</span><span class="need-bar"><span class="need-fill" id="need-bar-${k}" style="width:${state.needs[k]}%"></span></span>
+                  </button>`).join('')}
               </div>`}
             </div>
             ${arranging ? `<div class="ch-tabs">${[['furn', 'Furniture'], ['wall', 'On wall'], ['deco', 'Paint/floor'], ['sets', `Sets ${d.setsFound.length}/${SETS.length}`]].map(([k, l]) => `<button class="${tray === k ? 'ch-on' : ''}" data-tray="${k}">${l}</button>`).join('')}<button type="button" class="ch-done" data-done style="background:var(--mint)">✓ Done</button></div><div id="chTray"></div>` : ''}`;
@@ -2406,6 +2583,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           CH._finishDecor = finishDecor;
           qa('[data-mem]', sc).forEach(b => b.onclick = () => { playSfx('flip'); showMemory(+b.dataset.mem); });
           drawPieces(); drawMood(); drawWish(); if (arranging) drawTray(sc);
+          watchToys(sc);
           const layer = qs('#chLayer', sc);
           layer.onpointerdown = e => { if (e.target === layer && sel) { sel = null; drawPieces(); } };
           checkSets();
@@ -2442,6 +2620,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               }, () => { sel = id; if (moved) { playSfx('squish'); saveState(); checkSets(); drawMood(); drawTray(); } drawPieces(); });
             };
           });
+          syncToys();
           if (arranging && sel && state.placedFurn.includes(sel)) {
             const p = pos(sel), id = sel;
             const t = el('<div class="ch-tools"><button type="button">↔ Flip</button><button type="button">Put away</button><button type="button" style="background:var(--mint)">✓ Done</button></div>');
@@ -2470,10 +2649,10 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           const d = data(), here = getHouseCats();
           if (!here.length) { host.innerHTML = ''; return; }
           if (d.wishDay !== today()) { d.wishDay = today(); d.wishCount = 0; }
-          if (d.wishCount >= 3) { host.innerHTML = '<div class="ch-wish">All 3 wishes granted today. More tomorrow.</div>'; return; }
+          if (d.wishCount >= 3) { host.innerHTML = ''; return; }
           const w = WISHES[d.wish % WISHES.length], cid = here[w.cat % here.length], v = vibes();
           const met = Object.entries(w.need).every(([t, n]) => (v[t] || 0) >= n);
-          host.innerHTML = `<div class="ch-wish"><div class="ch-grow">${nameOf(cid)} wants ${w.t}<br><span style="opacity:.75">${Object.entries(w.need).map(([t, n]) => `${TAGS[t]} ${Math.min(v[t] || 0, n)}/${n}`).join(' · ')}</span></div>${met ? `<button type="button">+${w.pay} 🐟</button>` : ''}</div>`;
+          host.innerHTML = `<div class="ch-wish" title="${nameOf(cid)} wants ${w.t}"><div class="ch-grow">💭 <b>${nameOf(cid)}</b> wants ${Object.entries(w.need).map(([t, n]) => `${TAGS[t]} ${Math.min(v[t] || 0, n)}/${n}`).join(' ')}</div>${met ? `<button type="button">+${w.pay} 🐟</button>` : ''}</div>`;
           const b = qs('button', host);
           if (b) b.onclick = () => {
             state.chips += w.pay; d.wish++; d.wishCount++; playSfx('fanfare'); life(cid).xp = Math.min(100, life(cid).xp + 6);
@@ -2530,6 +2709,54 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           saveState(); renderScreen();
         }
 
+        // A cat that is using a toy is drawn together with it, so the room's own piece steps aside
+        // (svg[data-toy] is set by rigSVG). Runs whenever a cat's picture changes.
+        const TOY_PIECES = { box: ['furn_box', 'furn_cubicle'], server: ['furn_server'], mitten: ['furn_autopetter'] };
+        function syncToys() {
+          const stage = qs('#houseStage'); if (!stage) return;
+          const room = stage.closest('.ch-room'); if (!room) return;
+          const busy = new Set(), laserDot = qs('#laserDot', room);
+          let chasing = false;
+          // Cats already sitting at a piece keep it, then the rest take what is free.
+          const cats = qa('.house-cat', stage).sort((a, b) => !!b.dataset.piece - !!a.dataset.piece);
+          cats.forEach(cat => {
+            const toy = qs('svg[data-toy]', cat)?.dataset.toy;
+            if (toy === 'laser') chasing = true;
+            const pieces = !arranging && cat.style.opacity !== '0' && TOY_PIECES[toy];
+            if (!pieces) { delete cat.dataset.piece; return; }
+            const here = pieces.filter(id => placed().includes(id)), free = here.filter(id => !busy.has(id));
+            const mine = free.includes(cat.dataset.piece) ? cat.dataset.piece : free[0];
+            if (mine) { busy.add(mine); cat.dataset.piece = mine; return; }
+            delete cat.dataset.piece;
+            // The only copy is taken, so this cat goes back to sitting.
+            const cid = cat.id.slice(5);
+            if (here.length) qs('#hsvg-' + cid, cat).innerHTML = catSVG(catById(cid), 'happy', HOUSE_CAT_PX);
+          });
+          qa('.ch-piece', room).forEach(n => { n.style.visibility = busy.has(n.dataset.id) ? 'hidden' : ''; });
+          if (laserDot) laserDot.style.visibility = chasing ? 'hidden' : '';
+        }
+        // Send a cat over to a toy's spot, so the toy does not jump across the room. False if another cat has it.
+        function goToToy(cid, mood) {
+          const stage = qs('#houseStage'), cat = qs('#hcat-' + cid);
+          if (!stage || !cat) return false;
+          const pieces = TOY_PIECES[mood];
+          if (!pieces) return true;
+          const others = qa('.house-cat', stage).filter(c => c !== cat).map(c => c.dataset.piece);
+          const id = pieces.find(x => placed().includes(x) && !others.includes(x));
+          const node = id && qs(`.ch-piece[data-id="${id}"]`);
+          if (!node) return false;
+          const sr = stage.getBoundingClientRect(), r = node.getBoundingClientRect(), w = cat.offsetWidth || HOUSE_CAT_PX;
+          cat.dataset.piece = id;
+          cat.style.left = clamp((r.left + r.width / 2 - sr.left - w / 2) / sr.width * 100, 0, Math.max(5, 100 - w / sr.width * 100)) + '%';
+          cat.style.bottom = clamp(sr.bottom - r.bottom - 6, 2, Math.max(2, sr.height - HOUSE_CAT_PX - 20)) + 'px';
+          return true;
+        }
+        function watchToys(sc) {
+          const stage = qs('#houseStage', sc);
+          if (stage) new MutationObserver(syncToys).observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+          syncToys();
+        }
+
         // House cats drift toward the furniture their personality likes.
         const LIKES = { Glutton: ['snack'], Sleepy: ['cozy'], Cuddly: ['cozy'], Shy: ['hide'], Curious: ['play', 'hide'], Chaotic: ['play'], Diva: ['fancy', 'cozy'], Proud: ['fancy', 'sun'] };
         function roam() {
@@ -2545,7 +2772,8 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             if (!cat || cat.classList.contains('dragging') || cat.classList.contains('petting') || cat.style.opacity === '0') return;
             if (Math.random() < .45) return;
             const likes = profile(cid)[0].flatMap(t => LIKES[t] || []);
-            const liked = placed().filter(id => !FURN[id].wall && !taken.includes(id) && FURN[id].tags.some(t => likes.includes(t)));
+            const used = qa('.house-cat', stage).filter(c => c !== cat).map(c => c.dataset.piece);
+            const liked = placed().filter(id => !FURN[id].wall && !taken.includes(id) && !used.includes(id) && FURN[id].tags.some(t => likes.includes(t)));
             const target = liked.length && Math.random() < .7 ? pick(liked) : null;
             const node = target && qs(`.ch-piece[data-id="${target}"]`);
             const w = cat.offsetWidth || HOUSE_CAT_PX, max = Math.max(5, 100 - (w / sr.width) * 100);
@@ -2562,8 +2790,11 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               left = clamp(1 + lane * (max - 2) + rnd(-6, 6), 0, max); bottom = (i % 2 ? rnd(58, 96) : rnd(4, 26));
               if (em && Math.random() > .4) em.textContent = pick(['♥', 'zZz', '✨', '🍣', '🎵']);
             }
+            // A cat that walks to a toy gets into it, rather than sitting on top of it.
+            const toyMood = target && Object.keys(TOY_PIECES).find(k => TOY_PIECES[k].includes(target));
+            if (toyMood) cat.dataset.piece = target; else delete cat.dataset.piece;
             cat.style.left = left + '%'; cat.style.bottom = bottom + 'px';
-            if (wrap) wrap.innerHTML = catSVG(catById(cid), 'happy', HOUSE_CAT_PX);
+            if (wrap) wrap.innerHTML = catSVG(catById(cid), toyMood || 'happy', HOUSE_CAT_PX);
           });
         }
 
@@ -2737,15 +2968,15 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           const d = data(), p = d.pity[d.pool];
           host.innerHTML = `
             <div class="ch-tabs">${Object.entries(POOL_NAMES).map(([k, v]) => `<button type="button" class="${d.pool === k ? 'ch-on' : ''}" data-pool="${k}">${v}</button>`).join('')}</div>
-            ${d.pool === 'cats' ? `<div class="card ch-row" style="background:#E3D9F5;font-size:13px;font-weight:700"><span style="flex:none">${catSVG(catById('disco'), 'happy', 44)}</span><div><b>Disco Night</b><br>Disco Mackerel and Overlord Biscuit show up more often.</div></div>` : ''}
-            <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it. Fling them. One capsule per citizen.</span></div>
+            ${d.pool === 'cats' ? `<div class="card ch-row ch-event"><span style="flex:none">${catSVG(catById('disco'), 'happy', 32)}</span><div><b>Disco Night</b> · more Disco &amp; Overlord</div></div>` : ''}
+            <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it!</span></div>
             <div class="ch-globe" aria-label="Loose capsules"></div>
             <div class="ch-base"><div class="ch-knob" role="button" aria-label="Turn the crank"></div>
               <div class="ch-meter" style="width:170px;margin:8px auto 0"><i style="width:0%"></i></div>
-              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank (1 🎟️ · you have ${state.vouchers})</div><div class="ch-outlet"></div></div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank · 1 🎟️</div><div class="ch-outlet"></div></div>
             <div class="ch-row" style="margin:9px 0;font-size:12.5px;font-weight:700">
-              <div class="ch-grow">Officer or better within ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
-              <div class="ch-grow">Politburo within ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
+              <div class="ch-grow">Officer+ in ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
+              <div class="ch-grow">Politburo in ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
             <div class="ch-row"><button type="button" class="ch-grow" id="chTen" ${state.vouchers < 10 ? 'disabled' : ''} style="background:var(--salmon)">Pull 10 (10 🎟️)</button>
               <button type="button" class="ch-grow" id="chBuy" ${state.chips < TICKET_CHIPS ? 'disabled' : ''}>+1 🎟️ for ${TICKET_CHIPS} 🐟</button></div>`;
           qa('[data-pool]', host).forEach(b => b.onclick = () => { d.pool = b.dataset.pool; saveState(); playSfx('flip'); renderScreen(); });
@@ -2872,7 +3103,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           if (res.shiny) data().shiny[it.id] = true;
           saveState();
           const v = openOne(res, then); v.classList.add('ch-starter');
-          qs('.ch-hint', v).innerHTML = 'WELCOME, ASSOCIATE #4092.<br>The Ministry is assigning you one cat.<br><span style="opacity:.7">Shake the capsule to meet them.</span>';
+          qs('.ch-hint', v).innerHTML = 'Associate #4092, meet your cat.<br><span style="opacity:.7">Shake!</span>';
         }
         function openTen(res) {
           const open = new Set();
@@ -2979,7 +3210,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         }
         function memTab(host) {
           const d = data(), id = d.cur, list = d.mem.filter(m => m.cat === id || m.partner === id);
-          host.innerHTML = `<div class="ch-scroll"><p class="ch-p">Your days with ${nameOf(id)}. Frame up to 3 to hang on the house wall, then tap a photo there to read it.</p>${list.map(m => `<div class="card ch-mem">${catPage(m)}<button type="button" data-fr="${d.mem.indexOf(m)}" class="ch-frame${m.framed ? ' ch-on' : ''}">${m.framed ? 'Framed ✓' : 'Frame it'}</button></div>`).join('')}</div>`;
+          host.innerHTML = `<div class="ch-scroll"><p class="ch-p">Frame up to 3 for your wall.</p>${list.map(m => `<div class="card ch-mem">${catPage(m)}<button type="button" data-fr="${d.mem.indexOf(m)}" class="ch-frame${m.framed ? ' ch-on' : ''}">${m.framed ? 'Framed ✓' : 'Frame it'}</button></div>`).join('')}</div>`;
           // Read now: drop the dots, but leave the NEW tags on screen until you come back.
           list.forEach(m => delete m.fresh); saveState(); drawWho();
           const tabBtn = qs('[data-dt="mem"]', root); if (tabBtn) tabBtn.textContent = memLabel(id);
@@ -3068,7 +3299,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               sv.querySelector('.grip').setAttribute('d', `M${hx} ${hy} L${gx} ${gy}`);
             };
             aim(); let lx = fx, ly = fy; paint();
-            hello('Hold the handle and wave. Slow the feather near them to tempt a pounce.');
+            hello('Wave the feather. Slow down near them.');
             P.onpointerdown = e => { down = true; hold(e); lx = fx; ly = fy; drag(e, hold, () => { down = false; }); };
             G.tick = dt => {
               const v = Math.hypot(fx - lx, fy - ly) / dt; speed = speed * .8 + v * .2; lx = fx; ly = fy;
@@ -3230,7 +3461,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           if (record) note(id, 'yeet', 'Frequent flyer', `${nameOf(id)} set a yeet record of ${dist}m and pretends it was on purpose.`, 'zoom', true);
           if (kaboom) note(id, 'kaboom', 'KABOOM', `${nameOf(id)} went supersonic. The paperwork is enormous.`, 'zoom');
         }
-        return { starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, leaveHouse: () => { arranging = false; sel = null; } };
+        return { goToToy, unread, bondHearts: id => hearts(level(life(id))), starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, leaveHouse: () => { arranging = false; sel = null; } };
       })();
 
     </script>
@@ -4010,7 +4241,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         function inspect(F, flow) {
           const box = $('.info'), n = sel && node(sel);
           if (!n) {
-            set(box, `<p class="hint">${F.paused ? '<b>Everything is stopped.</b> Press Start all to run.' : flow.brown < 0.999 ? '<b>Brownout:</b> not enough power. Slow or switch off a Maker.' : tool === 'erase' ? 'Tap a belt or machine to remove it. A dock removes all its belts.' : tool !== 'belt' ? 'Tap an empty square to build.' : 'Tap an ingredient, then tap a Maker. Double fish/egg belts make luxury sushi!'}</p>`);
+            set(box, `<p class="hint">${F.paused ? '<b>Everything is stopped.</b> Press Start all to run.' : flow.brown < 0.999 ? '<b>Brownout:</b> not enough power. Slow or switch off a Maker.' : tool === 'erase' ? 'Tap a belt or machine to remove it.' : tool !== 'belt' ? 'Tap an empty square to build.' : 'Tap an ingredient, then a Maker.'}</p>`);
             return;
           }
           if (GADGETS[n.type]) { set(box, `<p class="hint"><b>${GADGETS[n.type].e} ${GADGETS[n.type].name}</b><br>${GADGETS[n.type].does}</p>`); return; }
@@ -4051,10 +4282,10 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           const refund = F.refund ? `<div style="background:#FCE39D;border:2px solid var(--ink);border-radius:10px;padding:6px 8px">The Ministry rebuilt your factory and paid you back <b>🐟 ${F.refund}</b> for the old parts.</div>` : '';
           gameModal(`<div class="mama-banner"><strong>⚙️ FACTORY FLOOR</strong></div>
             <div class="board" style="min-height:0;gap:8px;font-size:13px;font-weight:700;text-align:left">${refund}
-              <div>Tap an ingredient, then tap a Maker, and the belt lays itself. You can also draw it with your finger.</div>
-              <div>Try <b>2 belts</b> of salmon, egg, or tuna — or salmon + tuna — for luxury high-value sushi!</div>
-              <div>Tap a Maker to set speed, install modules, or assign <b>🐾 Cat Staff</b> with unique shift roles.</div>
-              <div>Toggle <b>📊</b> at top to spot starved belts and dock utilization at a glance.</div>
+              <div>➰ Tap an ingredient, then a Maker.</div>
+              <div>🍣 Two fish belts = luxury sushi.</div>
+              <div>🐾 Tap a Maker for speed and cat staff.</div>
+              <div>📊 shows starved belts.</div>
             </div>
             <button type="button" style="width:100%;margin-top:10px;background:var(--mint)" onclick="closeCooking()">GOT IT</button>`);
           F.seenIntro = true; saveState(); updateHud();
@@ -4230,7 +4461,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             opts=o;view=v;applyBg(view,'bg_ration_desk');
             S={...deal(o.day),i:0,pay:0,wrong:[],mercy:0,asked:null,busy:false};
             render();
-            intro('Ration Desk',['Cats queue at your door. Stamp them by the directives.','You may ask each visitor for a name or a job, never both. Nobody keeps a list but you.','Some come back. Some come back in disguise.']);
+            intro('Ration Desk',['Stamp each cat by the rules.','Ask a name or a job, never both.','Some come back in disguise.']);
           }
           // A paper bag over part of the cat: the head end the second time, somewhere else the third.
           function bag(v){
@@ -4305,7 +4536,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             $$('[data-d]',view).forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();serve(b.dataset.d);}));
             $('#slip',view).onclick=()=>{if(S.over)return;if(S.under>=3)return toast('It has told you everything.');S.hold=!S.hold;sfx('pop');};
             paintSeats();
-            intro('The Eye',['Feed your house cats to keep your Compliance up.','A stray with no papers is waiting at your back door. Tap to start slipping it a fish, and tap again to pull your paw back before the eye opens.','Feed it enough and it starts telling you things. Mostly weird things.'],()=>{stop=loop(tick);});
+            intro('The Eye',['Keep your cats fed.','Tap to sneak the stray a fish. Tap again before the eye opens.'],()=>{stop=loop(tick);});
           }
           function serve(d){
             if(S.over)return;
@@ -4403,7 +4634,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             S.targets=[...Object.keys(ITEMS).filter(banned),...gifts];
             view.innerHTML=header('The Knock','<span class="pill" id="count"></span>')+
               `<div class="strip" style="color:var(--ink)"><div class="line"><span id="lab">Find and tap</span><span id="clock"></span></div><div class="meter"><i id="bar"></i></div></div>
-               <div class="play"><div class="kroom">${room(gifts)}</div><p class="hint" id="hint">Tap what is banned. Lift the cushion, carpet and curtain.</p><div class="row" style="flex:none"><button class="grow" id="peek">📄 Peek (costs 3s)</button><button class="grow go" id="done">✔ I am done</button></div></div>`;
+               <div class="play"><div class="kroom">${room(gifts)}</div><p class="hint" id="hint">Tap banned things. Check under everything.</p><div class="row" style="flex:none"><button class="grow" id="peek">📄 Peek (costs 3s)</button><button class="grow go" id="done">✔ I am done</button></div></div>`;
             const notice=()=>S.rules.map(r=>RULES[r]).join('<br>')+(gifts.length?'<br>Anything you were given today':'');
             $$('.kroom [data-id]',view).forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();tap(el);}));
             $$('.kroom [data-cover]',view).forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='hide')return;el.classList.add('open');sfx('pop');}));
@@ -4558,25 +4789,28 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         function leave() { close(); state.cookingOpen = false; saveState(); renderScreen(); }
 
         // The three doors on the house screen, with the suspicion meter and keepsakes beside them.
-        function houseRow() {
+        const GAME_DOORS = [['desk', '📋', 'Ration Desk'], ['eye', '📺', 'The Eye'], ['knock', '🚪', 'The Knock']];
+        function houseButton() {
           ensureAuditStyle();
-          const D = data();
-          const audit = D.suspicion >= 65;
-          const shelfStr = window.ECON && typeof ECON.shelfIcons === 'function' ? ECON.shelfIcons() : '';
-          const fallbackGifts = D.gifts.map(k => giftName(k).split(' ')[0]).slice(0, 3).join('');
-          const icons = shelfStr || fallbackGifts;
-          const door = (id, icon, name, sub) => `<button type="button" onclick="DARK.open('${id}')" style="padding:2px;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:11px;white-space:nowrap;overflow:hidden"><span>${icon} ${name}</span><span style="font-size:9px;opacity:.75">${sub}${paidToday(id) ? ' ✓' : ''}</span></button>`;
-          const badge = audit
-            ? `<span style="display:inline-block;background:#C84B31;color:#FFFDF9;border-radius:5px;padding:0 3px;font-size:8.5px;font-weight:900;white-space:nowrap;animation:bmwAuditPulse 1.1s ease-in-out infinite">🚨 AUDIT</span>`
-            : `<span style="white-space:nowrap;color:${D.suspicion >= 50 ? '#C84B31' : 'inherit'}">👁️${D.suspicion}%</span>`;
-          return `<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;border-top:2px dashed rgba(74,55,40,.35);padding-top:4px">
-              ${door('desk', '📋', 'Ledger', 'Ration Desk')}${door('eye', '📺', 'Telescreen', 'The Eye')}${door('knock', '🚪', 'Door', 'The Knock')}
-              <button type="button" onclick="ECON.openShelf()" title="${audit ? `AUDIT ACTIVE (${D.suspicion}%) — ` : `Suspicion ${D.suspicion}% — `}Tap for Keepsake Shelf, Daily Purr & Black Market" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:50px;max-width:64px;min-height:38px;padding:2px 3px;font-family:monospace;font-size:10px;font-weight:900;line-height:1.2;text-align:center;background:${audit ? '#FCE4DE' : '#FFFDF9'};border-color:${audit ? '#C84B31' : 'var(--ink)'}">
-                ${badge}<span style="font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;max-width:58px">${icons || '🏆'}</span></button>
+          const audit = data().suspicion >= 65, left = GAME_DOORS.filter(([id]) => !paidToday(id)).length;
+          return `<button type="button" id="nightBtn" class="${audit ? 'audit' : ''}" onclick="DARK.night()"><span>${audit ? '🚨' : '🌙'}</span>Night${left ? `<i class="nbadge">${left}</i>` : ''}</button>`;
+        }
+        function night() {
+          const D = data(), audit = D.suspicion >= 65;
+          const shelf = (window.ECON && typeof ECON.shelfIcons === 'function' && ECON.shelfIcons()) || '';
+          document.getElementById('modalBg').classList.add('open');
+          document.getElementById('modalContent').innerHTML = `
+            <div class="sheet-head"><strong>🌙 After dark</strong><button type="button" onclick="closeCooking()" aria-label="Close">✕</button></div>
+            <div class="sus ${audit ? 'audit' : ''}"><span>${audit ? '🚨 Audit' : '👁️ Suspicion'}</span><span class="need-bar"><span class="need-fill" style="width:${D.suspicion}%"></span></span><b>${D.suspicion}%</b></div>
+            <div class="doors">${GAME_DOORS.map(([id, icon, name]) => `<button type="button" onclick="closeCooking();DARK.open('${id}')"><span>${icon}</span><b>${name}</b><small>${paidToday(id) ? '✓ Done' : '🐟 today'}</small></button>`).join('')}</div>
+            <div class="ch-econ-strip">
+              <button type="button" onclick="ECON.openPaper()">📰 Paper</button>
+              <button type="button" onclick="ECON.openShelf()">🏺 Shelf${shelf ? ' ' + shelf : ''}</button>
+              <button type="button" onclick="ECON.openBlackMarket()">🕶️ Alley</button>
             </div>`;
         }
 
-        return { open, close, leave, houseRow, data, setSuspicion, debug: () => ({ root, current }) };
+        return { open, close, leave, houseButton, night, data, setSuspicion, debug: () => ({ root, current }) };
       })();
 
       // === UNDERGROUND ECONOMY, KEEPSAKE SHELF & THE DAILY PURR ===
@@ -4915,7 +5149,11 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             </button>`;
           }).join('');
 
-          const cardsHtml = KEEPSAKES.map(k => {
+          const locked = KEEPSAKES.filter(k => !ownsKeep(k.id)).map(k => {
+            const rs = RANK_STYLE[k.rarity] || RANK_STYLE.C;
+            return `<span class="keep-locked" title="${rs.label}" style="background:${rs.tag}">${k.source === 'dark' ? '🌙' : '🎰'}</span>`;
+          }).join('');
+          const cardsHtml = KEEPSAKES.filter(k => ownsKeep(k.id)).map(k => {
             const owned = ownsKeep(k.id);
             const on = E.shelf.includes(k.id);
             const rs = RANK_STYLE[k.rarity] || RANK_STYLE.C;
@@ -4945,7 +5183,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               <div style="font-size:10.5px;font-weight:800;color:#2E7D57;text-align:center">${formatBonuses(b)}</div>
               ${audit ? '<div style="margin-top:5px;font-size:10px;font-weight:800;color:#C84B31;text-align:center">Serve Good/Perfect sushi (+35% pay, -6% Sus) or visit the Alley to clear audit!</div>' : ''}
             </div>
-            <div class="board" style="min-height:0;max-height:46vh;overflow-y:auto;padding:8px;justify-content:flex-start">${cardsHtml}</div>
+            <div class="board" style="min-height:0;max-height:40vh;overflow-y:auto;padding:8px;justify-content:flex-start">${cardsHtml}${locked ? `<div class="keep-hint">Still hidden: 🌙 night games · 🎰 capsule</div><div class="keep-grid">${locked}</div>` : ''}</div>
             <button type="button" onclick="ECON.closeModal()" style="width:100%;margin-top:8px;background:var(--mint)">DONE</button>
           `);
         }
@@ -5234,7 +5472,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           if (typeof state === 'undefined' || !state || !state.oriented || state.cookingOpen) return false;
           if (document.getElementById('darkHost') || document.querySelector('.ch-full') || document.querySelector('.ch-veil')) return false;
           const E = data();
-          if (E.editionReadDay === today()) return false;
+          if (E.editionReadDay === today() || !state.dishesServed) return false;
           openPaper();
           return true;
         }
@@ -5524,29 +5762,17 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
 
       function openOrientationModal() {
         const boss = CATS.find(c => c.id === state.unlocked[0]) || CATS[0];
+        const step = (n, text) => `<div class="step"><b>${n}</b><span>${text}</span></div>`;
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
-          <div style="background:#1F2A24;color:#C8E6D5;border:3px solid var(--ink);border-radius:14px;padding:14px;font-family:'Courier New',monospace;box-shadow:inset 0 0 24px rgba(200,230,213,0.18)">
-            <div style="display:flex;justify-content:space-between;font-size:10px;opacity:0.85;border-bottom:1px dashed #C8E6D5;padding-bottom:5px;margin-bottom:10px">
-              <span>NEKO-CORP CRT // TERMINAL 04</span>
-              <span>● BOOT OK</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-              <div style="background:#FAF3E6;border:2px solid #C8E6D5;border-radius:12px;padding:4px">${catSVG(boss, 'happy', 76)}</div>
-              <div style="font-size:12px;font-weight:900;line-height:1.4;color:#FCE39D">
-                "WELCOME, ASSOCIATE #4092.<br/>YOUR SUPERVISOR IS HUNGRY."
-              </div>
-            </div>
-            <div style="font-size:10px;line-height:1.45;margin-bottom:12px;color:#E8F5EE">
-              &gt; 1. Each cat's bubble shows the sushi it wants. Learn the recipes in 📖 Recipes.<br/>
-              &gt; 2. TAP ingredients in the 🧺 Pantry onto the Chef's Mat. (Your ⚙️ Factory's Sushi Makers also roll sushi onto the belt by themselves.)<br/>
-              &gt; 3. Tap 🔪 COOK SUSHI, win the minigame, and the plate rides the top belt to the cat.<br/>
-              &gt; Fill the Purr Quota to earn 🎟️ capsule pulls.<br/>
-              &gt; Your cat lives in the 🏠 House. Tap 🍣 Shift (top right) when you are ready to serve.
-            </div>
-            <button type="button" style="width:100%;background:var(--salmon);color:var(--ink);font-size:13px;padding:9px;border-color:#FAF3E6" onclick="completeOrientation()">BEGIN ORIENTATION 🍣</button>
-          </div>
-        `;
+          <div class="welcome">
+            ${catSVG(boss, 'happy', 96)}
+            <h2>${getCatName(boss)} is hungry</h2>
+            ${step(1, 'Tap ingredients')}
+            ${step(2, 'Cook, then win the mini game')}
+            ${step(3, 'Fill the quota for 🎟️ tickets')}
+            <button type="button" class="go wide" onclick="completeOrientation()">Start 🍣</button>
+          </div>`;
       }
 
       window.completeOrientation = () => {
@@ -5554,7 +5780,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         saveState();
         document.getElementById('modalBg').classList.remove('open');
         playSfx('fanfare');
-        showToast(`🍣 Orientation complete! Tap 🍣 Shift to serve ${getCatName(CATS.find(c => c.id === state.unlocked[0]) || CATS[0])}.`);
+        showToast('🍣 Tap Cook to serve your cat');
         setTimeout(handleResumeHooks, 450);
       };
 
@@ -5608,8 +5834,8 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         syncDemandClock();
         const dm = getDemandMeta();
         const cells = [['salmon', 'Salmon'], ['tamago', 'Tamago'], ['tuna', 'Tuna']].map(([id, name]) =>
-          `<div class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 26)}<span>${dm.weights[id]}%</span></div>`).join('');
-        return `<div class="dp-head"><span>📊 ${dm.label}</span><span class="dp-clock">next change ⏱ ${fmtClock(Math.max(0, demandSecsLeft))}</span></div><div class="dp-row">${cells}</div>`;
+          `<span class="dp-cell ${dm.weights[id] >= 50 ? 'hot' : ''}">${pixelDishSVG(id, 20)}${dm.weights[id]}%</span>`).join('');
+        return `<span class="dp-label">📊 Demand</span>${cells}<span class="dp-clock">⏱ ${fmtClock(Math.max(0, demandSecsLeft))}</span>`;
       }
       function updateDemandChip() {
         const chip = document.getElementById('demandChip');
@@ -6233,20 +6459,35 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
 
       // Same icons as the Sushi Shift ingredient belts, so you can follow an item from factory to restaurant.
       const ING_ICONS = { rice: '🍚', salmon: SALMON_ICON, egg: '🍳', tuna: TUNA_ICON, nori: '🌿', uni: UNI_ICON };
+      // The bottom bar is the whole map of the game. Goals (memos + quota) sits in the top bar.
+      function navKey() {
+        if (state.mode === 'landscape') return state.landscapeTab === 'factory' ? 'factory' : 'cook';
+        return { house: 'home', gacha: 'capsule', cats: 'cats', memos: 'goals' }[state.subTab] || 'home';
+      }
+      window.goNav = (key) => {
+        CH.leaveHouse();
+        if (key === 'cook' || key === 'factory') {
+          state.mode = 'landscape';
+          state.landscapeTab = key === 'factory' ? 'factory' : 'shift';
+        } else {
+          state.mode = 'portrait';
+          state.subTab = { home: 'house', capsule: 'gacha', cats: 'cats', goals: 'memos' }[key] || 'house';
+        }
+        playSfx('flip');
+        renderScreen();
+      };
       function updateHud() {
         document.getElementById('chipsPill').textContent = `🐟 ${state.chips}`;
         document.getElementById('vouchersPill').textContent = `🎟️ ${state.vouchers}`;
-        const lTabs = document.getElementById('landscapeTabs');
-        lTabs.style.display = state.mode === 'landscape' ? 'flex' : 'none';
-        const tBtn = document.getElementById('tabToggleBtn');
-        if (tBtn) {
-          tBtn.className = `tab-pill ${state.landscapeTab === 'shift' ? 'active-factory' : 'active-shift'}`;
-          tBtn.textContent = state.landscapeTab === 'shift' ? '⚙️ Factory' : '🍣 Sushi Shift';
-        }
+        const key = navKey();
+        document.querySelectorAll('#navBar [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === key));
+        const goals = document.getElementById('goalsBtn');
+        goals.classList.toggle('on', key === 'goals');
         const unclaimed = state.memos.filter(m => m.progress >= m.goal && !m.claimed).length;
-        document.getElementById('modeBtn').textContent = state.mode === 'landscape'
-          ? `🏠 Hub${unclaimed > 0 ? ' 🔴' : ''}`
-          : '🍣 Shift';
+        const badge = (el, text) => { const d = el && el.querySelector('.nbadge'); if (!d) return; d.hidden = !text; d.textContent = text || ''; };
+        badge(goals, unclaimed ? String(unclaimed) : '');
+        badge(document.querySelector('#navBar [data-nav="capsule"]'), state.vouchers > 0 ? String(Math.min(99, state.vouchers)) : '');
+        badge(document.querySelector('#navBar [data-nav="cats"]'), CH.unread() ? '!' : '');
       }
 
       // === RENDER FULL SHELL ON TAB/MODE SWITCH ===
@@ -6255,6 +6496,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         const frame = document.getElementById('frame');
         frame.className = 'frame';
         const main = document.getElementById('main');
+        main.classList.toggle('cooking', state.mode === 'landscape' && state.landscapeTab === 'shift');
 
         if (state.mode === 'landscape') {
           if (state.landscapeTab === 'shift') {
@@ -6266,19 +6508,14 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             const hasUni = (state.stock.uni || 0) > 0;
             const pantryKeys = hasUni ? ['rice', 'salmon', 'egg', 'tuna', 'nori', 'uni'] : ['rice', 'salmon', 'egg', 'tuna', 'nori'];
             main.innerHTML = `
-              <div class="wall" id="shiftWall" style="${isRush ? 'background:#FCE39D;box-shadow:inset 0 0 0 2px var(--alert)' : ''}">
-                <div class="poster" id="shiftPoster" role="button" onclick="explainQuota()" title="What is the Purr Quota?" style="cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:54px;box-sizing:border-box;overflow:hidden;${isRush ? 'background:#FFF4E0;border-color:var(--alert)' : ''}"><img src="${BMW_ASSETS['shift_poster']}" style="width:30px;height:36px;object-fit:contain;flex-shrink:0" alt="Big Whisker Poster" /><div>
-                  <small id="posterSub" style="white-space:nowrap">${quotaSub(isRush)}</small>
-                  <strong id="quotaText" style="white-space:nowrap">PURR QUOTA ${Math.min(100, Math.round(state.quota))}%</strong><div class="quota-bar"><i id="quotaFill" style="width:${Math.min(100, state.quota)}%"></i></div></div><img src="${BMW_ASSETS['shift_siren']}" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;visibility:${isRush ? 'visible' : 'hidden'}" id="rushSiren" alt="Rush Siren" />
+              <div class="wall cook-top" id="shiftWall" style="${isRush ? 'background:#FCE39D;box-shadow:inset 0 0 0 2px var(--alert)' : ''}">
+                <div class="poster cook-quota" id="shiftPoster" role="button" onclick="explainQuota()" title="What is the Purr Quota?" style="${isRush ? 'border-color:var(--alert)' : ''}">
+                  <span class="cq-line"><strong id="quotaText">QUOTA ${Math.min(100, Math.round(state.quota))}%</strong><small id="posterSub">${quotaSub(isRush)}</small><img id="rushSiren" src="${BMW_ASSETS['shift_siren']}" alt="" style="visibility:${isRush ? 'visible' : 'hidden'}" /></span>
+                  <div class="quota-bar"><i id="quotaFill" style="width:${Math.min(100, state.quota)}%"></i></div>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px">
-                  <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E;font-size:13px">🔥 x0</span>
-                  <button type="button" style="background:#FCE39D;padding:6px 10px;font-size:13px;min-height:42px" onclick="openCookbook()">📖 Recipes</button>
-                </div>
-              </div>
-              <div class="shop-title-sign" style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🍣 BRAVE MEW WORLD</span>
-                <button type="button" id="dailyModPill" class="daily-mod-pill" style="display:${econMod ? 'inline-flex' : 'none'}" onclick="window.ECON && ECON.openPaper()">${econMod ? `📰 ${econMod.title}` : ''}</button>
+                <span id="streakBadge" class="pill" style="display:none;background:#FCE39D;color:#B8291E">🔥 x0</span>
+                <button type="button" id="dailyModPill" class="cook-icon" style="display:${econMod ? 'inline-flex' : 'none'}" onclick="window.ECON && ECON.openPaper()" aria-label="Today's paper" title="${econMod ? econMod.name : ''}">📰</button>
+                <button type="button" class="cook-icon" onclick="openCookbook()" aria-label="Recipes">📖</button>
               </div>
               <div id="inspectAlert" class="inspect-alert" style="display:${inspectOn ? 'flex' : 'none'}">
                 <img src="${BMW_ASSETS['prop_cctv'] || BMW_ASSETS['shift_siren']}" alt="CCTV" />
@@ -6314,7 +6551,6 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               <div class="belt-wrap">
                 <div class="caution"></div>
                 <div class="pantry">
-                  <div class="pantry-head"><span>🧺 PANTRY · tap to add to the Chef's Mat</span><button type="button" class="pantry-restock" onclick="restockAllIngredients()">📦 Fill all 🐟10</button></div>
                   <div class="pantry-row" id="pantryRow" style="${hasUni ? 'grid-template-columns:repeat(6,1fr)' : ''}">
                     ${pantryKeys.map(k => `<button type="button" class="pantry-btn" id="pbtn-${k}" onclick="addIngredient('${k}')"><span class="pi">${ING_ICONS[k]}</span><span class="pn">${ING_NAMES[k]}</span><span class="pc" id="stk-${k}">${state.stock[k] ?? 0}</span></button>`).join('')}
                   </div>
@@ -6323,12 +6559,11 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               </div>
               <div class="controls">
                 <div id="prepMatDrop" ondragover="event.preventDefault();this.style.background='#D8EFE2'" ondragleave="this.style.background='#FFFDF9'" ondrop="event.preventDefault();this.style.background='#FFFDF9';addIngredient(event.dataTransfer.getData('text/plain'))" style="display:flex;flex-direction:column;gap:8px;background:#FFFDF9;border:2.5px dashed var(--ink);border-radius:14px;padding:10px 12px;transition:background 0.15s">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                    <div id="prepMatText" style="font-family:monospace;font-size:14px;font-weight:900">🔪 CHEF'S MAT: Tap ingredients in the pantry!</div>
-                  </div>
-                  <div style="display:flex;gap:8px;justify-content:flex-end">
-                    <button type="button" style="flex:0 0 auto;background:#EFE6D5" onclick="clearPrepMat()">🗑️ Clear</button>
-                    <button type="button" id="cookComboBtn" style="flex:1;background:var(--salmon);font-size:15px" onclick="cookFromPrepMat()">🔪 COOK SUSHI!</button>
+                  <div id="prepMatText" class="mat-text">🔪 Tap ingredients</div>
+                  <div class="mat-row">
+                    <button type="button" style="background:#EFE6D5" onclick="clearPrepMat()" aria-label="Clear the mat">🗑️</button>
+                    <button type="button" class="pantry-restock" onclick="restockAllIngredients()">📦 Refill 🐟10</button>
+                    <button type="button" id="cookComboBtn" style="flex:1;background:var(--salmon);font-size:16px" onclick="cookFromPrepMat()">🔪 COOK</button>
                   </div>
                 </div>
               </div>
@@ -6344,62 +6579,32 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
 
       // === PHASE 2: PORTRAIT HUB (ROSTER, HOUSE DECORATOR, CAPSULE, MEMOS) ===
       function renderPortraitHub(main) {
-        const unclaimed = state.memos.filter(m => m.progress >= m.goal && !m.claimed).length;
-        main.innerHTML = `
-          <div class="subtabs">
-            <button class="${state.subTab==='cats'?'active':''}" onclick="setSubTab('cats')">🐾 Roster</button>
-            <button class="${state.subTab==='house'?'active':''}" onclick="setSubTab('house')">🏠 House</button>
-            <button class="${state.subTab==='gacha'?'active':''}" onclick="setSubTab('gacha')">🎰 Capsule</button>
-            <button class="${state.subTab==='memos'?'active':''}" onclick="setSubTab('memos')">📋 Memos${unclaimed>0?' 🔴':''}</button>
-          </div>
-          <div class="scroll" id="portraitScroll"></div>
-        `;
+        main.innerHTML = `<div class="scroll ${state.subTab === 'house' ? 'home-scroll' : ''}" id="portraitScroll"></div>`;
         const sc = document.getElementById('portraitScroll');
 
         if (state.subTab === 'cats') {
           const rf = state.rosterFilter || 'owned';
-          const filteredCats = CATS.filter(c => {
-            const ok = state.unlocked.includes(c.id);
-            if (rf === 'owned') return ok;
-            if (rf === 'unowned') return !ok;
-            return true;
-          });
+          const list = CATS.filter(c => rf === 'all' ? true : (rf === 'owned') === state.unlocked.includes(c.id))
+            .sort((a, b) => state.unlocked.includes(b.id) - state.unlocked.includes(a.id));
           sc.innerHTML = `
-            <div class="card" style="background:#EFE6D5;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-family:monospace;font-size:11px;font-weight:900">CITIZENS: ${state.unlocked.length} / ${CATS.length}</span>
-              <button style="background:var(--salmon);padding:4px 8px" onclick="setSubTab('gacha')">🎰 Roll (${state.vouchers} 🎟️)</button>
+            <div class="page-head">
+              <h2>Cats <small>${state.unlocked.length}/${CATS.length}</small></h2>
+              <div class="chips">
+                ${[['owned', 'Mine'], ['unowned', 'Missing'], ['all', 'All']].map(([k, l]) => `<button type="button" class="${rf === k ? 'active' : ''}" onclick="setRosterFilter('${k}')">${l}</button>`).join('')}
+              </div>
             </div>
-            <div class="cat-tabs" style="grid-template-columns:repeat(3,1fr)">
-              <button class="${rf==='all'?'active':''}" onclick="setRosterFilter('all')">All (${CATS.length})</button>
-              <button class="${rf==='owned'?'active':''}" onclick="setRosterFilter('owned')">Owned (${state.unlocked.length})</button>
-              <button class="${rf==='unowned'?'active':''}" onclick="setRosterFilter('unowned')">Unowned (${CATS.length - state.unlocked.length})</button>
+            ${list.length === 0 ? `<p class="empty">You have every cat. Glory to the Felinocracy!</p>` : ''}
+            <div class="cat-grid">
+              ${list.map(c => {
+                const ok = state.unlocked.includes(c.id);
+                return `<button type="button" class="cat-tile g-${c.grade} ${ok ? '' : 'locked'}" onclick="openCatCard('${c.id}')" aria-label="${ok ? getCatName(c) : 'Unknown cat'}">
+                  <b class="grade">${c.grade}</b>${ok && CH.unread(c.id) ? '<i class="nbadge">!</i>' : ''}
+                  <span class="art">${catSVG(c, 'waiting', 84)}</span>
+                  <span class="name">${ok ? getCatName(c) : '???'}</span>
+                  <span class="hearts">${ok ? CH.bondHearts(c.id) : '&nbsp;'}</span>
+                </button>`;
+              }).join('')}
             </div>
-            ${filteredCats.length === 0 ? `<div class="card" style="text-align:center;font-family:monospace;font-size:11px">All ${CATS.length} Citizens recruited! Glory to the Felinocracy!</div>` : ''}
-            ${filteredCats.map(c => {
-              const ok = state.unlocked.includes(c.id);
-              const badgeBg = c.grade === 'S' ? '#FCE39D' : c.grade === 'A' ? '#C8E6D5' : '#FAF3E6';
-              return `<div class="card" style="display:flex;align-items:center;gap:10px;opacity:${ok?1:0.66}">
-                ${pixelPfpSVG(c, ok, 48)}
-                <div style="min-width:0;flex:1">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
-                    <span style="font-size:12px;font-weight:900">
-                      ${ok ? getCatName(c) : '??? (Classified)'}
-                      ${ok ? `<button type="button" style="padding:1px 5px;font-size:9px;margin-left:4px" onclick="renameCat('${c.id}')" title="Rename cat">✏️</button>` : ''}
-                    </span>
-                    <span class="pill" style="font-size:9px;background:${badgeBg}">GRADE ${c.grade} • ${c.rarity.toUpperCase()}</span>
-                  </div>
-                  <div style="font-size:10px;font-family:monospace;opacity:0.8">${c.title}</div>
-                  ${ok ? `
-                    <div style="display:flex;align-items:center;gap:5px;background:var(--cream);border-radius:6px;padding:2px 5px;margin-top:3px">
-                      ${pixelDishSVG(c.fav, 18)}
-                      <span style="font-family:monospace;font-size:9px;font-weight:800">${c.trait}</span>
-                    </div>
-                    <div style="font-size:10px;font-style:italic;margin-top:2px">"${c.quote}"</div>
-                    ${CH.rosterLine(c.id)}
-                  ` : ''}
-                </div>
-              </div>`;
-            }).join('')}
           `;
         } else if (state.subTab === 'house') {
           CH.renderHouse(sc);
@@ -6407,40 +6612,61 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           CH.renderCapsule(sc);
         } else {
           const allClaimed = state.memos.every(m => m.claimed);
+          const q = Math.min(100, Math.round(state.quota));
           sc.innerHTML = `
-            <div class="card" style="background:#EFE6D5;display:flex;justify-content:space-between;align-items:center">
-              <div>
-                <div style="font-size:12px;font-weight:900">📋 Daily Corporate Memos</div>
-                <div style="font-size:10px;font-family:monospace">No streak stress — pure bite-sized rewards!</div>
-              </div>
-              ${allClaimed ? `<button style="background:var(--mustard)" onclick="refreshMemos()">🔄 New Memos</button>` : ''}
-            </div>
+            <div class="page-head"><h2>Today's goals</h2>${allClaimed ? `<button type="button" class="go" onclick="refreshMemos()">🔄 New</button>` : ''}</div>
+            <button type="button" class="card goal" onclick="explainQuota()">
+              <span class="goal-row"><b>Purr Quota</b><em>${q}% → 🎟️</em></span>
+              <span class="need-bar"><span class="need-fill" style="width:${q}%;background:var(--salmon)"></span></span>
+            </button>
             ${state.memos.map(m => {
               const ready = m.progress >= m.goal && !m.claimed;
               const pct = Math.min(100, Math.round((m.progress / m.goal) * 100));
-              return `<div class="card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-                  <div>
-                    <div style="font-size:12px;font-weight:900">${m.title}</div>
-                    <div style="font-size:10px;opacity:0.75">${m.sub}</div>
-                  </div>
-                  <span style="font-family:monospace;font-size:11px;font-weight:900">${Math.min(m.progress, m.goal)}/${m.goal}</span>
-                </div>
-                <div class="need-bar" style="margin:7px 0"><div class="need-fill" style="width:${pct}%"></div></div>
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span style="font-family:monospace;font-size:10px;font-weight:800">Reward: +${m.vouchers} 🎟️ & +${m.chips} 🐟</span>
-                  <button ${!ready ? 'disabled' : ''} style="background:${m.claimed?'var(--cream)':ready?'var(--mint)':'#fff'}" onclick="claimMemo('${m.id}')">
-                    ${m.claimed ? 'CLAIMED ✓' : ready ? 'CLAIM REWARD!' : 'IN PROGRESS'}
-                  </button>
-                </div>
+              const [title, hint] = MEMO_TEXT[m.id] || [m.title, ''];
+              return `<div class="card goal${m.claimed ? ' done' : ''}">
+                <span class="goal-row"><b>${title}</b><em>${Math.min(m.progress, m.goal)}/${m.goal}</em></span>
+                ${hint ? `<small>${hint}</small>` : ''}
+                <span class="need-bar"><span class="need-fill" style="width:${pct}%"></span></span>
+                <span class="goal-row"><em>+${m.vouchers} 🎟️ +${m.chips} 🐟</em>
+                  ${m.claimed ? '<em>✓ Claimed</em>' : ready ? `<button type="button" class="go" onclick="claimMemo('${m.id}')">Claim</button>` : ''}
+                </span>
               </div>`;
             }).join('')}
           `;
         }
       }
 
+      const MEMO_TEXT = {
+        memo_serve: ['Serve 4 cats', ''],
+        memo_artisan: ['Cook 2 great dishes', 'Good or Perfect'],
+        memo_factory: ['Factory serves 2 plates', 'Or wake a napping cat'],
+      };
+
+      window.openCatCard = (cid) => {
+        const c = CATS.find(x => x.id === cid);
+        if (!c) return;
+        const ok = state.unlocked.includes(cid);
+        const modalBg = document.getElementById('modalBg');
+        modalBg.classList.add('open');
+        document.getElementById('modalContent').innerHTML = `
+          <div class="sheet-head"><strong>${ok ? getCatName(c) : '???'}</strong>
+            ${ok ? `<button type="button" onclick="renameCat('${c.id}')" aria-label="Rename">✏️</button>` : ''}
+            <button type="button" onclick="closeCooking()" aria-label="Close">✕</button></div>
+          <div class="cat-card">
+            <div class="cat-card-art ${ok ? '' : 'locked'}">${catSVG(c, 'happy', 132)}</div>
+            <span class="pill">Grade ${c.grade} · ${c.rarity}</span>
+            ${ok ? `
+              <p class="cat-title">${c.title}</p>
+              <div class="cat-buff">${pixelDishSVG(c.fav, 24)}<span>${c.trait}</span></div>
+              <p class="cat-quote">"${c.quote}"</p>
+              ${CH.rosterLine(c.id)}
+            ` : `<p class="cat-title">Not recruited yet.</p>
+              <button type="button" class="go wide" onclick="closeCooking();goNav('capsule')">🎰 Find in Capsule</button>`}
+          </div>`;
+      };
+
       // The line above the quota says what filling it gets you.
-      function quotaSub(isRush) { return isRush ? '🚨 1.25× TIPS · 100% = 🎟️ ⓘ' : 'FILL IT: +1 🎟️ CAPSULE PULL ⓘ'; }
+      function quotaSub(isRush) { return isRush ? '🚨 RUSH 1.25×' : 'FILL → 🎟️'; }
       window.explainQuota = () => {
         state.cookingOpen = true;   // pauses the belts, patience and the factory while you read
         document.getElementById('modalBg').classList.add('open');
@@ -6448,11 +6674,10 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner"><strong>PURR QUOTA · ${Math.min(100, Math.round(state.quota))}%</strong></div>
           <div class="board" style="min-height:0;gap:8px">
-            ${row('🍣', 'Every dish a cat eats fills it: Perfect +22%, Good +16%, Fair +10%, Bad +4%. Golden Mega orders and some cats add more.')}
-            ${row('🎟️', '<b>At 100%</b> you get 1 ticket for one capsule pull (new cats and furniture). The bar starts again.')}
-            ${row('🚨', '<b>From 75%</b> it is rush hour: 1.25× Fish-Chips, and new regular orders are doubles.')}
-            ${row('💢', '<b>You lose some</b> when a cat storms out (−5%), you clear the Chef\'s Mat (−4%) or the pantry overflows (−4%).')}
-            ${row('🕰️', 'There is no deadline. Nothing is taken away if you never fill it.')}
+            ${row('🍣', 'Each dish fills the bar. Better dishes fill more.')}
+            ${row('🎟️', '<b>100%</b> = 1 capsule ticket.')}
+            ${row('🚨', '<b>75%+</b> is rush hour: 1.25× 🐟, double orders.')}
+            ${row('💢', 'Lost when a cat storms out, you clear the mat, or the pantry overflows.')}
           </div>
           <button type="button" style="width:100%;margin-top:10px;background:var(--mint);font-size:16px" onclick="closeCooking()">GOT IT ▸ RESUME</button>`;
       };
@@ -6472,7 +6697,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         if (modPill) {
           const econMod = (window.ECON && typeof ECON.modifier === 'function') ? ECON.modifier() : null;
           modPill.style.display = econMod ? 'inline-flex' : 'none';
-          if (econMod) modPill.textContent = `📰 ${econMod.title}`;
+          if (econMod) modPill.title = econMod.name;
         }
         const inspectAlert = document.getElementById('inspectAlert');
         if (inspectAlert) {
@@ -6486,7 +6711,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         const sw = document.getElementById('shiftWall');
         const sp = document.getElementById('shiftPoster');
         const isRush = state.quota >= 75;
-        if (qt) qt.textContent = `PURR QUOTA ${Math.min(100, Math.round(state.quota))}%`;
+        if (qt) qt.textContent = `QUOTA ${Math.min(100, Math.round(state.quota))}%`;
         const ps = document.getElementById('posterSub');
         if (ps) ps.textContent = quotaSub(isRush);
         const qf = document.getElementById('quotaFill');
@@ -6494,11 +6719,10 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         const siren = document.getElementById('rushSiren');
         if (siren) siren.style.visibility = isRush ? 'visible' : 'hidden';
         if (sw) {
-          sw.style.background = isRush ? '#FCE39D' : '#EFE6D5';
+          sw.style.background = isRush ? '#FCE39D' : '';
           sw.style.boxShadow = isRush ? 'inset 0 0 0 2px var(--alert)' : 'none';
         }
         if (sp) {
-          sp.style.background = isRush ? '#FFF4E0' : '#fff';
           sp.style.borderColor = isRush ? 'var(--alert)' : 'var(--ink)';
         }
 
@@ -6522,7 +6746,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
           if (fb) fb.innerHTML = `<span class="belt-label">⚙️ FACTORY BELT</span>` + state.plates.filter(p => p.auto).map(plateHtml).join('');
           const sleeperHtml = state.beltSleeper ? (() => {
             const sc = CATS.find(c => c.id === state.beltSleeper.catId) || CATS[0];
-            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Tap to pet the sleeping cat off the belt: +5 🐟 and ingredients for your pantry!">
+            return `<div class="plate" style="left:${state.beltSleeper.x}%;background:#FCE39D;cursor:pointer;z-index:6;padding:3px 8px" onclick="wakeBeltSleeper()" title="Wake the napper: +5 🐟 and ingredients">
               ${catSVG(sc, 'sleeping', 48)}<span class="plate-fx">zZz</span><span class="auto-badge" style="font-size:9px;bottom:-8px;right:-8px">TAP 🎁</span>
             </div>`;
           })() : '';
@@ -6590,7 +6814,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               cs.className = '';
               cs.innerHTML = `<div style="height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;opacity:0.75">🪑<span style="font-size:10px;font-weight:900;background:#EFE6D5;border:1.5px solid var(--ink);border-radius:8px;padding:1px 6px;margin-top:2px">🔒 ${lockText}</span></div>`;
             }
-            if (nt) nt.textContent = `🔒 ${lockText}`;
+            if (nt) { nt.textContent = ''; nt.style.visibility = 'hidden'; }
             return;
           }
           if (seatEl) seatEl.style.opacity = s.empty ? '0.28' : '1';
@@ -6598,7 +6822,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             bubbleEl.className = `bubble ${s.mega ? 'mega-order' : ''}`;
             bubbleEl.style.visibility = s.empty ? 'hidden' : 'visible';
           }
-          if (nt) { nt.textContent = s.empty ? '(Seat Open)' : getCatName(cat); nt.title = nt.textContent; }
+          if (nt) { nt.style.visibility = ''; nt.textContent = s.empty ? '(Seat Open)' : getCatName(cat); nt.title = nt.textContent; }
           if (cr && !s.empty) {
             const list = s.cravings && s.cravings.length ? s.cravings : [s.craving];
             const key = (s.mega ? 'M:' : '') + list.join(',');
@@ -6719,7 +6943,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner">
-            <strong>📦 Citizen PC Box & Houses</strong>
+            <strong>📦 Houses</strong>
             <button onclick="closeCooking();renderScreen()">DONE</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
@@ -6741,7 +6965,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               </div>`;
             }).join('')}
           </div>
-          <div style="font-family:monospace;font-size:10px;font-weight:800;margin-bottom:5px">ASSIGN CITIZENS (Tap Box or House):</div>
+          <div style="font-family:monospace;font-size:10px;font-weight:800;margin-bottom:5px">WHERE DOES EACH CAT LIVE?</div>
           <div style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
             ${state.unlocked.map(cid => {
               const cat = CATS.find(c => c.id === cid) || CATS[0];
@@ -8460,14 +8684,14 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         if (!el) return;
         const icons = ING_ICONS;
         if (prepMat.length === 0) {
-          el.textContent = 'PREP MAT: (Tap ingredients in the pantry!)';
+          el.textContent = '🔪 Tap ingredients';
           const cb = document.getElementById('cookComboBtn');
           if (cb) cb.classList.remove('cook-ready');
           renderOrderBoard();
           return;
         }
         const match = findMatchingRecipe(prepMat);
-        el.innerHTML = `PREP MAT: ${prepMat.map(i => icons[i]).join(' + ')}${match ? ` → ${match.name}! Tap COOK` : ''}`;
+        el.innerHTML = `${prepMat.map(i => icons[i]).join(' + ')}${match ? ` → ${match.name}!` : ''}`;
         const cb = document.getElementById('cookComboBtn');
         if (cb) cb.classList.toggle('cook-ready', !!match);
         renderOrderBoard();
@@ -8775,7 +8999,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
         document.getElementById('modalBg').classList.add('open');
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner">
-            <strong>📖 Ministry Sushi Cookbook & Metrics</strong>
+            <strong>📖 Recipes</strong>
             <button onclick="closeCooking()">CLOSE</button>
           </div>
           <div style="display:flex;justify-content:space-around;background:#EFE6D5;border:2px solid var(--ink);border-radius:10px;padding:6px;margin-bottom:8px;font-family:monospace;font-size:10px;font-weight:800">
@@ -8792,7 +9016,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
                   <div>
                     <div style="font-size:11px;font-weight:900">${r.name} <span class="pill" style="font-size:9px">${r.tier}</span></div>
                     <div style="font-family:monospace;font-size:10px;font-weight:800">${r.combo.map(i => icons[i]).join(' + ')}</div>
-                    <div style="font-size:10px;opacity:0.8">${unlocked ? r.desc : `🔒 Unlock at ${r.unlockAt} Perfect dishes`}</div>
+                    ${unlocked ? '' : `<div style="font-size:11px;opacity:0.8">🔒 ${r.unlockAt} Perfects</div>`}
                   </div>
                 </div>
                 ${unlocked ? `<button style="font-size:10px;background:var(--mint)" onclick="quickLoadRecipe('${r.combo.join(',')}')">Load</button>` : ''}
@@ -9799,10 +10023,6 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
 
       document.getElementById('modalContent').addEventListener('contextmenu', e => { if (!e.target.closest('input, textarea')) e.preventDefault(); });
 
-      document.getElementById('modeBtn').addEventListener('click', () => {
-        state.mode = state.mode === 'landscape' ? 'portrait' : 'landscape';
-        renderScreen();
-      });
 
       // === LOOP 1: KAITEN SUSHI CONVEYOR BELT & SEATED CATS ===
       setInterval(() => {
@@ -9906,7 +10126,7 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
               if (state.quota >= 100) {
                 state.quota -= 100;
                 state.vouchers++;
-                showToast('🎟️ QUOTA FILLED! +1 capsule pull. Spend it in Hub ▸ Capsule.');
+                showToast('🎟️ Quota filled! +1 capsule ticket');
               }
 
               state.needs.fed = Math.min(100, state.needs.fed + 2.5);
@@ -10072,9 +10292,11 @@ const MEW_CSS = "        :host{--ink:#4A3728;--cream:#FAF3E6;--paper:#FFFDF9;--m
             if (catEl && wrap && !catEl.classList.contains('dragging') && !catEl.classList.contains('petting') && catEl.style.opacity !== '0') {
               const toyMood = toyMoods[Math.floor(Math.random() * toyMoods.length)];
               const cat = CATS.find(c => c.id === cid) || CATS[0];
-              wrap.innerHTML = catSVG(cat, toyMood, HOUSE_CAT_PX);
-              const em = document.getElementById('hemote-' + cid);
-              if (em) em.textContent = toyMood === 'box' ? '📦' : toyMood === 'server' ? '♨️' : toyMood === 'mitten' ? '🫳' : toyMood === 'laser' ? '🔴' : '🚁';
+              if (CH.goToToy(cid, toyMood)) {
+                wrap.innerHTML = catSVG(cat, toyMood, HOUSE_CAT_PX);
+                const em = document.getElementById('hemote-' + cid);
+                if (em) em.textContent = toyMood === 'box' ? '📦' : toyMood === 'server' ? '♨️' : toyMood === 'mitten' ? '🫳' : toyMood === 'laser' ? '🔴' : '🚁';
+              }
             }
           }
         }
