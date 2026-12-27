@@ -1,0 +1,39 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Brave Mew World: Felinocracy — Playtest (Phases 1–3)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Fredoka:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+<!-- INLINE_CSS -->
+    </style>
+  </head>
+  <body>
+    <div id="frame" class="frame landscape">
+      <div class="hud">
+        <div class="hud-left">
+          <div id="landscapeTabs" style="display:flex;gap:4px">
+            <button id="tabToggleBtn" class="tab-pill active-shift" onclick="toggleLandscapeTab()">⚙️ Factory</button>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span class="pill" id="chipsPill">🐟 90</span>
+          <span class="pill" id="vouchersPill">🎟️ 2</span>
+          <button id="sfxBtn" type="button" onclick="toggleSfx()" title="Toggle Sound Effects" style="padding:4px 7px">🔊</button>
+          <button id="modeBtn">📱 Portrait Hub</button>
+        </div>
+      </div>
+      <div id="main" class="main"></div>
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+
+    <div id="modalBg" class="modal-bg">
+      <div class="modal" id="modalContent"></div>
+    </div>
+
+<!-- INLINE_SCRIPTS -->
+  </body>
+</html>

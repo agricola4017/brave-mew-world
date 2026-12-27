@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Headless Chrome/Edge end-to-end verifier for brave-meow-world/playtest.html."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLAYTEST_HTML = os.path.join(ROOT, "playtest.html")
+
+BROWSER_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+]
+
+TEST_SCRIPT = r"""
+<script>
+(function () {
+  const results = { pass: [], fail: [], errors: [], info: {} };
+  const origErr = console.error;
+  console.error = function (...args) {
+    results.errors.push('console.error: ' + args.map(String).join(' '));
+    origErr && origErr.apply(console, args);
+  };
+  window.addEventListener('error', e => results.errors.push('onerror: ' + (e.message || e)));
+  window.addEventListener('unhandledrejection', e => results.errors.push('rejection: ' + (e.reason || e)));
+
+  function check(name, cond, detail) {
+    if (cond) results.pass.push(name);
+    else results.fail.push(name + (detail ? ' :: ' + detail : ''));
+  }
+
+  try {
+    // 1. Globals & Assets
+    check('globals_exist', !!(window.CH && window.FAC && window.DARK && window.ECON && window.rigSVG && window.BMW_ASSETS && window.rigHasToyScene),
+      JSON.stringify({ CH: !!window.CH, FAC: !!window.FAC, DARK: !!window.DARK, ECON: !!window.ECON, rigSVG: !!window.rigSVG, BMW_ASSETS: !!window.BMW_ASSETS, rigHasToyScene: !!window.rigHasToyScene }));
+
+    const assetKeys = Object.keys(window.BMW_ASSETS || {});
+    results.info.assetCount = assetKeys.length;
+    results.info.generatedPoses = assetKeys.filter(k => k.startsWith('pose_'));
+    results.info.generatedDishes = assetKeys.filter(k => k.startsWith('dish_'));
+
+    // Ensure unlocked cats for testing
+    state.unlocked = ['mochi', 'ink', 'yuzu', 'albus', 'nori', 'matcha', 'biscuit', 'soot', 'ramsay', 'overlord'];
+    state.oriented = true;
+    state.chips = 500;
+    seatOwnedCats();
+
+    // 2. Rigged animations across ALL 8 base cats + all 16 RIG_CATS
+    rigInit(Object.assign({}, CAT_IMG_MAP, CAT_POSE_ART));
+    const defsEl = document.getElementById('rg-defs');
+    check('rg_defs_present', !!defsEl);
+
+    const baseCats = ['mochi', 'ink', 'yuzu', 'albus', 'nori', 'matcha', 'biscuit', 'soot'];
+    const allRigCats = Object.keys(window.RIG_CATS || {});
+    const reqStates = ['idle', 'eating', 'box', 'server', 'mitten', 'laser', 'drone', 'petted', 'grumpy', 'asleep', 'squish', 'play', 'hide', 'zoom'];
+    let missingRef = null, badSvg = null;
+    for (const cid of allRigCats) {
+      for (const st of reqStates) {
+        const html = rigSVG(cid, st, 132);
+        if (!html || !html.startsWith('<svg') || html.includes('undefined') || html.includes('NaN')) {
+          badSvg = `${cid}/${st}`;
+          break;
+        }
+        const refs = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+        for (const r of refs) {
+          if (!document.getElementById(r)) {
+            missingRef = `${cid}/${st} -> #${r}`;
+            break;
+          }
+        }
+        if (missingRef) break;
+      }
+      if (badSvg || missingRef) break;
+    }
+    check('rig_all_16_cats_all_14_states_valid', !badSvg, badSvg);
+    check('rig_all_svg_refs_resolved', !missingRef, missingRef);
+    check('base_8_in_rig_cats', baseCats.every(c => !!RIG_CATS[c]));
+
+    // Check personality-locked expressions & bespoke assets
+    const inkPet = rigSVG('ink', 'petted', 132);
+    const inkEat = rigSVG('ink', 'eating', 132);
+    const albusIdle = rigSVG('albus', 'idle', 132);
+    const albusSquish = rigSVG('albus', 'squish', 132);
+    const albusHeld = rigSVG('albus', 'held', 132);
+    const matchaLaser = rigSVG('matcha', 'laser', 132);
+    const noriBox = rigSVG('nori', 'box', 132);
+    const noriServer = rigSVG('nori', 'server', 132);
+    const yuzuBox = rigSVG('yuzu', 'box', 132);
+    const mochiMitten = rigSVG('mochi', 'mitten', 132);
+    check('ink_dead_eye_in_theme', inkPet.includes('ink') && inkEat.includes('rgimg-pose_ink_eat') && !inkPet.includes('undefined'));
+    check('albus_derp_in_theme', albusIdle.includes('albus') && albusSquish.includes('rgimg-act_squish') && !albusIdle.includes('undefined'));
+    check('albus_squish_crown_framing', albusSquish.includes('scale(0.76)') && albusSquish.includes('#FFD34E') && albusHeld.includes('scale(0.76)'));
+    check('pose_matcha_laser_wired', matchaLaser.includes('rgimg-pose_matcha_laser'));
+    check('pose_nori_box_wired', noriBox.includes('rgimg-pose_nori_box'));
+    check('reused_nori_server_wired', noriServer.includes('rgimg-act_server_loaf_v5'));
+    check('reused_yuzu_box_wired', yuzuBox.includes('rgimg-act_box_butt_v5'));
+    check('reused_mochi_mitten_wired', mochiMitten.includes('rgimg-act_mitten_pet_v5'));
+
+    // Check every generated asset on disk is embedded and wired
+    const expectedGen = window.__EXPECTED_GEN__ || [];
+    const missingGen = expectedGen.filter(k => !(window.BMW_ASSETS && typeof window.BMW_ASSETS[k] === 'string' && window.BMW_ASSETS[k].length > 50));
+    check('all_generated_assets_embedded', missingGen.length === 0, 'missing=' + missingGen.join(','));
+    const suffixToState = { eat: 'eating', box: 'box', server: 'server', zoom: 'zoom', pet: 'petted', laser: 'laser', mitten: 'mitten', drone: 'drone', squish: 'squish' };
+    for (const k of expectedGen) {
+      if (k.startsWith('pose_')) {
+        const parts = k.split('_');
+        const cid = parts[1];
+        const st = suffixToState[parts[2]];
+        if (cid && st) {
+          const rendered = rigSVG(cid, st, 132);
+          check('pose_wired_' + k, rendered.includes('rgimg-' + k), rendered.slice(0, 120));
+        }
+      }
+    }
+
+    // 3. Upgraded dishes & toy_laser_v5
+    for (const dk of ['salmon_double', 'tamago_double', 'tuna_double', 'politburo_deluxe', 'uni']) {
+      const h = pixelDishSVG(dk === 'uni' ? 'uni' : 'salmon', 34, dk);
+      check('dish_art_' + dk, h.includes('data:image/') && !h.includes('undefined'));
+    }
+    const laserHtml = pixelToySVG('furn_laser', 40);
+    check('furn_laser_painted_v5', laserHtml.includes('<img') && laserHtml.includes('data:image/'), laserHtml.slice(0, 80));
+
+    // 4. Underground Economy (ECON)
+    const paper = ECON.dailyPaper();
+    check('econ_daily_paper', !!(paper && paper.modifier && Array.isArray(paper.headlines) && paper.headlines.length >= 2));
+    const mod = ECON.modifier();
+    check('econ_modifier_numeric', typeof mod.powerDelta === 'number' && typeof mod.speedMult === 'number' && !Number.isNaN(mod.speedMult));
+    const bon = ECON.bonuses();
+    check('econ_bonuses_numeric', typeof bon.powerBonus === 'number' && typeof bon.susMult === 'number' && !Number.isNaN(bon.decayMult));
+
+    // Keepsake Shelf
+    DARK.data().gifts = ['leaf', 'feather', 'button', 'drawing'];
+    ECON.openShelf();
+    ECON.toggleShelf('leaf');
+    ECON.toggleShelf('feather');
+    ECON.toggleShelf('button');
+    check('econ_shelf_max_3', ECON.data().shelf.length === 3);
+    check('econ_shelf_bonus_active', ECON.bonuses().powerBonus > 0 || ECON.bonuses().fancyPayMult > 1 || ECON.bonuses().susMult < 1 || ECON.bonuses().chipBonus > 0, JSON.stringify(ECON.bonuses()));
+    closeCooking();
+
+    // Black Market
+    DARK.setSuspicion(20);
+    ECON.openBlackMarket();
+    const uniBefore = state.stock.uni || 0;
+    ECON.buyMarket('uni_pack');
+    check('econ_black_market_uni_pack', (state.stock.uni || 0) === uniBefore + 3, 'uni=' + state.stock.uni);
+    closeCooking();
+
+    // Inspection Shift
+    DARK.setSuspicion(70);
+    check('econ_inspection_active_at_70', ECON.isInspectionActive() === true);
+    const fineRes = ECON.onPlateServed({ dishId: 'salmon', quality: 'Fair' });
+    check('econ_inspection_fines_fair', fineRes.chipDelta < 0 && fineRes.quotaDelta < 0, JSON.stringify(fineRes));
+    const goodRes = ECON.onPlateServed({ dishId: 'salmon', quality: 'Perfect' });
+    check('econ_inspection_rewards_perfect_and_drops_sus', goodRes.payMult > 1.2 && DARK.data().suspicion === 64,
+      JSON.stringify(goodRes) + ' sus=' + DARK.data().suspicion);
+    check('econ_inspection_cleared_below_65', ECON.isInspectionActive() === false);
+
+    // 5. Belt Factory: Double-Belt Salmon + Staff Assignment + Away Fast-Forward
+    const F = FAC.get();
+    F.edges = [];
+    F.nodes = F.nodes.filter(n => n.type === 'dock');
+    const maker = { id: 'm_test', type: 'maker', c: 1, r: 3, speed: 2, prog: 0, staffCat: 'ramsay' };
+    F.nodes.push(maker);
+    F.edges.push({ id: 'et1', from: 'd_rice', to: 'm_test', item: 'rice', cells: [[0, 1], [0, 2], [0, 3]], end: [1, 3] });
+    F.edges.push({ id: 'et2', from: 'd_salmon', to: 'm_test', item: 'salmon', cells: [[1, 1], [1, 2]], end: [1, 3] });
+    F.edges.push({ id: 'et3', from: 'd_salmon', to: 'm_test', item: 'salmon', cells: [[2, 1], [2, 2], [2, 3]], end: [1, 3] });
+    F.edges.push({ id: 'et4', from: 'm_test', to: 'hatch', item: 'salmon', cells: [[1, 4], [1, 5]], end: [1, 6] });
+    const flow = FAC.compute();
+    check('fac_double_salmon_positive_rate', flow.node['m_test'] && flow.node['m_test'].rate > 0, JSON.stringify(flow.node['m_test']));
+    check('fac_staff_count_1', FAC.staffCount() === 1 && FAC.workingCats().includes('ramsay'));
+
+    const chipsBeforeAway = state.chips;
+    const awayRes = FAC.applyAwayProgress(600);
+    check('fac_away_progress_awards_chips', !!(awayRes && awayRes.plates > 0 && state.chips > chipsBeforeAway),
+      JSON.stringify(awayRes));
+    closeCooking();
+
+    // Render Factory view cleanly
+    state.mode = 'landscape';
+    state.landscapeTab = 'factory';
+    renderScreen();
+    const facBoard = document.getElementById('facHost')?.shadowRoot?.querySelector('.fboard');
+    check('fac_render_shadow_dom', !!facBoard);
+    if (expectedGen.includes('fac_maker') && facBoard) {
+      const makerCell = facBoard.querySelector('[data-k="1,3"] .fn');
+      check('fac_maker_sprite_rendered', !!(makerCell && makerCell.style.backgroundImage && makerCell.style.backgroundImage.includes('data:image/')), makerCell ? makerCell.style.backgroundImage.slice(0, 60) : 'missing');
+    }
+
+    // Render Sushi Shift with Inspection active & Uni in pantry
+    DARK.setSuspicion(72);
+    state.landscapeTab = 'shift';
+    renderScreen();
+    updateShiftLiveDOM();
+    const frameEl = document.getElementById('frame');
+    const modPill = document.getElementById('dailyModPill');
+    const insAlert = document.getElementById('inspectAlert');
+    check('shift_daily_mod_pill', !!modPill);
+    check('shift_inspect_alert_visible', !!insAlert && insAlert.style.display !== 'none');
+    check('shift_uni_in_pantry', !!document.getElementById('pbtn-uni'));
+    if (frameEl && modPill) {
+      const fr = frameEl.getBoundingClientRect();
+      const mr = modPill.getBoundingClientRect();
+      results.info.shiftModPill = { frameRight: Math.round(fr.right), pillRight: Math.round(mr.right), pillW: Math.round(mr.width) };
+      check('shift_mod_pill_no_overflow', mr.right <= fr.right + 4, `pillRight=${mr.right} frameRight=${fr.right}`);
+    }
+
+    // 6. Cat House: Duo Chemistry + Alternate Backdrops + Energy + 390px overflow check
+    state.mode = 'portrait';
+    state.subTab = 'house';
+    state.equipped.paint = 'paint_curfew';
+    renderScreen();
+    const econStrip = document.querySelector('.ch-econ-strip');
+    const curfewRoom = document.querySelector('.ch-room');
+    check('house_render_curfew', !!curfewRoom && !!econStrip);
+    if (expectedGen.includes('bg_house_curfew') && curfewRoom) {
+      check('house_curfew_bg_applied', (curfewRoom.style.backgroundImage || curfewRoom.style.background || '').includes('data:image/'));
+    }
+    if (frameEl && econStrip) {
+      const fr = frameEl.getBoundingClientRect();
+      const er = econStrip.getBoundingClientRect();
+      results.info.houseEconStrip = { frameW: Math.round(fr.width), stripW: Math.round(er.width), stripScrollW: econStrip.scrollWidth };
+      check('house_econ_strip_no_overflow', er.right <= fr.right + 4, `stripRight=${er.right} frameRight=${fr.right}`);
+    }
+    state.equipped.paint = 'paint_penthouse';
+    renderScreen();
+    const penthouseRoom = document.querySelector('.ch-room');
+    check('house_render_penthouse', !!penthouseRoom);
+    if (expectedGen.includes('bg_house_penthouse') && penthouseRoom) {
+      check('house_penthouse_bg_applied', (penthouseRoom.style.backgroundImage || penthouseRoom.style.background || '').includes('data:image/'));
+    }
+
+    const e0 = CH.energy('mochi');
+    const e1 = CH.drainEnergy('mochi', 1);
+    check('ch_energy_drain', typeof e0 === 'number' && e1 === Math.max(0, e0 - 1), `${e0} -> ${e1}`);
+
+    const memBefore = CH.data().mem.length;
+    CH.triggerDuo('mochi', 'ink');
+    const duoMem = CH.data().mem.find(m => m.partner);
+    check('ch_duo_memory_created', CH.data().mem.length > memBefore && !!duoMem, JSON.stringify(duoMem));
+    if (duoMem) duoMem.framed = true;
+    renderScreen();
+    check('ch_duo_polaroid_rendered', !!document.querySelector('.ch-polaroid.duo'));
+
+    // Open Ration Desk / Eye / Knock cleanly
+    const darkBgMap = { desk: 'bg_ration_desk', eye: 'bg_the_eye', knock: 'bg_the_knock' };
+    for (const dk of ['desk', 'eye', 'knock']) {
+      DARK.open(dk);
+      const dv = document.getElementById('darkHost')?.shadowRoot?.querySelector('.view');
+      check('dark_open_' + dk, !!dv);
+      if (expectedGen.includes(darkBgMap[dk]) && dv) {
+        check('dark_bg_' + dk, dv.classList.contains('dys-bg') && (dv.style.backgroundImage || '').includes('data:image/'));
+      }
+      DARK.leave();
+    }
+
+    // 7. Save / Load round-trip
+    state.rosterFilter = 'all';
+    saveState();
+    const reloaded = loadState();
+    check('save_load_roundtrip_econ', !!(reloaded.econ && reloaded.econ.shelf && reloaded.econ.shelf.length === 3));
+    check('save_load_roundtrip_uni', reloaded.stock.uni === state.stock.uni);
+    check('save_load_roundtrip_roster_filter', reloaded.rosterFilter === 'all');
+    check('save_load_roundtrip_needs_no_nan', !Number.isNaN(reloaded.needs.fed) && !Number.isNaN(reloaded.needs.amused) && !Number.isNaN(reloaded.needs.cozy));
+    check('save_load_roundtrip_fac', !!(reloaded.fac && reloaded.fac.nodes && reloaded.fac.nodes.some(n => n.staffCat === 'ramsay')));
+    check('save_load_roundtrip_dark', typeof reloaded.dark.suspicion === 'number');
+    check('save_load_roundtrip_ch', !!(reloaded.ch && reloaded.ch.mem && reloaded.ch.mem.some(m => m.partner)));
+    check('zero_console_or_page_errors', results.errors.length === 0, results.errors.join(' | '));
+  } catch (err) {
+    results.fail.push('UNCAUGHT: ' + (err && err.stack ? err.stack : String(err)));
+  }
+
+  const out = document.createElement('pre');
+  out.id = '__VERIFY_JSON__';
+  out.textContent = JSON.stringify(results);
+  document.body.appendChild(out);
+})();
+</script>
+"""
+
+def find_browser():
+    for p in BROWSER_CANDIDATES:
+        if os.path.isfile(p):
+            return p
+    return None
+
+def main():
+    browser = find_browser()
+    if not browser:
+        print("ERROR: Neither Chrome nor Edge found.", file=sys.stderr)
+        sys.exit(2)
+
+    gen_dir = os.path.join(ROOT, "assets", "generated")
+    expected_gen = sorted(
+        os.path.splitext(name)[0]
+        for name in os.listdir(gen_dir)
+        if os.path.splitext(name)[1].lower() in (".png", ".jpg", ".jpeg", ".webp")
+    ) if os.path.isdir(gen_dir) else []
+    inject = f"<script>window.__EXPECTED_GEN__ = {json.dumps(expected_gen)};</script>\n" + TEST_SCRIPT
+
+    html = open(PLAYTEST_HTML, "r", encoding="utf-8").read()
+    assert "</body>" in html, "playtest.html missing </body>"
+    harness_html = html.replace("</body>", inject + "\n</body>")
+
+    with tempfile.TemporaryDirectory(prefix="bmw_verify_") as tmp:
+        harness_path = os.path.join(tmp, "verify_harness.html")
+        profile_dir = os.path.join(tmp, "profile")
+        with open(harness_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(harness_html)
+
+        url = "file:///" + harness_path.replace("\\", "/")
+        cmd = [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            f"--user-data-dir={profile_dir}",
+            "--window-size=390,844",
+            "--virtual-time-budget=2500",
+            "--dump-dom",
+            url,
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
+        if proc.returncode != 0:
+            print(f"ERROR: Browser exited with {proc.returncode}\n{proc.stderr[:1000]}", file=sys.stderr)
+            sys.exit(1)
+
+        m = re.search(r'<pre id="__VERIFY_JSON__">(.*?)</pre>', proc.stdout, re.S)
+        if not m:
+            print("ERROR: __VERIFY_JSON__ marker not found in DOM output!", file=sys.stderr)
+            print("STDERR:", proc.stderr[:1000], file=sys.stderr)
+            sys.exit(1)
+
+        raw_json = (
+            m.group(1)
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", '"')
+        )
+        data = json.loads(raw_json)
+        print(f"Passed: {len(data['pass'])}, Failed: {len(data['fail'])}, Errors: {len(data['errors'])}")
+        print("Info:", json.dumps(data.get("info", {}), indent=2))
+        if data["errors"]:
+            print("RUNTIME ERRORS:")
+            for e in data["errors"]:
+                print("  -", e)
+        if data["fail"]:
+            print("FAILURES:")
+            for f_item in data["fail"]:
+                print("  -", f_item)
+            sys.exit(1)
+        print("ALL PLAYTEST VERIFICATION CHECKS PASSED!")
+
+if __name__ == "__main__":
+    main()
