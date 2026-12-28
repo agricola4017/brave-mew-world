@@ -7,33 +7,30 @@
         uni:    { id: 'uni',    name: 'Black Market Uni', emoji: '🦔', price: 42, color: '#F2A65A', wildcard: true },
       };
 
-      // === PHASE 2: 12 UNIQUE CATS ACROSS GRADES C, A, AND S ===
+      // === 16 PAINTED, RIGGED CATS ACROSS GRADES C, A, AND S (6 C, 6 A, 4 S) ===
+      const REMOVED_CAT_IDS = new Set(['pip', 'miso', 'kaviar', 'empress']);
       const CATS = [
-        // Grade C: Citizens (5 cats, Dup +35)
+        // Grade C: Citizens (6 total, Dup +35)
         { id: 'yuzu', name: 'Inspector Yuzu', title: 'Dept. of Sunbeams', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'tamago', pattern: 'ginger', body: '#F4B87A', accent: '#E08E45', acc: 'visor', buffType: 'patience', buffVal: 0.12, trait: 'Seated cats stay patient 12% longer', quote: 'I will nap on the generator if this egg is late.' },
         { id: 'nori', name: 'Citizen Nori', title: 'Belt Enthusiast', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'tuna', pattern: 'tabby', body: '#BFC4C8', accent: '#7D858C', acc: 'none', buffType: 'tuna', buffVal: 0.10, trait: '+10% Fish-Chips on Tuna Maki plates', quote: 'I just like watching the little plates go round.' },
-        { id: 'pip', name: 'Clerk Pip', title: 'Box Quality Tester', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'salmon', pattern: 'spot', body: '#F8ECD4', accent: '#D6A77A', acc: 'hardhat', buffType: 'cozy', buffVal: 0.15, trait: 'Sanctuary Cozy decays 15% slower', quote: 'If I fits, Regulation 44-B states I must sits.' },
-        { id: 'miso', name: 'Courier Miso', title: 'Pneumatic Runner', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'tamago', pattern: 'bicolor', body: '#FAD1B0', accent: '#FFFDF9', acc: 'scarf', buffType: 'tamago', buffVal: 0.10, trait: '+10% Fish-Chips on Tamago Blocks', quote: 'Signed, sealed, and slightly nibbled at the corners.' },
         { id: 'soot', name: 'Stoker Soot', title: 'Boiler Attendant', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'salmon', pattern: 'solid', body: '#3A3533', accent: '#5C5350', acc: 'hardhat', buffType: 'factory', buffVal: 0.08, trait: 'Factory machines process 8% faster', quote: 'The mainframe purrs best at 39 degrees Celsius.' },
 
-        // Grade A: Officers (4 cats, Dup +65)
+        // Grade A: Officers (6 total, Dup +65)
         { id: 'ink', name: 'Commissar Ink', title: 'Minister of Purr', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'tuna', pattern: 'tuxedo', body: '#4A4440', accent: '#FFFDF9', acc: 'beret', buffType: 'quota', buffVal: 0.15, trait: '+15% Purr Quota from every dish', quote: 'Your rice compression ratio is being monitored.' },
         { id: 'biscuit', name: 'Auditor Biscuit', title: 'Chip Comptroller', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'salmon', pattern: 'siamese', body: '#F3E5D0', accent: '#7C6253', acc: 'monocle', buffType: 'artisan', buffVal: 0.15, trait: '+15% tips on Good & Perfect dishes', quote: 'Hmm. Acceptable sashimi geometry. Proceed.' },
         { id: 'matcha', name: 'Director Matcha', title: 'VP of Auto-Wellness', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'tamago', pattern: 'tortie', body: '#7B5E53', accent: '#E59F65', acc: 'headset', buffType: 'factory', buffVal: 0.12, trait: 'Factory speed +12% while cats are cozy', quote: 'Mandatory relaxation break begins in 3... 2... purr.' },
-        { id: 'kaviar', name: 'Colonel Kaviar', title: 'Belt Commander', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'tuna', pattern: 'solid', body: '#8B9BB0', accent: '#67778C', acc: 'medal', buffType: 'all', buffVal: 0.10, trait: '+10% Fish-Chips on all sushi plates', quote: 'A stalled conveyor belt is treason against supper.' },
 
-        // Grade S: Politburo (3 cats, Dup +120)
+        // Grade S: Politburo (4 total, Dup +120)
         { id: 'mochi', name: 'Chairman Mochi', title: 'Supreme Loaf', grade: 'S', rarity: 'Politburo', dupChips: 120, fav: 'salmon', pattern: 'calico', body: '#FFF9F0', accent: '#E89B5B', acc: 'tie', buffType: 'salmon', buffVal: 0.25, trait: '+25% Fish-Chips on Salmon Nigiri', quote: 'All cats are equal. Some get extra salmon.' },
         { id: 'albus', name: 'Big Whisker', title: 'Watching Sovereign', grade: 'S', rarity: 'Politburo', dupChips: 120, fav: 'tuna', pattern: 'solid', body: '#FFFFFF', accent: '#FCE39D', acc: 'crown', buffType: 'quota', buffVal: 0.30, trait: '+30% Purr Quota gain across the bar', quote: 'BIG WHISKER IS WATCHING YOU SLICE.' },
-        { id: 'empress', name: 'Empress Kinako', title: 'Architect of Plenty', grade: 'S', rarity: 'Politburo', dupChips: 120, fav: 'tamago', pattern: 'tabby', body: '#FCE39D', accent: '#E5A93C', acc: 'cape', buffType: 'all', buffVal: 0.20, trait: '+20% Fish-Chips on ALL sushi served', quote: 'Let the golden conveyor rivers flow forevermore!' },
 
-        // Special Archetypes (Custom SVG art in EXTRA_CAT_SVGS)
+        // Special Archetypes
         { id: 'wizard', name: 'Wizard Bean', title: 'Arcane Rice Mage', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'salmon', pattern: 'solid', body: '#7C6FB0', accent: '#FCE39D', acc: 'hat', buffType: 'all', buffVal: 0.12, trait: '+12% arcane bonus Fish-Chips', quote: 'I accidentally turned the rice into glitter.' },
         { id: 'ramsay', name: 'Chef Ramsay-Paws', title: 'Supreme Head Chef', grade: 'S', rarity: 'Politburo', dupChips: 120, fav: 'tuna', pattern: 'bicolor', body: '#FFFDF9', accent: '#E89B5B', acc: 'toque', buffType: 'artisan', buffVal: 0.20, trait: '+20% Perfect dish payout', quote: 'IT IS RAW! (Good, it is sushi.)' },
         { id: 'ghost', name: 'Cardboard Phantom', title: 'Spectral Box Dweller', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'tamago', pattern: 'solid', body: '#E8ECEF', accent: '#B8C4CC', acc: 'box', buffType: 'patience', buffVal: 0.10, trait: '+10% slower patience drain', quote: 'Booo... got any spare cardboard?' },
         { id: 'disco', name: 'Disco Mackerel', title: 'Groove Commissar', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'salmon', pattern: 'tabby', body: '#A8D5E5', accent: '#F48FB1', acc: 'shades', buffType: 'quota', buffVal: 0.15, trait: '+15% faster Purr Quota gain', quote: 'Stayin alive on the conveyor belt.' },
 
-        // V4 New Recruits (20 unique cats total!)
+        // V4 New Recruits (16 unique cats total!)
         { id: 'toner', name: 'Toner', title: 'Junior Shredder Intern', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'tuna', pattern: 'tuxedo', body: '#3B3B40', accent: '#FFFDF9', acc: 'tie', buffType: 'tips', buffVal: 0.08, trait: '+8% bonus Fish-Chip tips on all orders', quote: "I didn't eat the compliance form. It was already like that." },
         { id: 'bloop', name: 'Bloop', title: 'Hydration Officer', grade: 'C', rarity: 'Citizen', dupChips: 35, fav: 'salmon', pattern: 'spot', body: '#B8E0F0', accent: '#6BAED6', acc: 'visor', buffType: 'patience', buffVal: 0.10, trait: 'Seated cats stay patient 10% longer', quote: 'Hydrate or perish. Mostly perish, if I knock the cup over.' },
         { id: 'mochi9', name: 'Mochi-9', title: 'Algorithmic Loaf Auditor', grade: 'A', rarity: 'Officer', dupChips: 65, fav: 'tamago', pattern: 'solid', body: '#D9E4EC', accent: '#5A7D9A', acc: 'monocle', buffType: 'artisan', buffVal: 0.15, trait: '+15% tips on Good & Perfect dishes', quote: 'Your sushi symmetry is 94.2%. Disappointing, yet edible.' },
@@ -77,11 +74,16 @@
       const UNI_ICON = '<svg class="ing-svg" width="1.15em" height="0.95em" viewBox="0 0 22 18" style="vertical-align:-0.12em"><ellipse cx="11" cy="10" rx="7.6" ry="5.6" fill="#3D2645" stroke="#4A3728" stroke-width="1.3"/><path d="M11 1L11.5 5M6 2L8 5.5M16 2L14 5.5M2 7L5.5 8.5M20 7L16.5 8.5M2 13L5.5 12M20 13L16.5 12" stroke="#3D2645" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11" cy="10" rx="4.6" ry="3.1" fill="#F2A65A" stroke="#C85D1F" stroke-width="1"/></svg>';
       const ING_NAMES = { rice: 'Rice', salmon: 'Salmon', egg: 'Egg', tuna: 'Tuna', nori: 'Nori', uni: 'Sea Urchin' };
 
+      function localDayKey() {
+        const d = new Date();
+        return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+      }
+
       function createDefaultMemos() {
         return [
-          { id: 'memo_serve', title: 'Serve 4 Cravings on the Sushi Belt', sub: 'Manual or Factory-automated dishes both count!', goal: 4, progress: 0, vouchers: 1, chips: 45, claimed: false },
-          { id: 'memo_artisan', title: 'Cook 2 Good/Perfect Artisan Dishes', sub: 'Impress Mama-Bot in manual Cooking Minigames.', goal: 2, progress: 0, vouchers: 1, chips: 60, claimed: false },
-          { id: 'memo_factory', title: 'Auto-Feed 2 Factory Plates or Wake a Napper', sub: 'Belt ingredients into a Maker, then to OUT (or wake a napping cat).', goal: 2, progress: 0, vouchers: 1, chips: 75, claimed: false },
+          { id: 'memo_serve', title: 'Serve 10 Cravings on the Sushi Belt', sub: 'Manual or Factory-automated dishes both count!', goal: 10, progress: 0, vouchers: 0, chips: 65, bondXp: 3, claimed: false },
+          { id: 'memo_artisan', title: 'Cook 5 Good/Perfect Artisan Dishes', sub: 'Impress Mama-Bot in manual Cooking Minigames.', goal: 5, progress: 0, vouchers: 0, chips: 85, bondXp: 4, claimed: false },
+          { id: 'memo_factory', title: 'Auto-Feed 6 Factory Plates or Wake a Napper', sub: 'Belt ingredients into a Maker, then to OUT (or wake a napping cat).', goal: 6, progress: 0, vouchers: 0, chips: 100, bondXp: 4, claimed: false },
         ];
       }
 
@@ -104,6 +106,7 @@
         placedFurn: ['furn_box'],
         needs: { fed: 84, amused: 78, cozy: 86 },
         memos: createDefaultMemos(),
+        memoTicketDay: 0,
         factoryProduced: 0,
         unlockedSeats: 1,
         dishesServed: 0,
@@ -152,22 +155,66 @@
         if (!document.hidden) handleResumeHooks();
       });
 
+      function sanitizeRemovedCats(s) {
+        if (!s || typeof s !== 'object') return s;
+        const isValidCat = id => typeof id === 'string' && !REMOVED_CAT_IDS.has(id) && CATS.some(c => c.id === id);
+        if (Array.isArray(s.unlocked)) {
+          s.unlocked = s.unlocked.filter(id => CATS.some(c => c.id === id));
+        }
+        const fallbackCat = (Array.isArray(s.unlocked) && s.unlocked[0]) || 'mochi';
+        ['catHouseMap', 'catNames', 'customNames'].forEach(mapKey => {
+          if (s[mapKey] && typeof s[mapKey] === 'object' && !Array.isArray(s[mapKey])) {
+            REMOVED_CAT_IDS.forEach(id => { delete s[mapKey][id]; });
+          }
+        });
+        if (Array.isArray(s.seats)) {
+          s.seats.forEach(seat => {
+            if (seat && (REMOVED_CAT_IDS.has(seat.catId) || !isValidCat(seat.catId))) {
+              seat.catId = fallbackCat;
+            }
+          });
+        }
+        if (s.ch && typeof s.ch === 'object' && !Array.isArray(s.ch)) {
+          ['cats', 'stars', 'shiny'].forEach(key => {
+            if (s.ch[key] && typeof s.ch[key] === 'object' && !Array.isArray(s.ch[key])) {
+              REMOVED_CAT_IDS.forEach(id => { delete s.ch[key][id]; });
+            }
+          });
+          if (Array.isArray(s.ch.mem)) {
+            s.ch.mem = s.ch.mem.filter(m => !(m && (REMOVED_CAT_IDS.has(m.cat) || REMOVED_CAT_IDS.has(m.partner))));
+          }
+          if (REMOVED_CAT_IDS.has(s.ch.cur) || !isValidCat(s.ch.cur)) {
+            s.ch.cur = fallbackCat;
+          }
+        }
+        if (s.fac && Array.isArray(s.fac.nodes)) {
+          s.fac.nodes.forEach(n => {
+            if (!n) return;
+            if (REMOVED_CAT_IDS.has(n.staffCat)) n.staffCat = null;
+            if (REMOVED_CAT_IDS.has(n.napCat)) n.napCat = null;
+          });
+        }
+        return s;
+      }
+      window.sanitizeRemovedCats = sanitizeRemovedCats;
+
       function loadState() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           const parsed = JSON.parse(raw);
-          return {
+          return sanitizeRemovedCats({
             ...JSON.parse(JSON.stringify(defaultState)),
             ...parsed,
             stock: { ...defaultState.stock, ...(parsed.stock || {}) },
             needs: { ...defaultState.needs, ...(parsed.needs || {}) },
+            memoTicketDay: typeof parsed.memoTicketDay === 'number' ? parsed.memoTicketDay : 0,
             rosterFilter: parsed.rosterFilter || defaultState.rosterFilter,
             stockCap: parsed.stockCap || defaultState.stockCap,
             oriented: typeof parsed.oriented === 'boolean' ? parsed.oriented : false,
             cookingOpen: false,
             rollingCapsule: false,
-          };
+          });
         } catch (e) {
           return JSON.parse(JSON.stringify(defaultState));
         }
@@ -177,6 +224,18 @@
       seatOwnedCats();
       FAC.get();
       let activeMinigameTimer = null;
+      let activeMiniCleanups = [];
+      function registerMiniCleanup(fn) {
+        if (typeof fn === 'function') activeMiniCleanups.push(fn);
+      }
+      function runMiniCleanups() {
+        if (activeMinigameTimer) { clearInterval(activeMinigameTimer); activeMinigameTimer = null; }
+        const list = activeMiniCleanups;
+        activeMiniCleanups = [];
+        for (let i = 0; i < list.length; i++) {
+          try { list[i](); } catch (e) {}
+        }
+      }
       let toastTimer = null;
 
       function saveState() {
@@ -194,6 +253,7 @@
             placedFurn: state.placedFurn,
             needs: state.needs,
             memos: state.memos,
+            memoTicketDay: state.memoTicketDay || 0,
             factory: state.factory,   // the old grid, kept so an older app can still read the save
             fac: state.fac,
             dark: state.dark,
@@ -262,9 +322,9 @@
           <div class="welcome">
             ${catSVG(boss, 'happy', 96)}
             <h2>${getCatName(boss)} is hungry</h2>
-            ${step(1, 'Tap ingredients')}
-            ${step(2, 'Cook, then win the mini game')}
-            ${step(3, 'Fill the quota for 🎟️ tickets')}
+            ${step(1, 'Cook & win fun mini games')}
+            ${step(2, 'Chat, snack & play in Home')}
+            ${step(3, 'Fill quota, goals & bonds for 🎟️')}
             <button type="button" class="go wide" onclick="completeOrientation()">Start 🍣</button>
           </div>`;
       }
@@ -547,6 +607,7 @@
             speakMeme(lines[Math.floor(Math.random() * lines.length)], 1.05, 0.75);
           }
           else if (kind === 'slice') { noise(0.09, 4200, 0.18); tone('triangle', 900, 320, 0.08, 0.1); }
+          else if (kind === 'sizzle') { noise(0.18, 5200, 0.16); noise(0.14, 3400, 0.12); tone('triangle', 1200, 420, 0.14, 0.04); }
           else if (kind === 'flip') { tone('sine', 340, 680, 0.16, 0.14); }
           else if (kind === 'splat') { noise(0.18, 420, 0.22); tone('sawtooth', 160, 52, 0.22, 0.18); }
           else if (kind === 'ding') { tone('sine', 660, 660, 0.1, 0.12); tone('sine', 990, 990, 0.18, 0.12, 0.08); }
@@ -560,7 +621,9 @@
       function sumBuff(bType) {
         return state.unlocked.reduce((acc, cid) => {
           const c = CATS.find(x => x.id === cid);
-          return c && c.buffType === bType ? acc + c.buffVal : acc;
+          if (!c || c.buffType !== bType) return acc;
+          const mult = (window.CH && typeof CH.bondBuffMult === 'function') ? CH.bondBuffMult(cid) : 1;
+          return acc + c.buffVal * mult;
         }, 0);
       }
 
@@ -690,11 +753,7 @@
         biscuit: BMW_ASSETS['cat_biscuit'],
         nori: BMW_ASSETS['cat_nori'],
         soot: BMW_ASSETS['cat_soot'],
-        wasabi: BMW_ASSETS['cat_matcha'],
-        tofu: BMW_ASSETS['cat_albus'],
-        ponzu: BMW_ASSETS['cat_biscuit'],
         matcha: BMW_ASSETS['cat_matcha'],
-        sesame: BMW_ASSETS['cat_nori'],
         wizard: BMW_ASSETS['cat_wizard'],
         ramsay: BMW_ASSETS['cat_ramsay'],
         ghost: BMW_ASSETS['cat_ghost'],
@@ -727,14 +786,6 @@
         ch_love: 'petted', ch_eat: 'eating', ch_angry: 'grumpy', ch_zoom: 'play', ch_box: 'hide', ch_sleeping: 'asleep',
       };
 
-      // Pip, Miso, Kaviar and Empress have no painted sprite, so they use their own drawn design
-      // (hard hat, scarf, medal, crown and cape) instead of borrowing Mochi's picture.
-      const DRAWN_CATS = ['pip', 'miso', 'kaviar', 'empress'];
-      function drawnCatSrc(cat, mood) {
-        const svg = _legacyCatSVG(cat, mood, 200).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-      }
-
       // Per-cat toy animations rendered through rigSVG so each cat keeps its own coat & accessories.
       const CAT_TOY_ACTION_SPRITES_ENABLED = true;
 
@@ -758,197 +809,8 @@
           rigInit(Object.assign({}, CAT_IMG_MAP, CAT_POSE_ART));
           return rigSVG(cat.id, RIG_MOOD[mood] || 'idle', size, { filter: (shiny + glow).trim() });
         }
-        const drawn = mood === 'held' ? 'frustrated' : (mood === 'petting' || mood.startsWith('ch_')) ? 'happy' : mood;
         const filter = glow || (mood === 'squished' ? 'drop-shadow(0 2px 2px rgba(74,55,40,0.35))' : 'drop-shadow(0 2px 1px rgba(74,55,40,0.18))');
-        return `<img src="${drawnCatSrc(cat, drawn)}" alt="${cat.name}" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain;display:block;pointer-events:none;filter:${shiny}${filter}" />`;
-      }
-
-      function _legacyCatSVG(cat, mood = 'waiting', size = 76) {
-        const dark = cat.id === 'ink' || cat.id === 'soot';
-        const ink = '#4A3728';
-        const eyeColor = dark ? '#FFF9F0' : ink;
-        const catchColor = dark ? '#4A3728' : '#FFFFFF';
-        const noseColor = dark ? '#F7B2A8' : '#F28F82';
-        const isAngry = mood === 'angry';
-
-        // Ears (airplane ears when angry!)
-        const leftEarColor = cat.pattern === 'siamese' ? '#6D5447' : cat.body;
-        const rightEarColor = (cat.pattern === 'calico' || cat.pattern === 'tortie')
-          ? cat.accent
-          : (cat.pattern === 'siamese' ? '#6D5447' : cat.body);
-        const earsSvg = isAngry
-          ? `<path d="M29 33 Q12 24, 17 19 Q24 17, 40 24 Z" fill="${leftEarColor}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-             <path d="M27 30 Q18 24, 21 21 Q26 20, 35 24 Z" fill="#F7B7B0" opacity="0.8"/>
-             <path d="M75 33 Q92 24, 87 19 Q80 17, 64 24 Z" fill="${rightEarColor}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-             <path d="M77 30 Q86 24, 83 21 Q78 20, 69 24 Z" fill="#F7B7B0" opacity="0.8"/>`
-          : `<path d="M29 33 Q24 14, 34 15 Q41 16, 45 23 Z" fill="${leftEarColor}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-             <path d="M31 29 Q29 19, 34 19 Q38 20, 41 24 Z" fill="#F7B7B0" opacity="0.82"/>
-             <path d="M75 33 Q80 14, 70 15 Q63 16, 59 23 Z" fill="${rightEarColor}" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round"/>
-             <path d="M73 29 Q75 19, 70 19 Q66 20, 63 24 Z" fill="#F7B7B0" opacity="0.82"/>`;
-
-        // Tail (curled Neko tail with tabby stripes or Siamese dark tip)
-        const tailBase = cat.pattern === 'siamese' ? '#6D5447' : (cat.pattern === 'calico' ? '#E89B5B' : cat.body);
-        const tailStripes = (cat.pattern === 'tabby' || cat.pattern === 'ginger')
-          ? `<path d="M88 68 L93 64 M91 58 L96 56 M89 49 L93 47" stroke="${cat.accent}" stroke-width="2.4" stroke-linecap="round"/>`
-          : '';
-        const tailSvg = `<path d="M77 73 C93 73, 100 59, 95 49 C92 43, 84 44, 85 50 C85 54, 89 58, 84 64 C81 67, 77 67, 74 66" fill="${tailBase}" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${tailStripes}`;
-
-        // Markings (drawn inside body before outline stroke so they stay super crisp)
-        let markings = '';
-        if (cat.pattern === 'calico') {
-          markings = `
-            <path d="M55 20 C68 21, 77 29, 77 41 C69 43, 60 36, 55 20 Z" fill="#E89B5B"/>
-            <path d="M24 55 C31 53, 38 61, 35 72 C27 73, 22 65, 24 55 Z" fill="#5C473C"/>
-            <ellipse cx="73" cy="70" rx="7" ry="6" fill="#E89B5B" opacity="0.9"/>`;
-        } else if (cat.pattern === 'tortie') {
-          markings = `
-            <path d="M53 20 C67 22, 76 30, 77 42 C68 43, 59 35, 53 20 Z" fill="#E59F65"/>
-            <path d="M24 56 C32 53, 39 62, 35 74 C27 74, 22 66, 24 56 Z" fill="#F4D37B" opacity="0.82"/>
-            <ellipse cx="72" cy="68" rx="6" ry="5" fill="#E59F65" opacity="0.85"/>`;
-        } else if (cat.pattern === 'tuxedo') {
-          markings = `
-            <ellipse cx="52" cy="48" rx="13" ry="8.5" fill="#FFFDF9"/>
-            <path d="M39 54 Q52 51 65 54 C67 70, 62 84, 52 85 C42 84, 37 70, 39 54 Z" fill="#FFFDF9"/>`;
-        } else if (cat.pattern === 'bicolor') {
-          markings = `
-            <path d="M52 38 L66 53 C68 69, 62 84, 52 85 C42 84, 36 69, 38 53 Z" fill="#FFFDF9"/>`;
-        } else if (cat.pattern === 'siamese') {
-          markings = `
-            <ellipse cx="52" cy="43" rx="16" ry="11" fill="#7C6253" opacity="0.88"/>
-            <ellipse cx="52" cy="44" rx="11" ry="7.5" fill="#6D5447" opacity="0.55"/>`;
-        } else if (cat.pattern === 'spot') {
-          markings = `
-            <circle cx="34" cy="31" r="6.5" fill="#D6A77A" opacity="0.88"/>
-            <circle cx="72" cy="66" r="7.5" fill="#D6A77A" opacity="0.88"/>
-            <circle cx="31" cy="70" r="4.5" fill="#D6A77A" opacity="0.75"/>`;
-        } else if (cat.pattern === 'tabby' || cat.pattern === 'ginger') {
-          markings = `
-            <path d="M46 21 L47 28 M52 20 L52 29 M58 21 L57 28" stroke="${cat.accent}" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M27 38 L33 39 M27 43 L32 43 M77 38 L71 39 M77 43 L72 43" stroke="${cat.accent}" stroke-width="2.2" stroke-linecap="round"/>
-            <ellipse cx="52" cy="71" rx="17" ry="11" fill="#FFFDF9" opacity="0.45"/>`;
-        } else if (cat.body === '#FFFFFF') {
-          // White VIP soft cheek fluff & warm belly tint
-          markings = `
-            <ellipse cx="52" cy="71" rx="18" ry="11" fill="#FAF3E6" opacity="0.75"/>`;
-        } else {
-          markings = `<ellipse cx="52" cy="71" rx="17" ry="10" fill="#FFFFFF" opacity="0.16"/>`;
-        }
-
-        // Expressions
-        let eyes = `
-          <circle cx="41" cy="41" r="3.2" fill="${eyeColor}"/>
-          <circle cx="40" cy="39.8" r="1.1" fill="${catchColor}"/>
-          <circle cx="63" cy="41" r="3.2" fill="${eyeColor}"/>
-          <circle cx="62" cy="39.8" r="1.1" fill="${catchColor}"/>`;
-        let mouth = `<path d="M47 48.5 Q49.5 51.5 52 48.5 Q54.5 51.5 57 48.5" fill="none" stroke="${eyeColor}" stroke-width="2.1" stroke-linecap="round"/>`;
-        let blushOpacity = '0.72';
-
-        if (mood === 'happy') {
-          eyes = `
-            <path d="M36.5 42 Q41 36.5 45.5 42" fill="none" stroke="${eyeColor}" stroke-width="2.7" stroke-linecap="round"/>
-            <path d="M58.5 42 Q63 36.5 67.5 42" fill="none" stroke="${eyeColor}" stroke-width="2.7" stroke-linecap="round"/>`;
-          blushOpacity = '0.92';
-        } else if (mood === 'sleeping') {
-          eyes = `
-            <path d="M37 41 Q41 44 45 41" fill="none" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M59 41 Q63 44 67 41" fill="none" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round"/>`;
-          mouth = `<path d="M49 49 Q52 50.8 55 49" fill="none" stroke="${eyeColor}" stroke-width="2" stroke-linecap="round"/>`;
-        } else if (mood === 'frustrated') {
-          eyes = `
-            <path d="M36 37.5 L45 40 M68 37.5 L59 40" stroke="${eyeColor}" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="41" cy="42.2" r="2.5" fill="${eyeColor}"/>
-            <circle cx="63" cy="42.2" r="2.5" fill="${eyeColor}"/>`;
-          mouth = `<path d="M47.5 50 Q52 47.8 56.5 50" fill="none" stroke="${eyeColor}" stroke-width="2.1" stroke-linecap="round"/>`;
-        } else if (mood === 'angry') {
-          eyes = `
-            <path d="M35.5 36.5 L45.5 41 M68.5 36.5 L58.5 41" stroke="#E05A47" stroke-width="2.9" stroke-linecap="round"/>
-            <circle cx="41" cy="42.5" r="2.6" fill="${eyeColor}"/>
-            <circle cx="40.2" cy="41.6" r="0.9" fill="${catchColor}"/>
-            <circle cx="63" cy="42.5" r="2.6" fill="${eyeColor}"/>
-            <circle cx="62.2" cy="41.6" r="0.9" fill="${catchColor}"/>`;
-          mouth = `<path d="M46.5 51 Q52 46.8 57.5 51" fill="none" stroke="#E05A47" stroke-width="2.4" stroke-linecap="round"/>`;
-          blushOpacity = '0.9';
-        } else if (mood === 'squished') {
-          eyes = `
-            <circle cx="40" cy="41" r="5.2" fill="#FFFDF9" stroke="${ink}" stroke-width="2.1"/>
-            <circle cx="40.8" cy="41" r="2" fill="${ink}"/>
-            <circle cx="39.8" cy="39.8" r="0.8" fill="#FFFFFF"/>
-            <circle cx="64" cy="41" r="5.2" fill="#FFFDF9" stroke="${ink}" stroke-width="2.1"/>
-            <circle cx="63.2" cy="41" r="2" fill="${ink}"/>
-            <circle cx="62.2" cy="39.8" r="0.8" fill="#FFFFFF"/>`;
-          mouth = `<ellipse cx="52" cy="50.5" rx="4.2" ry="3.2" fill="#F28F82" stroke="${ink}" stroke-width="2"/>`;
-        }
-
-        // Accessories & Grade A/S flair
-        const sAura = cat.grade === 'S'
-          ? `<circle cx="52" cy="52" r="41" fill="#FCE39D" opacity="0.3"/>
-             <path d="M12 24 L14 19 L16 24 L21 26 L16 28 L14 33 L12 28 L7 26 Z" fill="#F4C44E" stroke="${ink}" stroke-width="1.2"/>
-             <path d="M88 21 L89.5 17 L91 21 L95 22.5 L91 24 L89.5 28 L88 24 L84 22.5 Z" fill="#F4C44E" stroke="${ink}" stroke-width="1.2"/>`
-          : '';
-        const cape = cat.acc === 'cape'
-          ? `<path d="M22 55 C14 67, 15 80, 27 83 L77 83 C89 80, 90 67, 82 55 Z" fill="#C84B4B" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>`
-          : '';
-        const aCollar = (cat.grade === 'A' && cat.acc !== 'scarf' && cat.acc !== 'medal')
-          ? `<path d="M35 55 Q52 61 69 55" fill="none" stroke="#D4A359" stroke-width="2.8" stroke-linecap="round"/>`
-          : '';
-
-        let accSvg = '';
-        if (cat.acc === 'tie') {
-          accSvg = `<path d="M49 56 L55 56 L56.5 69 L52 74 L47.5 69 Z" fill="#E05A47" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/><rect x="48.5" y="54.5" width="7" height="3.5" rx="1.5" fill="#E05A47" stroke="${ink}" stroke-width="1.8"/>`;
-        } else if (cat.acc === 'beret') {
-          accSvg = `<path d="M33 21 C38 10, 65 10, 71 20 C62 23, 42 23, 33 21 Z" fill="#D95D5D" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M51 11 L53 8" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
-        } else if (cat.acc === 'monocle') {
-          accSvg = `<circle cx="63" cy="41" r="6.6" fill="#E6F4F1" fill-opacity="0.45" stroke="#D4A359" stroke-width="2.2"/><path d="M69 44 Q73 52 72 60" fill="none" stroke="#D4A359" stroke-width="1.5" stroke-linecap="round"/>`;
-        } else if (cat.acc === 'visor') {
-          accSvg = `<path d="M34 25 Q52 17 70 25 L67 30 Q52 25 37 30 Z" fill="#88C9A1" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`;
-        } else if (cat.acc === 'hardhat') {
-          accSvg = `<path d="M35 23 C36 12, 68 12, 69 23 L74 24.5 L30 24.5 Z" fill="#F4C44E" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`;
-        } else if (cat.acc === 'scarf') {
-          accSvg = `<path d="M34 54 Q52 61 70 54 L68 61 Q52 67 36 61 Z" fill="#88C9A1" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/><path d="M61 59 L66 71 L60 72 L56 61 Z" fill="#88C9A1" stroke="${ink}" stroke-width="2" stroke-linejoin="round"/>`;
-        } else if (cat.acc === 'headset') {
-          accSvg = `<path d="M27 40 C27 17, 77 17, 77 40" fill="none" stroke="${ink}" stroke-width="2.4"/><rect x="23" y="36" width="6" height="10" rx="3" fill="#88C9A1" stroke="${ink}" stroke-width="2"/><rect x="75" y="36" width="6" height="10" rx="3" fill="#88C9A1" stroke="${ink}" stroke-width="2"/>`;
-        } else if (cat.acc === 'medal') {
-          accSvg = `<path d="M44 55 L52 63 L60 55" fill="none" stroke="#E05A47" stroke-width="2.6" stroke-linecap="round"/><circle cx="52" cy="67" r="4.6" fill="#F4C44E" stroke="${ink}" stroke-width="2"/>`;
-        } else if (cat.acc === 'cape') {
-          accSvg = `<circle cx="52" cy="57" r="3" fill="#F4C44E" stroke="${ink}" stroke-width="1.6"/>`;
-        }
-        if (cat.acc === 'crown' || cat.acc === 'cape' || cat.grade === 'S') {
-          accSvg += `<path d="M41 21 L44 10 L52 16.5 L60 10 L63 21 Z" fill="#F4C44E" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`;
-        }
-
-        const pawColor = (cat.pattern === 'tuxedo' || cat.pattern === 'bicolor')
-          ? '#FFFDF9'
-          : (cat.pattern === 'siamese' ? '#6D5447' : cat.body);
-
-        const bodyPath = 'M52 20 C67 20, 77 28, 77 41 C77 48, 74 52, 72 54 C79 59, 83 68, 81 77 C79 84, 68 86, 52 86 C36 86, 25 84, 23 77 C21 68, 25 59, 32 54 C30 52, 27 48, 27 41 C27 28, 37 20, 52 20 Z';
-
-        return `<svg width="${size}" height="${size}" viewBox="0 0 110 98" style="filter:drop-shadow(0 2px 1px rgba(74,55,40,0.14))">
-          ${sAura}
-          <ellipse cx="52" cy="88" rx="31" ry="6.5" fill="${ink}" opacity="0.13"/>
-          ${tailSvg}
-          ${cape}
-          ${earsSvg}
-          <!-- Plump Neko Atsume Head & Pear-Loaf Body -->
-          <path d="${bodyPath}" fill="${cat.body}"/>
-          ${markings}
-          ${cat.grade !== 'C' ? '<path d="M36 27 Q47 22 60 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.48" stroke-linecap="round"/>' : ''}
-          <path d="${bodyPath}" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Whiskers -->
-          <path d="M26 44 L15 42 M26 48.5 L15 50 M78 44 L89 42 M78 48.5 L89 50" stroke="${ink}" stroke-width="1.9" stroke-linecap="round"/>
-          <!-- Face -->
-          ${eyes}
-          <polygon points="49.5,44 54.5,44 52,46.8" fill="${noseColor}"/>
-          ${mouth}
-          <ellipse cx="34" cy="46.5" rx="4.6" ry="2.5" fill="#F6A896" opacity="${blushOpacity}"/>
-          <ellipse cx="70" cy="46.5" rx="4.6" ry="2.5" fill="#F6A896" opacity="${blushOpacity}"/>
-          ${aCollar}
-          ${accSvg}
-          <!-- Tucked Little Paws with Delicate Toe Lines -->
-          <ellipse cx="40" cy="84" rx="7.5" ry="4.5" fill="${pawColor}" stroke="${ink}" stroke-width="2.4"/>
-          <path d="M38 82.5 L38 86 M42 82.5 L42 86" stroke="${ink}" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
-          <ellipse cx="64" cy="84" rx="7.5" ry="4.5" fill="${pawColor}" stroke="${ink}" stroke-width="2.4"/>
-          <path d="M62 82.5 L62 86 M66 82.5 L66 86" stroke="${ink}" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
-        </svg>`;
+        return `<img src="${CAT_IMG_MAP[cat.id] || CAT_IMG_MAP.mochi}" alt="${cat.name}" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain;display:block;pointer-events:none;filter:${shiny}${filter}" />`;
       }
 
       // Same icons as the Sushi Shift ingredient belts, so you can follow an item from factory to restaurant.
@@ -1107,8 +969,10 @@
         } else {
           const allClaimed = state.memos.every(m => m.claimed);
           const q = Math.min(100, Math.round(state.quota));
+          const ticketDone = state.memoTicketDay === localDayKey();
           sc.innerHTML = `
             <div class="page-head"><h2>Today's goals</h2>${allClaimed ? `<button type="button" class="go" onclick="refreshMemos()">🔄 New</button>` : ''}</div>
+            <div class="card" style="background:#EFE6D5;font-size:12px;font-weight:800;padding:6px 10px;margin-bottom:8px;text-align:center">${ticketDone ? "✓ Today's 🎟️ set bonus claimed" : 'Daily Set Bonus: all 3 goals → +1 🎟️'}</div>
             <button type="button" class="card goal" onclick="explainQuota()">
               <span class="goal-row"><b>Purr Quota</b><em>${q}% → 🎟️</em></span>
               <span class="need-bar"><span class="need-fill" style="width:${q}%;background:var(--salmon)"></span></span>
@@ -1117,11 +981,12 @@
               const ready = m.progress >= m.goal && !m.claimed;
               const pct = Math.min(100, Math.round((m.progress / m.goal) * 100));
               const [title, hint] = MEMO_TEXT[m.id] || [m.title, ''];
+              const rewardText = `+${m.chips || 0} 🐟${m.bondXp ? ` +${m.bondXp} ♥XP` : ''}${m.vouchers ? ` +${m.vouchers} 🎟️` : ''}`;
               return `<div class="card goal${m.claimed ? ' done' : ''}">
                 <span class="goal-row"><b>${title}</b><em>${Math.min(m.progress, m.goal)}/${m.goal}</em></span>
                 ${hint ? `<small>${hint}</small>` : ''}
                 <span class="need-bar"><span class="need-fill" style="width:${pct}%"></span></span>
-                <span class="goal-row"><em>+${m.vouchers} 🎟️ +${m.chips} 🐟</em>
+                <span class="goal-row"><em>${rewardText}</em>
                   ${m.claimed ? '<em>✓ Claimed</em>' : ready ? `<button type="button" class="go" onclick="claimMemo('${m.id}')">Claim</button>` : ''}
                 </span>
               </div>`;
@@ -1131,15 +996,23 @@
       }
 
       const MEMO_TEXT = {
-        memo_serve: ['Serve 4 cats', ''],
-        memo_artisan: ['Cook 2 great dishes', 'Good or Perfect'],
-        memo_factory: ['Factory serves 2 plates', 'Or wake a napping cat'],
+        memo_serve: ['Serve 10 cats', ''],
+        memo_artisan: ['Cook 5 great dishes', 'Good or Perfect'],
+        memo_factory: ['Factory serves 6 plates', 'Or wake a napping cat'],
       };
 
       window.openCatCard = (cid) => {
         const c = CATS.find(x => x.id === cid);
         if (!c) return;
         const ok = state.unlocked.includes(cid);
+        const lv = (ok && window.CH && typeof CH.bondLevel === 'function') ? CH.bondLevel(c.id) : null;
+        const mult = (ok && window.CH && typeof CH.bondBuffMult === 'function') ? CH.bondBuffMult(c.id) : 1;
+        const boostPct = Number.isFinite(mult) ? Math.round((mult - 1) * 100) : 0;
+        const pers = (ok && window.CH && typeof CH.personalityOf === 'function') ? CH.personalityOf(c.id) : null;
+        const persTxt = (pers && pers.title) ? `${pers.badge ? pers.badge + ' ' : ''}${pers.title}` : '';
+        const bondPill = (ok && (lv !== null || persTxt))
+          ? `<div class="cat-bond-pill" style="display:inline-flex;align-items:center;gap:4px;background:#FCE39D;border:1.5px solid var(--ink);border-radius:99px;padding:2px 9px;margin-top:6px;font-family:monospace;font-size:10px;font-weight:900">${lv !== null ? `Lv.${lv} · +${boostPct}%` : ''}${lv !== null && persTxt ? ' · ' : ''}${persTxt}</div>`
+          : '';
         const modalBg = document.getElementById('modalBg');
         modalBg.classList.add('open');
         document.getElementById('modalContent').innerHTML = `
@@ -1152,6 +1025,7 @@
             ${ok ? `
               <p class="cat-title">${c.title}</p>
               <div class="cat-buff">${pixelDishSVG(c.fav, 24)}<span>${c.trait}</span></div>
+              ${bondPill}
               <p class="cat-quote">"${c.quote}"</p>
               ${CH.rosterLine(c.id)}
             ` : `<p class="cat-title">Not recruited yet.</p>
@@ -1168,8 +1042,9 @@
         document.getElementById('modalContent').innerHTML = `
           <div class="mama-banner"><strong>PURR QUOTA · ${Math.min(100, Math.round(state.quota))}%</strong></div>
           <div class="board" style="min-height:0;gap:8px">
-            ${row('🍣', 'Each dish fills the bar. Better dishes fill more.')}
+            ${row('🍣', 'Perfect +12%, Good +8%, Fair +5%, Bad +2%.')}
             ${row('🎟️', '<b>100%</b> = 1 capsule ticket.')}
+            ${row('🏠', 'Bonding in <b>Home</b> also unlocks rare 🎟️ &amp; Adoption Permits.')}
             ${row('🚨', '<b>75%+</b> is rush hour: 1.25× 🐟, double orders.')}
             ${row('💢', 'Lost when a cat storms out, you clear the mat, or the pantry overflows.')}
           </div>
@@ -1645,6 +1520,7 @@
         const stage = document.getElementById('houseStage');
         const cat = CATS.find(c => c.id === cid) || CATS[0];
         if (!el || !stage) return;
+        if (window.CH && typeof CH.focusCat === 'function') CH.focusCat(cid);
 
         const startX = e.clientX, startY = e.clientY;
         const rect = stage.getBoundingClientRect();
@@ -1700,6 +1576,7 @@
         const petTick = setInterval(() => {
           if (moved) return;
           playSfx('purr');
+          if (window.CH && typeof CH.onStagePet === 'function') CH.onStagePet(cid);
           state.needs.cozy = Math.min(100, state.needs.cozy + 3);
           state.needs.amused = Math.min(100, state.needs.amused + 2);
           ['cozy', 'amused'].forEach(k => {
@@ -1868,6 +1745,7 @@
             const roll = CH.tapRoll(cid);
             if (roll < 0.45) {
               playSfx('purr');
+              if (window.CH && typeof CH.onStagePet === 'function') CH.onStagePet(cid);
               if (em) em.textContent = Math.random() > 0.5 ? '♥ PURR!' : '🧶 PLAY!';
               flash('petting', 1600);
               showToast(`♥ ${cat.name} purrs & plays with you!`);
@@ -1899,6 +1777,7 @@
 
       window.petHouseCat = (cid) => {
         const cat = CATS.find(c => c.id === cid) || CATS[0];
+        if (window.CH && typeof CH.focusCat === 'function') CH.focusCat(cid);
         const el = document.getElementById('hcat-' + cid);
         const em = document.getElementById('hemote-' + cid);
         const svgWrap = document.getElementById('hsvg-' + cid);
@@ -1907,6 +1786,7 @@
 
         if (roll < 0.45) {
           // Purr & Play!
+          if (window.CH && typeof CH.onStagePet === 'function') CH.onStagePet(cid);
           state.needs.cozy = Math.min(100, state.needs.cozy + 8);
           state.needs.amused = Math.min(100, state.needs.amused + 5);
           if (em) em.textContent = Math.random() > 0.5 ? '♥ PURR!' : '🧶 PLAY!';
@@ -1959,9 +1839,23 @@
         const m = state.memos.find(x => x.id === id);
         if (!m || m.claimed || m.progress < m.goal) return;
         m.claimed = true;
-        state.vouchers += m.vouchers;
-        state.chips += m.chips;
-        showToast(`🎟️ Claimed +${m.vouchers} Voucher & +${m.chips} Fish-Chips!`);
+        state.chips += m.chips || 0;
+        if (window.CH && typeof CH.onMinigameReward === 'function' && m.bondXp) {
+          CH.onMinigameReward('memo', { xp: m.bondXp });
+        }
+        const day = localDayKey();
+        const allDone = state.memos.length > 0 && state.memos.every(x => x.claimed);
+        if (m.vouchers > 0) {
+          state.vouchers += m.vouchers;
+          showToast(`🎟️ Claimed +${m.vouchers} Voucher & +${m.chips || 0} Fish-Chips${m.bondXp ? ` & +${m.bondXp} ♥XP` : ''}!`);
+        } else {
+          showToast(`🐟 Claimed +${m.chips || 0} Fish-Chips${m.bondXp ? ` & +${m.bondXp} ♥XP` : ''}!`);
+        }
+        if (allDone && state.memoTicketDay !== day) {
+          state.memoTicketDay = day;
+          state.vouchers++;
+          showToast('🎟️ ALL 3 MEMOS DONE! Daily Set Bonus: +1 Rare Capsule Ticket!');
+        }
         saveState();
         renderScreen();
       };
@@ -1974,9 +1868,42 @@
 
       // === COOKING MAMA MINIGAMES (ARTISAN OVERCLOCK) ===
       // === RIDICULOUS RANDOM CHAOS MINIGAMES (CAN TRIGGER WHEN COOKING ANY DISH!) ===
+      function miniArt(key, fallbackHtml, size = 36, extraStyle = '') {
+        if (typeof BMW_ASSETS !== 'undefined' && BMW_ASSETS && BMW_ASSETS[key]) {
+          return `<img src="${BMW_ASSETS[key]}" alt="" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain;display:block;pointer-events:none;${extraStyle}"/>`;
+        }
+        return fallbackHtml;
+      }
+
+      function miniFlameSvg(size = 30) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" style="display:block;pointer-events:none"><path d="M18 3 C20 10 29 13 29 22 C29 29 24 33 18 33 C12 33 7 29 7 22 C7 16 11 12 13 9 C13 13 15 14 16 14 C14 10 15 6 18 3 Z" fill="#FF6B2B" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 14 C20 19 24 20 24 25 C24 29 21 31 18 31 C15 31 12 29 12 25 C12 21 15 18 18 14 Z" fill="#FFE066"/><circle cx="18" cy="26" r="3" fill="#FFFDF5"/></svg>`;
+      }
+      function miniConeSvg(size = 30) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" style="display:block;pointer-events:none"><ellipse cx="18" cy="30" rx="14" ry="4" fill="#D95D2B" stroke="#4A3728" stroke-width="2.2"/><path d="M14 7 H22 L28 29 H8 Z" fill="#FF7B3B" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.2 14 H23.8 L25.1 19 H10.9 Z" fill="#FFFDF9" stroke="#4A3728" stroke-width="1.6"/><path d="M10 23 H26 L27 26.5 H9 Z" fill="#FFFDF9" stroke="#4A3728" stroke-width="1.4"/></svg>`;
+      }
+      function miniFishSvg(size = 34) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 32" style="display:block;pointer-events:none"><path d="M31 16 L38 9 L36 16 L38 23 Z" fill="#4BA3C7" stroke="#4A3728" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="18" cy="16" rx="14" ry="9" fill="#6EC4E8" stroke="#4A3728" stroke-width="2.4"/><path d="M14 7 C17 3 21 3 23 7" fill="#4BA3C7" stroke="#4A3728" stroke-width="2"/><path d="M6 16 C12 21 22 21 28 16" fill="none" stroke="#E8F8FF" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="14" r="2.2" fill="#2A2018"/><circle cx="10.3" cy="13.3" r="0.8" fill="#fff"/></svg>`;
+      }
+      function miniKartSvg(size = 44) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" style="display:block;pointer-events:none"><rect x="6" y="10" width="9" height="12" rx="3" fill="#2F2926" stroke="#4A3728" stroke-width="2"/><rect x="33" y="10" width="9" height="12" rx="3" fill="#2F2926" stroke="#4A3728" stroke-width="2"/><rect x="5" y="28" width="10" height="13" rx="3" fill="#2F2926" stroke="#4A3728" stroke-width="2"/><rect x="33" y="28" width="10" height="13" rx="3" fill="#2F2926" stroke="#4A3728" stroke-width="2"/><path d="M15 8 C15 4 33 4 33 8 L35 37 C35 41 13 41 13 37 Z" fill="#E65A4F" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/><rect x="21" y="6" width="6" height="33" fill="#FFE38A" opacity="0.9"/><rect x="16" y="17" width="16" height="12" rx="5" fill="#4A3728"/><circle cx="24" cy="22" r="5" fill="#FFF7EB" stroke="#4A3728" stroke-width="1.8"/><path d="M19 19 L21 15 L23 18 M29 19 L27 15 L25 18" fill="#FFF7EB" stroke="#4A3728" stroke-width="1.5" stroke-linejoin="round"/><rect x="11" y="38" width="26" height="5" rx="2.5" fill="#FCE39D" stroke="#4A3728" stroke-width="2"/></svg>`;
+      }
+      function miniHairballSvg(size = 38) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="display:block;pointer-events:none"><circle cx="20" cy="20" r="13" fill="#7D5A44" stroke="#4A3728" stroke-width="2.5"/><path d="M10 14 L6 9 M17 9 L16 4 M26 10 L30 5 M31 19 L37 18 M30 28 L35 33 M20 32 L21 37 M11 29 L6 33 M9 21 L4 22" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/><path d="M13 18 C17 13 24 14 26 20 C27 25 22 29 17 26 C14 24 14 20 18 19" fill="none" stroke="#B58E72" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      }
+      function miniWasabiSvg(size = 56) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" style="display:block;pointer-events:none"><path d="M28 7 C31 15 39 19 42 29 C46 31 48 35 46 40 C44 45 37 49 28 49 C19 49 12 45 10 40 C8 35 10 31 14 29 C17 19 25 15 28 7 Z" fill="#76C852" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/><path d="M17 31 C22 27 34 27 39 31 M14 39 C22 35 34 35 42 39" fill="none" stroke="#3F822A" stroke-width="2.5" stroke-linecap="round"/><path d="M24 19 C26 14 30 14 32 19" fill="none" stroke="#C5F29D" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="34" r="2.2" fill="#2A2018"/><circle cx="34" cy="34" r="2.2" fill="#2A2018"/></svg>`;
+      }
+      function miniOnigiriSvg(size = 52) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 56 52" style="display:block;pointer-events:none"><path d="M28 6 C35 6 48 32 48 40 C48 45 43 47 28 47 C13 47 8 45 8 40 C8 32 21 6 28 6 Z" fill="#FFFDF9" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/><path d="M19 32 H37 V47 H19 Z" fill="#2F3B36" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="22" cy="21" rx="2" ry="1.2" fill="#E8E1D5"/><ellipse cx="33" cy="24" rx="2" ry="1.2" fill="#E8E1D5"/><ellipse cx="27" cy="15" rx="1.6" ry="1" fill="#E8E1D5"/></svg>`;
+      }
+      function miniGongSvg(size = 56) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 56 56" style="display:block;pointer-events:none"><circle cx="28" cy="28" r="22" fill="#F2BE42" stroke="#4A3728" stroke-width="3"/><circle cx="28" cy="28" r="15" fill="none" stroke="#C98A1A" stroke-width="2.5"/><circle cx="28" cy="28" r="8" fill="#FFE07D" stroke="#4A3728" stroke-width="2.4"/><path d="M16 14 A18 18 0 0 1 30 10" fill="none" stroke="#FFF6D6" stroke-width="3" stroke-linecap="round"/></svg>`;
+      }
+
       let activeChaosDish = null;
 
       function finishChaosGame(title, emoji, quality) {
+        runMiniCleanups();
         if (activeChaosDish) {
           const dish = activeChaosDish;
           activeChaosDish = null;
@@ -1990,34 +1917,38 @@
       // 1. MULTI-CHECKPOINT WINDING FIRE TRACE (STAY ON GREEN PATH — AVOID 🔥 & FLAME VENTS!)
       function startFireTraceGame() {
         const total = lv(12000, 9500, 8000), flame = lv(0.6, 1, 1.45);
+        const flameHtml = miniArt('mini_flame', miniFlameSvg(30), 30);
+        const warnHtml = miniArt('prop_siren_v5', '⚠️', 24);
+        const ventIdleHtml = '<span style="display:block;width:22px;height:22px;border-radius:50%;background:#1E1612;border:2.5px solid #6E5A4E;box-shadow:inset 0 2px 4px #000;pointer-events:none"></span>';
         let timeLeft = total, burns = 0, dragging = false, stage = 0, done = false;
+        let ringPos = { x: 37, y: 211 };
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🔥 STAY ON THE GREEN PATH — AVOID 🔥!</strong>
+            <strong>Fire Trace — Stay on the Green Path!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout" style="color:#1B5E20">Drag through ⭐ CP1 → ⭐ CP2 → 🏁 GOAL! (Ring is above finger)</div>
+          <div class="mama-shout" id="shout" style="color:#1B5E20">Drag through ⭐ CP1 → ⭐ CP2 → 🏁 GOAL! (Touch lifts ring 44px)</div>
           <div class="board" id="traceArena" style="height:270px;min-height:270px;touch-action:none;overflow:hidden;padding:0;background:#3B2C24">
             <!-- Winding bright green bordered safe corridor (3 connected segments) -->
-            <div style="position:absolute;left:12px;top:175px;width:42%;height:68px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
-            <div style="position:absolute;left:34%;top:32px;width:32%;height:210px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
+            <div style="position:absolute;left:12px;top:168px;width:42%;height:78px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
+            <div style="position:absolute;left:34%;top:32px;width:32%;height:214px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
             <div style="position:absolute;left:56%;top:32px;width:41%;height:68px;background:rgba(118,200,147,0.38);border:3px solid #52B788;border-radius:14px;pointer-events:none"></div>
 
-            <div style="position:absolute;left:18px;top:194px;font-size:13px;font-weight:900;background:#C8E6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;pointer-events:none">🟢 START</div>
+            <div style="position:absolute;left:18px;top:194px;font-size:13px;font-weight:900;background:#C8E6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;pointer-events:none">START</div>
             <div id="cp1" style="position:absolute;left:44%;top:194px;font-size:14px;font-weight:900;background:#FCE39D;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;pointer-events:none">⭐ CP1</div>
             <div id="cp2" style="position:absolute;left:44%;top:48px;font-size:14px;font-weight:900;background:#EFE6D5;border:2px solid var(--ink);border-radius:8px;padding:4px 8px;opacity:0.6;pointer-events:none">⭐ CP2</div>
             <div id="goalZone" style="position:absolute;right:14px;top:48px;font-size:13px;font-weight:900;background:#FCE39D;border:2px solid var(--ink);border-radius:8px;padding:5px 8px;opacity:0.6;pointer-events:none">🏁 GOAL</div>
 
-            <!-- Patrolling fireballs -->
-            <div id="fire1" style="position:absolute;font-size:26px;left:30%;top:160px;pointer-events:none;z-index:5">🔥</div>
-            <div id="fire2" style="position:absolute;font-size:26px;left:64%;top:40px;pointer-events:none;z-index:5">🔥</div>
+            <!-- Patrolling fireballs (centered at left/top coordinates) -->
+            <div id="fire1" style="position:absolute;left:30%;top:160px;width:30px;height:30px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5">${flameHtml}</div>
+            <div id="fire2" style="position:absolute;left:64%;top:40px;width:30px;height:30px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5">${flameHtml}</div>
             <!-- Telegraphed flame vent in the vertical corridor -->
-            <div id="vent1" style="position:absolute;left:46%;top:116px;font-size:26px;pointer-events:none;z-index:5;opacity:0.35">🕳️</div>
+            <div id="vent1" style="position:absolute;left:46%;top:128px;width:30px;height:30px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5;opacity:0.55">${ventIdleHtml}</div>
 
-            <!-- Faint finger tether dot + Translucent hollow glowing ring 54px ABOVE finger -->
-            <div id="fingerDot" style="position:absolute;left:36px;top:212px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.45);border:1.5px solid rgba(255,255,255,0.8);pointer-events:none;z-index:7"></div>
+            <!-- Faint finger tether dot + Translucent hollow glowing ring -->
+            <div id="fingerDot" style="position:absolute;left:32px;top:206px;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.45);border:1.5px solid rgba(255,255,255,0.8);pointer-events:none;z-index:7"></div>
             <div id="tracer" style="position:absolute;left:22px;top:196px;width:30px;height:30px;border-radius:50%;background:rgba(246,168,150,0.18);border:3.5px solid #FFE66D;box-shadow:0 0 12px #FFE66D, inset 0 0 6px #FFE66D;pointer-events:none;z-index:8"></div>
           </div>
         `;
@@ -2033,66 +1964,110 @@
         const tFill = document.getElementById('tFill');
         const shout = document.getElementById('shout');
 
-        let f1y = 140, dir1 = 1, f2y = 20, dir2 = 1, ventState = 'idle', ventTick = 0;
+        let f1y = 152, dir1 = 1, f2y = 26, dir2 = 1, ventState = 'idle', ventClock = 0;
 
-        function resetToStart(reason) {
+        function resetToStart(reason, sfx = 'bonk') {
           burns++;
           dragging = false;
           stage = 0;
+          ringPos = { x: 37, y: 211 };
           cp1.style.background = '#FCE39D'; cp1.style.opacity = '1';
           cp2.style.background = '#EFE6D5'; cp2.style.opacity = '0.6';
           goalZone.style.opacity = '0.6';
-          tracer.style.left = '22px'; tracer.style.top = '196px';
+          tracer.style.left = (ringPos.x - 15) + 'px';
+          tracer.style.top = (ringPos.y - 15) + 'px';
+          fingerDot.style.left = (ringPos.x - 5) + 'px';
+          fingerDot.style.top = (ringPos.y - 5) + 'px';
           arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-          playSfx('bonk');
+          playSfx(sfx);
           shout.style.color = '#D93829';
           shout.textContent = `${reason} Reset to START! (${burns} burns)`;
         }
 
         function isOnSafePath(cx, cy, w) {
           const px = cx / w;
-          const seg1 = px >= 0.02 && px <= 0.48 && cy >= 165 && cy <= 252;
-          const seg2 = px >= 0.32 && px <= 0.68 && cy >= 24 && cy <= 250;
-          const seg3 = px >= 0.54 && px <= 0.98 && cy >= 24 && cy <= 110;
+          const seg1 = px >= 0.02 && px <= 0.48 && cy >= 156 && cy <= 258;
+          const seg2 = px >= 0.32 && px <= 0.68 && cy >= 24 && cy <= 254;
+          const seg3 = px >= 0.54 && px <= 0.98 && cy >= 24 && cy <= 112;
           return seg1 || seg2 || seg3;
         }
 
-        activeMinigameTimer = setInterval(() => {
-          if (done) return;
-          timeLeft -= 40;
+        const onStopDrag = () => { dragging = false; };
+        window.addEventListener('pointerup', onStopDrag);
+        window.addEventListener('pointercancel', onStopDrag);
+        registerMiniCleanup(() => {
+          window.removeEventListener('pointerup', onStopDrag);
+          window.removeEventListener('pointercancel', onStopDrag);
+        });
+
+        runMiniLoop(arena, (dt) => {
+          if (done) return false;
+          timeLeft -= dt * 1000;
           tFill.style.width = Math.max(0, (timeLeft / total) * 100) + '%';
-          f1y += dir1 * 3.2 * flame; if (f1y > 235 || f1y < 140) dir1 *= -1;
-          f2y += dir2 * 3.6 * flame; if (f2y > 105 || f2y < 12) dir2 *= -1;
+
+          f1y += dir1 * 80 * flame * dt;
+          if (f1y > 238) { f1y = 238; dir1 = -1; }
+          if (f1y < 146) { f1y = 146; dir1 = 1; }
+          f2y += dir2 * 90 * flame * dt;
+          if (f2y > 108) { f2y = 108; dir2 = -1; }
+          if (f2y < 24) { f2y = 24; dir2 = 1; }
           fire1.style.top = f1y + 'px';
           fire2.style.top = f2y + 'px';
 
-          // Telegraphed flame vent cycle: idle -> warn (0.7s) -> burst (0.8s)
-          ventTick++;
-          if (ventState === 'idle' && ventTick >= lv(Infinity, 28, 18)) {
-            ventState = 'warn'; ventTick = 0;
-            vent1.textContent = '⚠️'; vent1.style.opacity = '1';
-          } else if (ventState === 'warn' && ventTick >= lv(18, 18, 13)) {
-            ventState = 'burst'; ventTick = 0;
-            vent1.textContent = '🔥'; vent1.style.opacity = '1';
+          // Telegraphed flame vent cycle: idle -> warn -> burst (0.8s)
+          ventClock += dt;
+          if (ventState === 'idle' && ventClock >= lv(Infinity, 1.12, 0.72)) {
+            ventState = 'warn'; ventClock = 0;
+            vent1.innerHTML = warnHtml; vent1.style.opacity = '1';
+          } else if (ventState === 'warn' && ventClock >= lv(0.72, 0.72, 0.52)) {
+            ventState = 'burst'; ventClock = 0;
+            vent1.innerHTML = flameHtml; vent1.style.opacity = '1';
             playSfx('sizzle');
-          } else if (ventState === 'burst' && ventTick >= 20) {
-            ventState = 'idle'; ventTick = 0;
-            vent1.textContent = '🕳️'; vent1.style.opacity = '0.35';
+          } else if (ventState === 'burst' && ventClock >= 0.8) {
+            ventState = 'idle'; ventClock = 0;
+            vent1.innerHTML = ventIdleHtml; vent1.style.opacity = '0.55';
+          }
+
+          // Continuous hazard collision check so standing still never gives invincibility
+          const w = arena.clientWidth || 300;
+          const f1x = w * 0.30, f2x = w * 0.64;
+          const vx = w * 0.46, vy = 128;
+          const hitFire = Math.hypot(ringPos.x - f1x, ringPos.y - f1y) < 25 || Math.hypot(ringPos.x - f2x, ringPos.y - f2y) < 25;
+          const hitVent = ventState === 'burst' && Math.hypot(ringPos.x - vx, ringPos.y - vy) < 28;
+          if (hitFire || hitVent) {
+            resetToStart(hitVent ? 'FLAME VENT BURST!' : 'SINGED BY FIREBALL!', 'sizzle');
           }
 
           if (timeLeft <= 0) {
             done = true;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            dragging = false;
             finishChaosGame('Fire Trace', '🔥', 'Bad');
+            return false;
           }
-        }, 40);
+        });
 
         arena.addEventListener('pointerdown', (e) => {
           if (done) return;
+          const r = arena.getBoundingClientRect();
+          const fx = Math.max(10, Math.min(r.width - 10, e.clientX - r.left));
+          const fy = Math.max(10, Math.min(r.height - 10, e.clientY - r.top));
+          const nearRing = Math.hypot(fx - ringPos.x, fy - ringPos.y) <= 65;
+          const atStart = stage === 0 && ringPos.x <= 95 && ringPos.y >= 170 && fx >= 6 && fx <= 135 && fy >= 158 && fy <= 262;
+          if (!nearRing && !atStart) {
+            shout.style.color = '#9A6300';
+            shout.textContent = 'Grab the glowing ring (no teleporting)!';
+            return;
+          }
           dragging = true;
           arena.setPointerCapture?.(e.pointerId);
+          fingerDot.style.left = (fx - 5) + 'px';
+          fingerDot.style.top = (fy - 5) + 'px';
+          if (atStart) {
+            shout.style.color = '#1B5E20';
+            shout.textContent = 'Drag through ⭐ CP1 → ⭐ CP2 → 🏁 GOAL!';
+          }
         });
-        window.addEventListener('pointerup', () => { dragging = false; });
+
         arena.addEventListener('pointermove', (e) => {
           if (!dragging || done) return;
           const r = arena.getBoundingClientRect();
@@ -2101,23 +2076,15 @@
           fingerDot.style.left = (fx - 5) + 'px';
           fingerDot.style.top = (fy - 5) + 'px';
 
-          // Translucent ring offset 54px ABOVE finger!
+          const lift = e.pointerType === 'touch' ? 44 : 0;
           const cx = Math.max(16, Math.min(r.width - 16, fx));
-          const cy = Math.max(16, Math.min(r.height - 16, fy - 54));
+          const cy = Math.max(16, Math.min(r.height - 16, fy - lift));
+          ringPos = { x: cx, y: cy };
           tracer.style.left = (cx - 15) + 'px';
           tracer.style.top = (cy - 15) + 'px';
 
           if (!isOnSafePath(cx, cy, r.width)) {
-            resetToStart('🚫 OFF THE GREEN PATH!');
-            return;
-          }
-
-          const f1x = r.width * 0.30 + 13, f2x = r.width * 0.64 + 13;
-          const vx = r.width * 0.46 + 13, vy = 128;
-          const hitFire = Math.hypot(cx - f1x, cy - (f1y + 13)) < 25 || Math.hypot(cx - f2x, cy - (f2y + 13)) < 25;
-          const hitVent = ventState === 'burst' && Math.hypot(cx - vx, cy - vy) < 28;
-          if (hitFire || hitVent) {
-            resetToStart(hitVent ? '💥 FLAME VENT BURST!' : '🔥 SINGED BY FIREBALL!');
+            resetToStart('OFF THE GREEN PATH!', 'bonk');
             return;
           }
 
@@ -2138,7 +2105,6 @@
           } else if (stage === 2 && cx > r.width - 74 && cy < 105) {
             done = true;
             dragging = false;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             const q = burns === 0 && timeLeft > 2800 ? 'Perfect' : burns <= 1 ? 'Good' : 'Fair';
             finishChaosGame('Fire Trace', '🔥', q);
           }
@@ -2147,93 +2113,160 @@
 
       // 2. FISH-DELIVERY KART DRIFT (3-LANE CAR STEERING!)
       function startFishKartGame() {
-        let lane = 1, timeLeft = 6500, fishCaught = 0, hits = 0, fishSent = 0;
+        const total = 6500;
+        const spawnEvery = lv(0.63, 0.495, 0.36);
+        const kartHtml = miniArt('mini_kart', miniKartSvg(44), 44);
+        const fishHtml = miniArt('mini_fish', miniFishSvg(34), 34);
+        const coneHtml = miniArt('mini_cone', miniConeSvg(34), 34);
+        let lane = 1, timeLeft = total, fishCaught = 0, hits = 0, fishSent = 0, spawnClock = 0, done = false;
         let obstacles = [];
+        let lastConeLanes = [];
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🏎️ Tuna Kart Drift (Tap/Drag Lanes!)</strong>
+            <strong>Tuna Kart Drift (Tap/Drag Lanes!)</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Grab 🐟 Fish, dodge 🚧 Cones!</div>
+          <div class="mama-shout" id="shout">Grab Fish, dodge Cones!</div>
           <div class="board" id="road" style="height:270px;min-height:270px;background:#55504D;padding:0;overflow:hidden;touch-action:none">
             <div style="position:absolute;left:33.3%;top:0;bottom:0;border-left:2px dashed #FAF3E6;opacity:0.4"></div>
             <div style="position:absolute;left:66.6%;top:0;bottom:0;border-left:2px dashed #FAF3E6;opacity:0.4"></div>
             <div id="roadItems"></div>
-            <div id="kart" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:42px;line-height:1;transition:left 0.1s">🏎️</div>
+            <div id="kart" data-lane="1" style="position:absolute;bottom:10px;left:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);transition:left 0.08s;pointer-events:none">${kartHtml}</div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">
-            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='0'">⬅️ Left</button>
-            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='1'">⬆️ Mid</button>
-            <button type="button" style="min-height:46px;font-size:15px" onpointerdown="document.getElementById('kart').dataset.lane='2'">➡️ Right</button>
+            <button type="button" id="kartL" style="min-height:46px;font-size:15px">⬅️ Left</button>
+            <button type="button" id="kartM" style="min-height:46px;font-size:15px">⬆️ Mid</button>
+            <button type="button" id="kartR" style="min-height:46px;font-size:15px">➡️ Right</button>
           </div>
         `;
         const road = document.getElementById('road');
         const kart = document.getElementById('kart');
         const itemsEl = document.getElementById('roadItems');
         const tFill = document.getElementById('tFill');
+        const shout = document.getElementById('shout');
         const laneX = [16.6, 50, 83.3];
-        let tick = 0;
-        // Measured from the real road: where the car sits, and a speed that gives the same time to react.
-        const roadH = road.clientHeight, kartTop = kart.offsetTop, speed = lv(0.72, 1, 1.35) * 7 * (kartTop + 10) / 121;
+        const itemH = 34;
+        const roadH = road.clientHeight || 270;
+        const kartTop = kart.offsetTop || (roadH - 54);
+        const kartH = kart.offsetHeight || 44;
+        const speedPxPerSec = (lv(0.72, 1, 1.35) * 7 * (kartTop + 10) / 121) / 0.045;
+
+        const setLane = (n) => {
+          lane = Math.max(0, Math.min(2, n));
+          kart.dataset.lane = String(lane);
+          kart.style.left = laneX[lane] + '%';
+        };
+        document.getElementById('kartL').addEventListener('pointerdown', (e) => { e.preventDefault(); setLane(0); });
+        document.getElementById('kartM').addEventListener('pointerdown', (e) => { e.preventDefault(); setLane(1); });
+        document.getElementById('kartR').addEventListener('pointerdown', (e) => { e.preventDefault(); setLane(2); });
 
         const steer = (e) => {
           const r = road.getBoundingClientRect();
           const rel = (e.clientX - r.left) / r.width;
-          lane = rel < 0.33 ? 0 : rel < 0.66 ? 1 : 2;
-          kart.dataset.lane = lane;
-          kart.style.left = laneX[lane] + '%';
+          setLane(rel < 0.33 ? 0 : rel < 0.66 ? 1 : 2);
         };
-        road.addEventListener('pointerdown', steer);
-        road.addEventListener('pointermove', (e) => { if (e.buttons) steer(e); });
+        road.addEventListener('pointerdown', (e) => { road.setPointerCapture?.(e.pointerId); steer(e); });
+        road.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') steer(e); });
 
-        activeMinigameTimer = setInterval(() => {
-          if (kart.dataset.lane !== undefined) {
-            lane = Number(kart.dataset.lane);
-            kart.style.left = laneX[lane] + '%';
+        const spawnItem = (remSpawns) => {
+          const needFish = Math.max(0, 3 - fishSent);
+          const isFish = remSpawns <= needFish || Math.random() >= lv(0.45, 0.55, 0.65);
+          const kind = isFish ? 'fish' : 'cone';
+          let pickLane;
+          if (kind === 'cone') {
+            // Never form an impossible 3-lane cone wall near the top/same row
+            const blocked = new Set();
+            for (const o of obstacles) {
+              if (o.kind === 'cone' && o.y < 86) blocked.add(o.lane);
+            }
+            if (blocked.size >= 2) {
+              const open = [0, 1, 2].filter(l => !blocked.has(l));
+              pickLane = open[0];
+              // Upgrade to fish so a clear escape lane stays open
+              if (lastConeLanes.length >= 2) {
+                lastConeLanes = [];
+                fishSent++;
+                const el = document.createElement('div');
+                el.innerHTML = fishHtml;
+                el.style.cssText = `position:absolute;left:${laneX[pickLane]}%;top:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-36px);pointer-events:none`;
+                itemsEl.appendChild(el);
+                obstacles.push({ lane: pickLane, y: -36, kind: 'fish', el });
+                return;
+              }
+            }
+            const choices = [0, 1, 2].filter(l => !blocked.has(l));
+            pickLane = choices.length ? choices[Math.floor(Math.random() * choices.length)] : Math.floor(Math.random() * 3);
+            lastConeLanes = [...lastConeLanes.slice(-1), pickLane];
+          } else {
+            fishSent++;
+            pickLane = Math.floor(Math.random() * 3);
+            lastConeLanes = [];
           }
-          timeLeft -= 45; tick++;
-          tFill.style.width = Math.max(0, (timeLeft / 6500) * 100) + '%';
-          if (tick % lv(14, 11, 8) === 0 && timeLeft > 900) {
-            const kind = Math.random() < lv(0.45, 0.55, 0.65) ? 'cone' : 'fish';
-            if (kind === 'fish') fishSent++;
-            obstacles.push({ lane: Math.floor(Math.random() * 3), y: -10, kind });
+          const el = document.createElement('div');
+          el.innerHTML = kind === 'fish' ? fishHtml : coneHtml;
+          el.style.cssText = `position:absolute;left:${laneX[pickLane]}%;top:0;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-36px);pointer-events:none`;
+          itemsEl.appendChild(el);
+          obstacles.push({ lane: pickLane, y: -36, kind, el });
+        };
+
+        runMiniLoop(road, (dt) => {
+          if (done) return false;
+          if (kart.dataset.lane !== undefined && Number(kart.dataset.lane) !== lane) {
+            setLane(Number(kart.dataset.lane));
           }
-          obstacles.forEach(o => { o.y += speed; });
+          timeLeft -= dt * 1000;
+          spawnClock += dt;
+          tFill.style.width = Math.max(0, (timeLeft / total) * 100) + '%';
+
+          if (spawnClock >= spawnEvery && timeLeft > 900) {
+            spawnClock -= spawnEvery;
+            const remSpawns = Math.max(1, Math.floor((timeLeft - 900) / (spawnEvery * 1000)) + 1);
+            spawnItem(remSpawns);
+          }
+
           const next = [];
           for (const o of obstacles) {
-            if (o.y > kartTop - 8 && o.y < kartTop + 30 && o.lane === lane) {
+            o.y += speedPxPerSec * dt;
+            if (o.y + itemH >= kartTop + 8 && o.y <= kartTop + kartH - 6 && o.lane === lane) {
+              o.el.remove();
               if (o.kind === 'fish') {
                 fishCaught++;
-                document.getElementById('shout').textContent = `🐟 FISH CAUGHT: ${fishCaught} | CRASHES: ${hits}`;
+                playSfx('ding');
+                shout.textContent = `FISH CAUGHT: ${fishCaught} | CRASHES: ${hits}`;
               } else {
                 hits++;
+                playSfx('bonk');
                 road.classList.remove('shake'); void road.offsetWidth; road.classList.add('shake');
-                document.getElementById('shout').textContent = `💥 BONKED A CONE! (${hits} hits)`;
+                shout.textContent = `BONKED A CONE! (${hits} hits)`;
               }
               continue;
             }
-            if (o.y < roadH) next.push(o);
+            if (o.y > roadH + 8) {
+              o.el.remove();
+              continue;
+            }
+            o.el.style.transform = `translate(-50%, ${o.y}px)`;
+            next.push(o);
           }
           obstacles = next;
-          itemsEl.innerHTML = obstacles.map(o =>
-            `<div style="position:absolute;left:${laneX[o.lane]}%;top:${o.y}px;transform:translateX(-50%);font-size:32px;line-height:1">${o.kind === 'fish' ? '🐟' : '🚧'}</div>`
-          ).join('');
 
           if (timeLeft <= 0) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            done = true;
             const got = fishSent ? fishCaught / fishSent : 1;
             const q = hits === 0 && got >= 0.6 ? 'Perfect' : hits <= 1 && got >= 0.3 ? 'Good' : hits <= 2 ? 'Fair' : 'Bad';
             finishChaosGame('Fish Kart Drift', '🏎️', q);
+            return false;
           }
-        }, 45);
+        });
       }
 
       // 3. PAPER-MEMO TOSS: flick complaint memos into the Ministry shredder.
       function startPaperTossGame() {
         const total = lv(15000, 14000, 13000), flight = 0.75;
         const boss = CATS.find(c => c.id === 'albus') || CATS[0];
+        const posterEye = miniArt('prop_poster_v5', '👁️', 38, 'margin:0 auto 2px;');
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
@@ -2243,7 +2276,8 @@
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
           <div class="mama-shout" id="shout"></div>
           <div class="board mini-arena" id="tossArena" style="height:320px;min-height:320px;background:linear-gradient(180deg,#B9B3C6 0 70%,#8C7F6E 70% 100%)">
-            <div class="mini-poster" style="left:8px;top:96px">👁️<br>SHRED<br>QUIETLY</div>
+            <div id="windBadge" style="position:absolute;top:8px;right:8px;background:#FFFDF9;border:2px solid var(--ink);border-radius:99px;padding:3px 9px;font-family:monospace;font-size:11px;font-weight:900;z-index:6;pointer-events:none">WIND</div>
+            <div class="mini-poster" style="left:8px;top:96px">${posterEye}SHRED<br>QUIETLY</div>
             <div id="tossBin">
               <div class="toss-boss">${catSVG(boss, 'happy', 58)}</div>
               <svg width="78" height="62" viewBox="0 0 78 62"><path d="M6 12 H72 L65 60 H13 Z" fill="#7B8794" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/><rect x="2" y="4" width="74" height="12" rx="5" fill="#596372" stroke="#4A3728" stroke-width="3"/><path d="M14 10 l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5" fill="none" stroke="#FAF3E6" stroke-width="2"/><text x="39" y="42" text-anchor="middle" font-size="10" font-weight="900" fill="#FAF3E6">SHRED</text></svg>
@@ -2255,6 +2289,7 @@
         const binEl = document.getElementById('tossBin');
         const ballEl = document.getElementById('tossBall');
         const dotsEl = document.getElementById('tossDots');
+        const windBadge = document.getElementById('windBadge');
         const shout = document.getElementById('shout');
         const tFill = document.getElementById('tFill');
         const banner = content.querySelector('.mama-banner strong');
@@ -2264,15 +2299,19 @@
         const half = lv(44, 34, 27);
         const amp = W / 2 - 46;
         let clock = 0, binPhase = Math.random() * 6.28, wind = 0, scores = 0, misses = 0;
-        let fly = null, drag = null, rest = 0, done = false;
+        let fly = null, drag = null, rest = 0, done = false, finishTimer = null;
         const binAt = t => W / 2 + amp * Math.sin(binPhase + t * lv(0.8, 1.35, 2.2));
+
+        registerMiniCleanup(() => { if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; } });
 
         const newWind = () => {
           wind = (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.65);
           const gusts = Math.abs(wind) > 0.75 ? 3 : Math.abs(wind) > 0.5 ? 2 : 1;
-          return `WIND ${wind > 0 ? '➡️'.repeat(gusts) : '⬅️'.repeat(gusts)}`;
+          const label = `WIND ${wind > 0 ? '➡️'.repeat(gusts) : '⬅️'.repeat(gusts)}`;
+          windBadge.textContent = label;
+          return label;
         };
-        const windPx = () => wind * lv(28, 55, 90) * W / 360;
+        const windPx = () => wind * lv(28, 55, 72) * W / 360;
         // Position along a throw, p from 0 (hand) to 1 (shredder mouth).
         const at = (p, aimPx, drift) => ({
           x: startX + aimPx * p + drift * p * p,
@@ -2282,14 +2321,15 @@
         const aimOf = e => {
           const dx = e.clientX - drag.x, up = drag.y - e.clientY;
           if (up < 24) return null;
-          return Math.max(-1.2, Math.min(1.2, dx / up)) * (startY - mouthY);
+          return Math.max(-1.2, Math.min(1.2, dx / Math.max(48, up))) * (startY - mouthY);
         };
         const showDots = aimPx => {
-          const upTo = lv(1, 0.5, 0);
-          if (aimPx === null || !upTo) { dotsEl.innerHTML = ''; return; }
+          const upTo = lv(1, 0.5, 0.25);
+          const count = lv(8, 5, 2);
+          if (aimPx === null) { dotsEl.innerHTML = ''; return; }
           let html = '';
-          for (let i = 1; i <= 8; i++) {
-            const p = upTo * i / 8, q = at(p, aimPx, activeDiff.key === 'easy' ? windPx() : 0);
+          for (let i = 1; i <= count; i++) {
+            const p = upTo * i / count, q = at(p, aimPx, activeDiff.key === 'easy' ? windPx() : 0);
             html += `<i style="left:${q.x}px;top:${q.y}px"></i>`;
           }
           dotsEl.innerHTML = html;
@@ -2313,9 +2353,10 @@
         arena.addEventListener('pointercancel', () => { drag = null; dotsEl.innerHTML = ''; });
 
         const finish = () => {
+          if (done) return;
           done = true;
           const q = scores >= 3 ? (misses <= 1 ? 'Perfect' : 'Good') : scores === 2 ? 'Good' : scores === 1 ? 'Fair' : 'Bad';
-          setTimeout(() => { if (arena.isConnected && state.cookingOpen) finishChaosGame('Paper-Memo Toss', '🗑️', q); }, 380);
+          finishTimer = setTimeout(() => { if (arena.isConnected && state.cookingOpen) finishChaosGame('Paper-Memo Toss', '🗑️', q); }, 380);
         };
 
         shout.textContent = `${newWind()}. Flick UP!`;
@@ -2355,89 +2396,14 @@
         });
       }
 
-      function _oldPaperToss() {
-        let timeLeft = 8000, scores = 0, binX = 50, binDir = 1, wind = (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 1.6);
-        let ball = { x: 50, y: 125, vx: 0, vy: 0, flying: false };
-        let dragStart = null;
-        const content = document.getElementById('modalContent');
-        content.innerHTML = `
-          <div class="mama-banner">
-            <strong>🗑️ Paper-Memo Toss (0/3 Baskets)</strong>
-            <button onclick="closeCooking()">ESC</button>
-          </div>
-          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Wind: ${wind > 0 ? '💨 → RIGHT' : '💨 ← LEFT'} — Flick 🗞️ UP into 🗑️!</div>
-          <div class="board" id="tossArena" style="height:160px;padding:0;overflow:hidden;touch-action:none">
-            <div id="bin" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:32px">🗑️</div>
-            <div id="paperBall" style="position:absolute;top:122px;left:50%;transform:translateX(-50%);font-size:26px;cursor:grab">🗞️</div>
-          </div>
-        `;
-        const arena = document.getElementById('tossArena');
-        const binEl = document.getElementById('bin');
-        const ballEl = document.getElementById('paperBall');
-        const tFill = document.getElementById('tFill');
-        const banner = content.querySelector('.mama-banner strong');
-
-        arena.addEventListener('pointerdown', (e) => {
-          if (ball.flying) return;
-          dragStart = { x: e.clientX, y: e.clientY };
-        });
-        window.addEventListener('pointerup', (e) => {
-          if (!dragStart || ball.flying) return;
-          const dx = e.clientX - dragStart.x;
-          const dy = e.clientY - dragStart.y;
-          dragStart = null;
-          if (dy < -18) {
-            ball.flying = true;
-            ball.vx = dx * 0.06;
-            ball.vy = Math.max(-14, dy * 0.12);
-          }
-        });
-
-        activeMinigameTimer = setInterval(() => {
-          timeLeft -= 40;
-          tFill.style.width = Math.max(0, (timeLeft / 8000) * 100) + '%';
-          binX += binDir * 1.9;
-          if (binX > 84 || binX < 16) binDir *= -1;
-          binEl.style.left = binX + '%';
-
-          if (ball.flying) {
-            ball.x += ball.vx + wind * 0.55;
-            ball.y += ball.vy;
-            ball.vy += 0.35;
-            ballEl.style.left = ball.x + '%';
-            ballEl.style.top = ball.y + 'px';
-
-            if (ball.y <= 34 && Math.abs(ball.x - binX) < 14) {
-              scores++;
-              banner.textContent = `🗑️ Paper-Memo Toss (${scores}/3 Baskets)`;
-              wind = (Math.random() > 0.5 ? 1 : -1) * (1.2 + Math.random() * 1.8);
-              document.getElementById('shout').textContent = `✨ SWISH! New Wind: ${wind > 0 ? '💨 → RIGHT' : '💨 ← LEFT'}`;
-              ball = { x: 50, y: 122, vx: 0, vy: 0, flying: false };
-              ballEl.style.left = '50%'; ballEl.style.top = '122px';
-              if (scores >= 3) {
-                clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-                finishChaosGame('Paper-Memo Toss', '🗑️', timeLeft > 3000 ? 'Perfect' : 'Good');
-              }
-            } else if (ball.y < -10 || ball.y > 155 || ball.x < 0 || ball.x > 100) {
-              ball = { x: 50, y: 122, vx: 0, vy: 0, flying: false };
-              ballEl.style.left = '50%'; ballEl.style.top = '122px';
-            }
-          }
-
-          if (timeLeft <= 0) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            const q = scores >= 2 ? 'Good' : scores === 1 ? 'Fair' : 'Bad';
-            finishChaosGame('Paper-Memo Toss', '🗑️', q);
-          }
-        }, 40);
-      }
-
-      // 4. REDACT THE SUBVERSIVE MENU! (TAP/SWIPE 3 CONTRABAND DOG WORDS)
       // 4. CAT MARIO CURFEW RUN: one of your cats sprints past cones and surveillance drones.
       function startRedactMenuGame() {
         const total = lv(9000, 11000, 13000);
+        const minFish = lv(2, 3, 4);
         const runner = miniCat();
+        const coneHtml = miniArt('mini_cone', miniConeSvg(30), 30);
+        const fishHtml = miniArt('mini_fish', miniFishSvg(30), 30);
+        const droneHtml = miniArt('prop_drone_v5', '🛸', 44);
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
@@ -2445,7 +2411,7 @@
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Hop the cones, grab the 🐟</div>
+          <div class="mama-shout" id="shout">Hop the cones, grab the Fish! (Space / ↑ to jump)</div>
           <div class="board mini-arena" id="marioStage" style="height:270px;min-height:270px;background:linear-gradient(180deg,#8E86A8 0%,#D9A79A 76%,#6E5A4E 76%,#6E5A4E 100%)">
             <div class="run-city" id="runCity"></div>
             <div class="run-ground" id="runGround"></div>
@@ -2467,7 +2433,7 @@
         // Seconds an obstacle takes to reach the cat, so wide and narrow screens play the same.
         const speed = (W - CAT_X - CAT_W / 2) / lv(1.7, 1.35, 1.08);
         let y = 0, vy = 0, jumps = 0, holding = 0, buffered = 0, safe = 0;
-        let clock = 0, nextSpawn = 0.5, fish = 0, hits = 0, done = false, sinceDrone = 2;
+        let clock = 0, nextSpawn = 0.5, fish = 0, fishSpawned = 0, hits = 0, done = false, sinceDrone = 2;
         let things = [];
 
         const jumpNow = () => {
@@ -2482,22 +2448,60 @@
           t.addEventListener('pointercancel', release);
         });
 
+        const onKeyDown = e => {
+          if (done || !state.cookingOpen || !stageEl.isConnected) return;
+          if (e.code === 'Space' || e.code === 'ArrowUp') {
+            e.preventDefault();
+            if (!e.repeat) jumpNow();
+          }
+        };
+        const onKeyUp = e => {
+          if (e.code === 'Space' || e.code === 'ArrowUp') release();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+        registerMiniCleanup(() => {
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('keyup', onKeyUp);
+        });
+
         const add = (kind, x, h) => {
           const el = document.createElement('div');
           el.className = 'run-thing';
-          el.textContent = kind === 'fish' ? '🐟' : kind === 'drone' ? '🛸' : kind === 'stack' ? '🚧\n🚧' : '🚧';
-          if (kind === 'drone') el.innerHTML = '🛸<span>👁️</span>';
+          el.style.whiteSpace = 'normal';
+          el.style.display = 'flex';
+          el.style.flexDirection = 'column';
+          el.style.alignItems = 'center';
+          el.style.justifyContent = 'flex-end';
+          if (kind === 'fish') {
+            fishSpawned++;
+            el.innerHTML = fishHtml;
+          } else if (kind === 'drone') {
+            el.innerHTML = droneHtml;
+          } else if (kind === 'stack') {
+            el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:0;line-height:0">${coneHtml}<div style="margin-top:-10px">${coneHtml}</div></div>`;
+          } else {
+            el.innerHTML = coneHtml;
+          }
           itemsEl.appendChild(el);
           things.push({ kind, x, h, el });
         };
-        const spawn = () => {
+        const spawn = (leftMs) => {
           const r = Math.random(), x = W + 30;
           const drones = lv(0, 0.22, 0.32), stacks = lv(0, 0.25, 0.28);
-          if (r < drones && sinceDrone > 1) { add('drone', x, 92); sinceDrone = 0; }
+          if (r < drones && sinceDrone > 1) {
+            add('drone', x, 92);
+            sinceDrone = 0;
+            shout.textContent = 'Run UNDER drones!';
+          }
           else if (r < drones + stacks) add('stack', x, 0);
           else add('cone', x, 0);
-          // A fish to jump for, set between this obstacle and the next one.
-          if (Math.random() < 0.7) add('fish', x + speed * 0.5, 40 + Math.random() * 70);
+          // Guarantee enough fish spawn on every difficulty so Perfect is never RNG-locked out.
+          const needFish = fishSpawned < minFish + 1;
+          const lowTime = leftMs < 4800 && fishSpawned < minFish + 1;
+          if (lowTime || (needFish && Math.random() < 0.88) || Math.random() < 0.7) {
+            add('fish', x + speed * 0.48, 38 + Math.random() * 68);
+          }
           nextSpawn = lv(1.35, 1.12, 0.95) + Math.random() * 0.35;
         };
         // Where each thing hurts (or feeds) the cat: feet height range that counts as a touch.
@@ -2506,7 +2510,7 @@
 
         const finish = () => {
           done = true;
-          const q = hits === 0 && fish >= lv(2, 3, 4) ? 'Perfect' : hits <= 1 ? 'Good' : hits === 2 ? 'Fair' : 'Bad';
+          const q = hits === 0 && fish >= minFish ? 'Perfect' : hits <= 1 ? 'Good' : hits === 2 ? 'Fair' : 'Bad';
           finishChaosGame('Cat Mario Run', '🍄', q);
         };
 
@@ -2534,22 +2538,22 @@
 
           nextSpawn -= dt;
           // Nothing new right at the end, so the run does not stop with a cone in your face.
-          if (nextSpawn <= 0 && left > 1400) spawn();
+          if (nextSpawn <= 0 && left > 1400) spawn(left);
 
           things = things.filter(o => {
             o.x -= speed * dt;
             const near = o.x > CAT_X + 6 && o.x < CAT_X + CAT_W - 8;
             if (near && touches(o)) {
               if (o.kind === 'fish') {
-                fish++; playSfx('ding'); shout.textContent = `🐟 ${fish} · bonks ${hits}`; o.el.remove(); return false;
+                fish++; playSfx('ding'); shout.textContent = `Fish ${fish}/${minFish} · bonks ${hits}`; o.el.remove(); return false;
               }
               if (safe <= 0) {
                 hits++; safe = 0.7; playSfx('bonk');
                 stageEl.classList.remove('shake'); void stageEl.offsetWidth; stageEl.classList.add('shake');
-                shout.textContent = o.kind === 'drone' ? `📸 The drone got your face! (${hits})` : `💥 Bonked a cone! (${hits})`;
+                shout.textContent = o.kind === 'drone' ? `The drone got you — run UNDER drones! (${hits})` : `Bonked a cone! (${hits})`;
               }
             }
-            if (o.x < -40) { o.el.remove(); return false; }
+            if (o.x < -48) { o.el.remove(); return false; }
             o.el.style.transform = `translate(${o.x}px,${-o.h}px) translateX(-50%)`;
             o.el.style.bottom = ground - 4 + 'px';
             return true;
@@ -2557,80 +2561,6 @@
 
           if (left <= 0) { finish(); return false; }
         });
-      }
-
-      function _oldRedactMenu() {
-        let timeLeft = 6000, redacted = 0, mistakes = 0, finished = false;
-        const words = [
-          { text: 'HOT DOG', bad: true },
-          { text: 'BARK-B-Q', bad: true },
-          { text: 'PUPPY ROLL', bad: true },
-          { text: 'TUNA', bad: false },
-          { text: 'OBEY', bad: false },
-          { text: 'SALMON', bad: false },
-        ].sort(() => Math.random() - 0.5);
-
-        const content = document.getElementById('modalContent');
-        content.innerHTML = `
-          <div class="mama-banner">
-            <strong>🖍️ Redact the Subversive Menu! (0/3)</strong>
-            <button onclick="closeCooking()">ESC</button>
-          </div>
-          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Tap or swipe the 3 contraband DOG words! Avoid approved words!</div>
-          <div class="board" id="redactBoard" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px;touch-action:none">
-            ${words.map((w, i) => `
-              <button type="button" class="redact-word" data-idx="${i}" data-bad="${w.bad ? '1' : '0'}" style="padding:12px 8px;font-size:13px;font-weight:900;border:2.5px solid var(--ink);border-radius:10px;background:#FFFDF9;color:var(--ink);cursor:pointer;transition:background 0.12s,color 0.12s">
-                ${w.text}
-              </button>
-            `).join('')}
-          </div>
-        `;
-        const tFill = document.getElementById('tFill');
-        const board = document.getElementById('redactBoard');
-        const shout = document.getElementById('shout');
-        const banner = content.querySelector('.mama-banner strong');
-
-        const handleWord = (btn) => {
-          if (finished || btn.dataset.done === '1') return;
-          if (btn.dataset.bad === '1') {
-            btn.dataset.done = '1';
-            btn.style.background = '#1A1A1A';
-            btn.style.color = '#1A1A1A';
-            btn.style.textDecoration = 'line-through';
-            playSfx('slice');
-            redacted++;
-            banner.textContent = `🖍️ Redact the Subversive Menu! (${redacted}/3)`;
-            shout.textContent = redacted >= 3 ? '✨ MENU PURIFIED! GLORY TO THE LOAF!' : `🖍️ REDACTED ${redacted}/3 CONTRABAND WORDS!`;
-            if (redacted >= 3) {
-              finished = true;
-              clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-              const q = mistakes === 0 && timeLeft > 1800 ? 'Perfect' : mistakes <= 1 ? 'Good' : 'Fair';
-              setTimeout(() => finishChaosGame('Redact Menu', '🖍️', q), 260);
-            }
-          } else {
-            mistakes++;
-            playSfx('bonk');
-            board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
-            shout.textContent = `🚨 THAT WORD IS STATE-APPROVED! (${mistakes} mistake${mistakes > 1 ? 's' : ''})`;
-          }
-        };
-
-        board.querySelectorAll('.redact-word').forEach(btn => {
-          btn.addEventListener('pointerdown', () => handleWord(btn));
-          btn.addEventListener('pointerenter', (e) => { if (e.buttons) handleWord(btn); });
-        });
-
-        activeMinigameTimer = setInterval(() => {
-          timeLeft -= 40;
-          tFill.style.width = Math.max(0, (timeLeft / 6000) * 100) + '%';
-          if (timeLeft <= 0) {
-            finished = true;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            const q = redacted === 2 && mistakes === 0 ? 'Fair' : 'Bad';
-            finishChaosGame('Redact Menu', '🖍️', q);
-          }
-        }, 40);
       }
 
       // Shared live feedback for HOLD-and-release gauges: lights up the gauge, readout and button
@@ -2663,26 +2593,30 @@
 
       // 5. WASABI DETONATION! (HOLD & RELEASE ACCELERATING GAUGE BEFORE 100%)
       function startWasabiDetonationGame() {
-        const v0 = lv(1.0, 1.2, 1.4), accel = lv(0.07, 0.11, 0.16);
-        const good = lv([55, 90], [60, 88], [64, 84]), perf = lv([66, 82], [70, 80], [71, 78]);
-        let charge = 0, vel = v0, exploded = false, released = false;
+        const v0 = lv(0.75, 0.72, 0.90), accel = lv(0.040, 0.045, 0.065);
+        const good = lv([55, 90], [58, 88], [62, 85]), perf = lv([66, 82], [69, 81], [70, 80]);
+        const perfMid = (perf[0] + perf[1]) / 2;
+        const wasabiHtml = miniArt('mini_wasabi', miniWasabiSvg(56), 56);
+        let charge = 0, vel = v0, exploded = false, released = false, endTimer = null;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🟢 Wasabi Detonation!</strong>
+            <strong>Wasabi Detonation!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="mama-shout" id="shout">Hold & release in the GOLD/GREEN band — DO NOT HIT 100%!</div>
-          <div class="board" id="wasabiBoard" style="transition:background 0.15s">
-            <div style="text-align:center;font-size:36px;transition:transform 0.06s" id="wasabiIcon">🟢</div>
+          <div class="board" id="wasabiBoard" style="transition:background 0.15s;touch-action:none">
+            <div style="height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:6px">
+              <div id="wasabiIcon" style="display:flex;align-items:center;justify-content:center;transition:transform 0.06s">${wasabiHtml}</div>
+            </div>
             <div class="gauge" id="wasabiGauge">
               <div class="sweet" style="left:${good[0]}%;width:${good[1] - good[0]}%;background:#9EE37D"></div>
               <div class="sweet-perfect" style="left:${perf[0]}%;width:${perf[1] - perf[0]}%"></div>
-              <span class="zone-tag" style="left:75%">★</span>
+              <span class="zone-tag" style="left:${perfMid}%">★</span>
               <div class="charge" id="wasabiFill" style="background:#52B788"></div>
             </div>
             <div class="gauge-readout"><span style="font-size:10px">GOAL: GREEN ${good[0]}–${good[1]}% · ★ ${perf[0]}–${perf[1]}%</span><span class="now" id="wasabiRead">0%</span></div>
-            <button id="wasabiBtn" style="width:100%;padding:14px;margin-top:8px;background:#A8D5BA">HOLD TO SQUEEZE WASABI</button>
+            <button id="wasabiBtn" style="width:100%;padding:14px;margin-top:8px;background:#A8D5BA;touch-action:none">HOLD TO SQUEEZE WASABI</button>
           </div>
         `;
         const board = document.getElementById('wasabiBoard');
@@ -2691,32 +2625,6 @@
         const btn = document.getElementById('wasabiBtn');
         const shout = document.getElementById('shout');
         const wUi = { gauge: document.getElementById('wasabiGauge'), readout: document.getElementById('wasabiRead'), btn };
-
-        btn.addEventListener('pointerdown', () => {
-          if (exploded || released || activeMinigameTimer) return;
-          charge = 0; vel = v0;
-          activeMinigameTimer = setInterval(() => {
-            vel += accel;
-            charge = Math.min(100, charge + vel);
-            fill.style.width = charge + '%';
-            icon.style.transform = `scale(${1 + charge * 0.008})`;
-            const wz = updateHoldGauge(wUi, charge, good, perf);
-            shout.textContent = wz === 'perfect' ? '⭐ PERFECT ZONE — LET GO NOW!'
-              : wz === 'good' ? '✅ IN THE GREEN — RELEASE!'
-              : wz === 'over' ? '⚠️ TOO MUCH! IT\'S GONNA BLOW!'
-              : '🟢 Squeezing... wait for the green band';
-            if (charge >= 100) {
-              exploded = true;
-              clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-              playSfx('splat');
-              board.style.background = '#7CFF3A';
-              board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
-              icon.textContent = '💥';
-              shout.textContent = '💥 WASABI DETONATION! NEON GREEN EVERYWHERE!';
-              setTimeout(() => finishChaosGame('Wasabi Detonation', '🟢', 'Bad'), 520);
-            }
-          }, 26);
-        });
 
         const onRelease = () => {
           if (exploded || released || !activeMinigameTimer) return;
@@ -2729,13 +2637,59 @@
           playSfx(q === 'Perfect' || q === 'Good' ? 'ding' : 'bonk');
           finishChaosGame('Wasabi Detonation', '🟢', q);
         };
+
+        registerMiniCleanup(() => {
+          if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+          window.removeEventListener('pointerup', onRelease);
+          window.removeEventListener('pointercancel', onRelease);
+        });
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (exploded || released || activeMinigameTimer) return;
+          btn.setPointerCapture?.(e.pointerId);
+          charge = 0; vel = v0;
+          activeMinigameTimer = setInterval(() => {
+            if (!state.cookingOpen || !board.isConnected) {
+              clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+              return;
+            }
+            vel += accel;
+            charge = Math.min(100, charge + vel);
+            fill.style.width = charge + '%';
+            icon.style.transform = `scale(${1 + charge * 0.008})`;
+            const wz = updateHoldGauge(wUi, charge, good, perf);
+            shout.textContent = wz === 'perfect' ? '⭐ PERFECT ZONE — LET GO NOW!'
+              : wz === 'good' ? '✅ IN THE GREEN — RELEASE!'
+              : wz === 'over' ? '⚠️ TOO MUCH! IT\'S GONNA BLOW!'
+              : 'Squeezing... wait for the green band';
+            if (charge >= 100) {
+              exploded = true;
+              clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+              playSfx('splat');
+              board.style.background = '#7CFF3A';
+              board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+              icon.innerHTML = miniArt('mini_flame', miniFlameSvg(56), 56);
+              shout.textContent = '💥 WASABI DETONATION! NEON GREEN EVERYWHERE!';
+              endTimer = setTimeout(() => {
+                if (state.cookingOpen && board.isConnected) finishChaosGame('Wasabi Detonation', '🟢', 'Bad');
+              }, 520);
+            }
+          }, 26);
+        });
+
         btn.addEventListener('pointerup', onRelease);
-        btn.addEventListener('pointerleave', onRelease);
+        btn.addEventListener('pointercancel', onRelease);
+        window.addEventListener('pointerup', onRelease);
+        window.addEventListener('pointercancel', onRelease);
       }
 
       // 6. TEMPURA OIL-DODGE! (DRAG SHRIMP LEFT/RIGHT FOR 6s DODGING RISING OIL BUBBLES)
       function startTempuraDodgeGame() {
-        let timeLeft = 6000, splashes = 0, shrimpX = 50, invuln = 0, spawnTick = 0, done = false;
+        const total = 6000;
+        const spawnEvery = lv(0.54, 0.36, 0.25);
+        const flameHtml = miniArt('mini_flame', miniFlameSvg(28), 28);
+        const oilBubbleHtml = `<span style="display:block;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,0.92) 0%,rgba(255,244,196,0.55) 35%,rgba(249,199,79,0.28) 70%,rgba(217,119,6,0.45) 100%);border:2px solid rgba(141,85,36,0.55);box-shadow:inset 0 -3px 6px rgba(217,119,6,0.35),0 2px 6px rgba(141,85,36,0.2);pointer-events:none"></span>`;
+        let timeLeft = total, splashes = 0, shrimpX = 50, invuln = 0, spawnClock = 0, done = false;
         let bubbles = [];
         const content = document.getElementById('modalContent');
         content.innerHTML = `
@@ -2744,9 +2698,9 @@
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Slide the thumb bar below (🍤 floats 42px above your finger!) (Splashes: 0)</div>
+          <div class="mama-shout" id="shout">Slide the pot or thumb bar below to dodge oil bubbles! (Splashes: 0)</div>
           <div class="board" id="tempuraPot" style="position:relative;height:190px;overflow:hidden;touch-action:none;user-select:none;background:linear-gradient(180deg,#FFF3C4 0%,#F9C74F 55%,#F3722C 100%);border:3px solid #8D5524;border-radius:12px;cursor:ew-resize">
-            <div id="tempuraShrimp" style="position:absolute;top:24px;left:50%;transform:translate(-50%,-42px);margin-top:42px;pointer-events:none;z-index:3;transition:filter 0.1s"><img src="${BMW_ASSETS['prop_tempura']}" alt="Tempura" style="width:48px;height:48px;object-fit:contain;display:block" /></div>
+            <div id="tempuraShrimp" style="position:absolute;top:24px;left:50%;width:48px;height:48px;transform:translateX(-50%);pointer-events:none;z-index:3;transition:filter 0.1s">${miniArt('prop_tempura', '<span style="font-size:38px;line-height:48px;display:block;text-align:center">🍤</span>', 48)}</div>
             <div id="bubbleLayer" style="position:absolute;inset:0;pointer-events:none;z-index:2"></div>
           </div>
           <div id="tempuraThumbBar" style="margin-top:6px;height:44px;background:#EFE6D5;border:2.5px solid var(--ink);border-radius:99px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:12px;font-weight:900;touch-action:none;user-select:none;cursor:ew-resize">
@@ -2778,76 +2732,93 @@
           });
         });
 
-        activeMinigameTimer = setInterval(() => {
-          if (done) return;
-          timeLeft -= 30;
-          if (invuln > 0) invuln -= 30;
-          tFill.style.width = Math.max(0, (timeLeft / 6000) * 100) + '%';
+        runMiniLoop(pot, (dt) => {
+          if (done) return false;
+          timeLeft -= dt * 1000;
+          if (invuln > 0) invuln = Math.max(0, invuln - dt);
+          tFill.style.width = Math.max(0, (timeLeft / total) * 100) + '%';
 
-          spawnTick += 30;
-          if (spawnTick >= lv(540, 360, 250)) {
-            spawnTick = 0;
+          spawnClock += dt;
+          if (spawnClock >= spawnEvery) {
+            spawnClock -= spawnEvery;
             const angry = Math.random() < 0.35;
+            const el = document.createElement('div');
+            el.innerHTML = angry ? flameHtml : oilBubbleHtml;
+            const x = 10 + Math.random() * 80;
+            el.style.cssText = `position:absolute;left:${x}%;top:102%;width:${angry ? 28 : 24}px;height:${angry ? 28 : 24}px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);pointer-events:none`;
+            bubbleLayer.appendChild(el);
             bubbles.push({
-              x: 10 + Math.random() * 80,
+              x,
               y: 102,
-              speed: ((angry ? 2.8 : 2.0) + Math.random() * 1.1) * lv(0.7, 1, 1.2),
-              icon: angry ? '💥' : '🫧',
+              speedPerSec: (((angry ? 2.8 : 2.0) + Math.random() * 1.1) * lv(0.7, 1, 1.2)) / 0.03,
+              angry,
+              el,
               hit: false
             });
           }
 
-          let html = '';
+          const potW = pot.clientWidth || 300;
+          const potH = pot.clientHeight || 190;
+          const sx = (shrimpX / 100) * potW;
+          const sy = 24 + 24; // exact vertical center of 48px shrimp at top:24px
+
+          const next = [];
           for (const b of bubbles) {
-            b.y -= b.speed;
-            if (!b.hit && b.y >= 8 && b.y <= 30 && Math.abs(b.x - shrimpX) < 12) {
+            b.y -= b.speedPerSec * dt;
+            const bx = (b.x / 100) * potW;
+            const by = (b.y / 100) * potH;
+            if (!b.hit && Math.hypot(bx - sx, by - sy) < (b.angry ? 30 : 29)) {
               b.hit = true;
+              b.el.remove();
               if (invuln <= 0) {
                 splashes++;
-                invuln = 360;
+                invuln = 0.36;
                 playSfx('splat');
                 pot.classList.remove('shake'); void pot.offsetWidth; pot.classList.add('shake');
                 shout.textContent = `💥 HOT OIL SPLASH! (Splashes: ${splashes})`;
               }
+              continue;
             }
-            if (b.y > -12 && !b.hit) {
-              html += `<div style="position:absolute;left:${b.x}%;top:${b.y}%;transform:translate(-50%,-50%);font-size:26px">${b.icon}</div>`;
+            if (b.y <= -12) {
+              b.el.remove();
+              continue;
             }
+            b.el.style.top = b.y + '%';
+            next.push(b);
           }
-          bubbles = bubbles.filter(b => b.y > -12 && !b.hit);
-          bubbleLayer.innerHTML = html;
+          bubbles = next;
           shrimpEl.style.filter = invuln > 0 ? 'brightness(1.6) drop-shadow(0 0 6px #FF4D4D)' : 'none';
 
           if (timeLeft <= 0) {
             done = true;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             const q = splashes === 0 ? 'Perfect' : splashes === 1 ? 'Good' : splashes === 2 ? 'Fair' : 'Bad';
             playSfx(q === 'Perfect' || q === 'Good' ? 'ding' : 'bonk');
             finishChaosGame('Tempura Oil-Dodge', '🍤', q);
+            return false;
           }
-        }, 30);
+        });
       }
 
       // 7. MISO STIR-VORTEX! (TARGET RPM SPEED METER + MID-STIR DIRECTION REVERSALS!)
       function startMisoStirGame() {
-        // Tuned easier: 10s, green zone scored exactly as drawn (24–76), gentler wrong-way penalty,
-        // slower reversals with a short grace period right after each switch.
-        const MISO_TIME = 10000, MISO_SWITCH_MS = lv(4600, 3400, 2600), MISO_GRACE_MS = lv(900, 600, 350);
+        const MISO_TIME = 10000, MISO_SWITCH_S = lv(4.6, 3.4, 2.6), MISO_GRACE_S = lv(0.9, 0.6, 0.35);
         const ZONE = lv([18, 82], [24, 76], [32, 68]);
+        const brothSwirlSvg = `<svg width="112" height="112" viewBox="0 0 120 120" style="display:block;pointer-events:none"><circle cx="60" cy="60" r="52" fill="#D5893D" opacity="0.88"/><path d="M60 18 C85 18 102 36 102 60 C102 82 86 98 64 98 C44 98 30 83 30 64 C30 47 42 36 58 36 C71 36 80 45 80 58 C80 68 72 76 62 76 C54 76 48 70 48 62" fill="none" stroke="#F4CFA0" stroke-width="5" stroke-linecap="round" opacity="0.9"/><path d="M60 28 C78 28 92 42 92 60 C92 75 81 87 66 88" fill="none" stroke="#8C4E19" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/><rect x="37" y="42" width="12" height="12" rx="2.5" transform="rotate(-14 43 48)" fill="#FFF8E7" stroke="#4A3728" stroke-width="2"/><rect x="70" y="66" width="11" height="11" rx="2" transform="rotate(18 75 71)" fill="#FFF8E7" stroke="#4A3728" stroke-width="2"/><rect x="52" y="25" width="9" height="9" rx="2" transform="rotate(9 56 29)" fill="#FFF8E7" stroke="#4A3728" stroke-width="1.8"/><circle cx="76" cy="40" r="5" fill="#52B788" stroke="#2D6A4F" stroke-width="2"/><circle cx="76" cy="40" r="2" fill="#D8F3DC"/><circle cx="44" cy="76" r="4.5" fill="#52B788" stroke="#2D6A4F" stroke-width="2"/><circle cx="44" cy="76" r="1.8" fill="#D8F3DC"/><circle cx="62" cy="56" r="3.5" fill="#74C69D" stroke="#2D6A4F" stroke-width="1.6"/></svg>`;
+        const bowlArtHtml = miniArt('prop_miso_bowl', '', 186, 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0.96;pointer-events:none;');
         let timeLeft = MISO_TIME, progress = 0, rotation = 0, nextMilestone = 25;
-        let sinceSwitch = 9999;
-        let dragging = false, lastAngle = null, done = false;
+        let sinceSwitch = 999, wrongSfxCd = 0, warnShoutActive = false, warnedSoon = false;
+        let dragging = false, lastAngle = null, done = false, finishTimer = null;
         let targetDir = 1; // 1 = clockwise, -1 = counter-clockwise
-        let rpm = 0, dirTimer = 0, spills = 0;
+        let rpm = 0, dirTimer = 0, spills = 0, spillCounted = 0;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🌀 Miso Stir-Vortex!</strong>
+            <strong>Miso Stir-Vortex!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
           <div class="mama-shout" id="shout" style="color:#1B5E20">↻ STIR CLOCKWISE! Keep RPM in the GREEN zone!</div>
-          <div class="board" style="text-align:center">
+          <div class="board" id="misoBoard" style="text-align:center">
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:4px">
               <span>🐌 CLUMPS</span>
               <span id="misoDirBadge" style="background:#C8E6D5;border:2px solid var(--ink);border-radius:99px;padding:1px 10px">↻ CLOCKWISE!</span>
@@ -2857,9 +2828,9 @@
               <div style="position:absolute;left:${ZONE[0]}%;width:${ZONE[1] - ZONE[0]}%;top:0;bottom:0;background:#C8E6D5;border-left:2px solid var(--ink);border-right:2px solid var(--ink)"></div>
               <div class="needle" id="rpmNeedle" style="left:4%"></div>
             </div>
-            <div id="misoBowl" style="position:relative;width:186px;height:186px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle,#E9B872 0%,#C97B36 62%,#5C3A21 100%);border:6px solid #3D2314;touch-action:none;user-select:none;cursor:grab;display:flex;align-items:center;justify-content:center">
-              <div id="misoSwirl" style="font-size:58px;pointer-events:none;transition:transform 0.04s linear">🌀</div>
-              <div style="position:absolute;bottom:6px;pointer-events:none"><img src="${BMW_ASSETS['prop_miso_bowl']}" alt="Miso Bowl" style="width:36px;height:36px;object-fit:contain;display:block" /></div>
+            <div id="misoBowl" style="position:relative;width:186px;height:186px;margin:4px auto 10px;border-radius:50%;background:radial-gradient(circle,#E9B872 0%,#C97B36 62%,#5C3A21 100%);border:6px solid #3D2314;touch-action:none;user-select:none;cursor:grab;display:flex;align-items:center;justify-content:center;overflow:hidden">
+              ${bowlArtHtml}
+              <div id="misoSwirl" style="position:relative;z-index:2;pointer-events:none;will-change:transform">${brothSwirlSvg}</div>
             </div>
             <div class="gauge" style="height:24px;margin:4px 0">
               <div class="charge" id="misoFill" style="background:#E09F3E;width:0%"></div>
@@ -2867,6 +2838,7 @@
             <div id="misoPct" style="font-weight:900;font-size:14px;margin-top:2px">0%</div>
           </div>
         `;
+        const board = document.getElementById('misoBoard');
         const bowl = document.getElementById('misoBowl');
         const swirl = document.getElementById('misoSwirl');
         const fill = document.getElementById('misoFill');
@@ -2876,33 +2848,49 @@
         const rpmNeedle = document.getElementById('rpmNeedle');
         const dirBadge = document.getElementById('misoDirBadge');
 
-        const getAngle = (e) => {
+        registerMiniCleanup(() => { if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; } });
+
+        const getAngleInfo = (e) => {
           const rect = bowl.getBoundingClientRect();
-          return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2));
+          const dx = e.clientX - (rect.left + rect.width / 2);
+          const dy = e.clientY - (rect.top + rect.height / 2);
+          return { angle: Math.atan2(dy, dx), dist: Math.hypot(dx, dy) };
         };
 
         bowl.addEventListener('pointerdown', (e) => {
           if (done) return;
           dragging = true;
           bowl.setPointerCapture?.(e.pointerId);
-          lastAngle = getAngle(e);
+          const info = getAngleInfo(e);
+          lastAngle = info.dist < 18 ? null : info.angle;
         });
         bowl.addEventListener('pointermove', (e) => {
           if (!dragging || done) return;
-          const angle = getAngle(e);
+          const info = getAngleInfo(e);
+          // 18px center deadzone prevents false direction flips near the bowl center
+          if (info.dist < 18) {
+            lastAngle = null;
+            return;
+          }
+          const angle = info.angle;
           if (lastAngle !== null) {
             let da = angle - lastAngle;
             if (da > Math.PI) da -= Math.PI * 2;
             if (da < -Math.PI) da += Math.PI * 2;
             const absDa = Math.abs(da);
             if (absDa > 0.015 && absDa < 1.5) {
-              const correctDir = (da * targetDir) > 0 || sinceSwitch < MISO_GRACE_MS;
+              const correctDir = (da * targetDir) > 0 || sinceSwitch < MISO_GRACE_S;
               if (correctDir) {
-                rpm = Math.min(100, rpm + absDa * 16);
-                rotation += da * (180 / Math.PI) * 0.35;
-                swirl.style.transform = `rotate(${rotation}deg) scale(${1 + progress * 0.0025})`;
+                rpm = Math.min(100, rpm + absDa * 9.5);
+                rotation += da * (180 / Math.PI) * 0.45;
+                swirl.style.transform = `rotate(${rotation}deg) scale(${1 + progress * 0.0012})`;
               } else {
                 rpm = Math.max(0, rpm - 2.5);
+                if (wrongSfxCd <= 0) {
+                  playSfx('bonk');
+                  wrongSfxCd = 0.35;
+                }
+                warnShoutActive = true;
                 shout.style.color = '#D93829';
                 shout.textContent = targetDir === 1 ? '⚠️ WRONG WAY! STIR ↻ CLOCKWISE!' : '⚠️ WRONG WAY! STIR ↺ REVERSE!';
               }
@@ -2914,42 +2902,54 @@
         bowl.addEventListener('pointerup', stopDrag);
         bowl.addEventListener('pointercancel', stopDrag);
 
-        activeMinigameTimer = setInterval(() => {
-          if (done) return;
-          timeLeft -= 40;
-          dirTimer += 40;
-          sinceSwitch += 40;
-          rpm = Math.max(0, rpm - 1.2);
+        runMiniLoop(bowl, (dt) => {
+          if (done) return false;
+          timeLeft -= dt * 1000;
+          dirTimer += dt;
+          sinceSwitch += dt;
+          if (wrongSfxCd > 0) wrongSfxCd = Math.max(0, wrongSfxCd - dt);
+          rpm = Math.max(0, rpm - 26 * dt);
           rpmNeedle.style.left = Math.min(94, Math.max(2, rpm)) + '%';
           tFill.style.width = Math.max(0, (timeLeft / MISO_TIME) * 100) + '%';
-          if (dirTimer >= MISO_SWITCH_MS - 700 && dirTimer < MISO_SWITCH_MS - 660) {
+
+          if (!warnedSoon && dirTimer >= MISO_SWITCH_S - 0.7) {
+            warnedSoon = true;
             dirBadge.textContent = targetDir === 1 ? '↻ ...SWITCH SOON!' : '↺ ...SWITCH SOON!';
           }
 
           // Mid-stir direction reversal (with a short grace period)
-          if (dirTimer >= MISO_SWITCH_MS) {
+          if (dirTimer >= MISO_SWITCH_S) {
             dirTimer = 0;
             sinceSwitch = 0;
+            warnedSoon = false;
             targetDir *= -1;
             playSfx('ding');
             dirBadge.textContent = targetDir === 1 ? '↻ CLOCKWISE!' : '↺ REVERSE!';
             dirBadge.style.background = targetDir === 1 ? '#C8E6D5' : '#FCE39D';
+            warnShoutActive = true;
             shout.style.color = '#9A6300';
             shout.textContent = targetDir === 1 ? '🔄 SWITCH! STIR ↻ CLOCKWISE!' : '🔄 SWITCH! STIR ↺ REVERSE!';
           }
 
           if (rpm >= ZONE[0] && rpm <= ZONE[1]) {
-            progress = Math.min(100, progress + 1.25);
+            progress = Math.min(100, progress + 31.25 * dt);
+            if (warnShoutActive && sinceSwitch > 0.35) {
+              warnShoutActive = false;
+              shout.style.color = '#1B5E20';
+              shout.textContent = targetDir === 1 ? '↻ NICE! Keep RPM in the GREEN zone!' : '↺ NICE! Keep RPM in the GREEN zone!';
+            }
           } else if (rpm > ZONE[1] + 4) {
-            spills++;
-            progress = Math.max(0, progress - 0.65);
-            if (spills % 8 === 1) {
+            spills += dt * 25;
+            progress = Math.max(0, progress - 16 * dt);
+            if (Math.floor(spills / 8) >= spillCounted) {
+              spillCounted = Math.floor(spills / 8) + 1;
               bowl.classList.remove('shake'); void bowl.offsetWidth; bowl.classList.add('shake');
+              warnShoutActive = true;
               shout.style.color = '#D93829';
               shout.textContent = '💥 TOO FAST! MISO SPILLING!';
             }
           } else if (rpm < 15 && progress > 5) {
-            progress = Math.max(0, progress - 0.25);
+            progress = Math.max(0, progress - 6 * dt);
           }
 
           fill.style.width = progress + '%';
@@ -2960,35 +2960,50 @@
           }
           if (progress >= 100) {
             done = true;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             const q = spills <= 14 && timeLeft >= 1500 ? 'Perfect' : 'Good';
             shout.style.color = '#1B5E20';
-            shout.textContent = q === 'Perfect' ? '🌀 MASTER MISO VORTEX!' : '🌀 Smoothly stirred!';
-            setTimeout(() => finishChaosGame('Miso Stir-Vortex', '🌀', q), 220);
+            shout.textContent = q === 'Perfect' ? 'MASTER MISO VORTEX!' : 'Smoothly stirred!';
+            finishTimer = setTimeout(() => {
+              if (state.cookingOpen && board.isConnected) finishChaosGame('Miso Stir-Vortex', '🌀', q);
+            }, 220);
+            return false;
           } else if (timeLeft <= 0) {
             done = true;
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
             const q = progress >= 80 ? 'Good' : progress >= 50 ? 'Fair' : 'Bad';
             playSfx('bonk');
             finishChaosGame('Miso Stir-Vortex', '🌀', q);
+            return false;
           }
-        }, 40);
+        });
       }
 
       // 8. SHOO THE HAIRBALL! (TAP OR SWIPE THEM AWAY FROM THE SUSHI PLATTER)
       function startHairballFlickGame() {
         const total = lv(3, 5, 8), flightSecs = lv(1.7, 1.25, 1.0), gap = lv(1.15, 0.75, 0.5);
+        const hairballHtml = miniArt('mini_hairball', miniHairballSvg(38), 38);
+        const platterHtml = miniArt('dish_politburo_deluxe', '🍣', 64);
         let spawned = 0, shooed = 0, resolved = 0, cooldown = 0.25, done = false;
         const hairballs = [];
+        const pendingTimers = new Set();
+        const trackTimer = (fn, ms) => {
+          const id = setTimeout(() => { pendingTimers.delete(id); fn(); }, ms);
+          pendingTimers.add(id);
+          return id;
+        };
+        registerMiniCleanup(() => {
+          pendingTimers.forEach(id => clearTimeout(id));
+          pendingTimers.clear();
+        });
+
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
             <strong>💨 Shoo the Hairball! (0/${total})</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
-          <div class="mama-shout" id="shout">Tap or swipe each 🟤 before it hits the sushi!</div>
+          <div class="mama-shout" id="shout">Tap or swipe each hairball before it hits the sushi!</div>
           <div class="board mini-arena" id="hairballArena" style="height:300px;min-height:300px;background:linear-gradient(180deg,#FDF6EC 0%,#F3E1C8 100%)">
-            <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:38px;pointer-events:none;z-index:1;white-space:nowrap">🍣🍱🍤</div>
+            <div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:1;display:flex;align-items:center;justify-content:center">${platterHtml}</div>
             <div id="splatMark" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:34px;pointer-events:none;z-index:4;opacity:0;transition:opacity 0.2s">💥</div>
           </div>`;
         const arena = document.getElementById('hairballArena');
@@ -3000,19 +3015,22 @@
           spawned++;
           const startX = [14, 86, 50][(spawned - 1) % 3] + (Math.random() * 10 - 5);
           const el = document.createElement('div');
-          el.textContent = '🟤';
-          el.style.cssText = 'position:absolute;font-size:34px;padding:8px;transform:translate(-50%,-50%);pointer-events:none;z-index:3;transition:transform 0.22s,opacity 0.22s';
+          el.innerHTML = hairballHtml;
+          el.style.cssText = 'position:absolute;width:48px;height:48px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);pointer-events:none;z-index:3;transition:transform 0.22s,opacity 0.22s';
           arena.appendChild(el);
           hairballs.push({ el, startX, t: 0, x: startX, y: 10, secs: flightSecs * (0.9 + Math.random() * 0.2), sway: Math.random() * 6.28, active: true });
+        };
+        const updateHud = () => {
+          bannerTitle.textContent = `💨 Shoo the Hairball! (${resolved}/${total})`;
         };
         const shoo = hb => {
           hb.active = false; shooed++; resolved++;
           playSfx('ding');
-          hb.el.textContent = '💨';
-          hb.el.style.transform = `translate(${hb.startX < 50 ? '-140%' : '60%'}, -160%) scale(1.3)`;
+          hb.el.style.transform = `translate(${hb.startX < 50 ? '-140%' : '60%'}, -160%) scale(1.25)`;
           hb.el.style.opacity = '0';
-          bannerTitle.textContent = `💨 Shoo the Hairball! (${shooed}/${total})`;
-          shout.textContent = `💨 Shooed ${shooed}/${total}!`;
+          trackTimer(() => { hb.el.remove(); }, 240);
+          updateHud();
+          shout.textContent = `💨 Shooed ${shooed} (${resolved}/${total})`;
         };
         // Hit-tested on the arena so a swipe that starts on empty floor still catches them.
         // A fast swipe reports points far apart, so the whole line between two points counts.
@@ -3030,8 +3048,9 @@
           lastPt = { x: px, y: py };
         };
         arena.addEventListener('pointerdown', e => { arena.setPointerCapture?.(e.pointerId); lastPt = null; swat(e); });
-        arena.addEventListener('pointermove', e => { if (e.buttons > 0) swat(e); });
+        arena.addEventListener('pointermove', e => { if (e.buttons > 0 || e.pointerType === 'touch') swat(e); });
         arena.addEventListener('pointerup', () => { lastPt = null; });
+        arena.addEventListener('pointercancel', () => { lastPt = null; });
 
         runMiniLoop(arena, dt => {
           if (done) return false;
@@ -3050,17 +3069,18 @@
             if (hb.t >= 1) {
               hb.active = false; resolved++;
               playSfx('splat'); hb.el.remove();
+              updateHud();
               splatMark.style.opacity = '1';
-              setTimeout(() => { splatMark.style.opacity = '0'; }, 360);
+              trackTimer(() => { if (arena.isConnected && state.cookingOpen) splatMark.style.opacity = '0'; }, 360);
               arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-              shout.textContent = '🤢 SPLAT! On the deluxe sushi!';
+              shout.textContent = `🤢 SPLAT! On the deluxe sushi! (${resolved}/${total})`;
             }
           }
           if (resolved >= total) {
             done = true;
             const missed = total - shooed;
             const q = missed === 0 ? 'Perfect' : missed === 1 ? 'Good' : missed === 2 ? 'Fair' : 'Bad';
-            setTimeout(() => { if (arena.isConnected && state.cookingOpen) finishChaosGame('Shoo the Hairball', '💨', q); }, 420);
+            trackTimer(() => { if (arena.isConnected && state.cookingOpen) finishChaosGame('Shoo the Hairball', '💨', q); }, 420);
             return false;
           }
         });
@@ -3120,6 +3140,7 @@
 
       // Ready screen: what the game is, how to play it, and three levels. Tapping a level starts it.
       function showMiniReady(gameId, dish, needsNormal) {
+        runMiniCleanups();
         const g = MINI_GAMES[gameId];
         let last = savedMiniLevels()[gameId] || 'normal';
         if (needsNormal && last === 'easy') last = 'normal';
@@ -3542,9 +3563,11 @@
 
       // 9. 🔴 LASER-POINTER CROWD CONTROL: lure your own cats away from the VIP sashimi.
       function startLaserHerdGame() {
-        const total = lv(6500, 7500, 8500), boredAfter = lv(Infinity, 0.9, 0.6);
+        const total = lv(6500, 7500, 8500), boredAfter = lv(2.4, 0.9, 0.6);
+        const platterHtml = miniArt('dish_politburo_deluxe', '🍣', 56);
+        const laserEmitterHtml = miniArt('toy_laser_v5', '', 36, 'position:absolute;right:8px;bottom:8px;z-index:2;opacity:0.9;');
         let done = false, hits = 0, clock = 0, still = 0, bored = false;
-        let laser = { x: 20, y: 20 };
+        let laser = { x: 80, y: 82 };
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
@@ -3552,22 +3575,25 @@
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Drag the 🔴 to pull the cats off the 🍣</div>
+          <div class="mama-shout" id="shout">Drag the red dot to pull cats off the platter!</div>
           <div class="board mini-arena" id="laserArena" style="height:300px;min-height:300px;background:radial-gradient(circle,#FFFDF9 0%,#F5E6D3 75%,#E6D2B8 100%);cursor:crosshair">
-            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#FCE39D;border:3px dashed #D93829;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none;z-index:2">🍣</div>
-            <div id="laserDot" style="position:absolute;left:20%;top:20%;transform:translate(-50%,-50%);font-size:24px;pointer-events:none;z-index:5;filter:drop-shadow(0 0 8px #FF2A2A)">🔴</div>
+            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:#FCE39D;border:3px dashed #D93829;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2">${platterHtml}</div>
+            ${laserEmitterHtml}
+            <div id="laserDot" style="position:absolute;left:80%;top:82%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#FFF 0%,#FF3B30 42%,#D90429 75%,rgba(217,4,41,0) 100%);box-shadow:0 0 10px 4px rgba(255,42,42,0.85),0 0 22px 8px rgba(255,42,42,0.45);pointer-events:none;z-index:5"></div>
           </div>`;
         const arena = document.getElementById('laserArena');
         const dotEl = document.getElementById('laserDot');
         const shout = document.getElementById('shout');
         const tFill = document.getElementById('tFill');
-        const cats = [[18, 22], [82, 24], [50, 86], [16, 80]].slice(0, lv(2, 3, 4)).map(([x, y]) => {
+        // Spawn positions kept off the opposite ray behind center relative to initial laser (80, 82)
+        const cats = [[76, 20], [22, 74], [82, 46], [46, 84]].slice(0, lv(2, 3, 4)).map(([x, y]) => {
+          const cat = miniCat();
           const el = document.createElement('div');
           el.style.cssText = 'position:absolute;pointer-events:none;z-index:3;transform:translate(-50%,-50%)';
-          el.innerHTML = catSVG(miniCat(), 'happy', 46);
+          el.innerHTML = catSVG(cat, 'happy', 46);
           el.style.left = x + '%'; el.style.top = y + '%';
           arena.appendChild(el);
-          return { x, y, cd: 0, el };
+          return { cat, mood: 'happy', x, y, cd: 0, el };
         });
 
         const moveLaser = e => {
@@ -3587,10 +3613,17 @@
           if (done) return false;
           clock += dt; still += dt;
           const left = total - clock * 1000, k = dt / 0.03;
+          const rw = arena.clientWidth || 320, rh = arena.clientHeight || 300;
           tFill.style.width = Math.max(0, left / total * 100) + '%';
           if (!bored && still > boredAfter) { bored = true; shout.textContent = '😾 Bored! Keep the dot moving.'; }
           for (const c of cats) {
-            if (c.cd > 0) c.cd -= dt;
+            if (c.cd > 0) {
+              c.cd -= dt;
+              if (c.cd <= 0 && c.mood !== 'happy') {
+                c.mood = 'happy';
+                c.el.innerHTML = catSVG(c.cat, 'happy', 46);
+              }
+            }
             // Cats chase the dot with a sneaky drift toward the platter. A still dot bores them.
             const dlx = laser.x - c.x, dly = laser.y - c.y, dLaser = Math.hypot(dlx, dly) || 1;
             const dcx = 50 - c.x, dcy = 50 - c.y, dCenter = Math.hypot(dcx, dcy) || 1;
@@ -3598,8 +3631,10 @@
             const step = Math.min(pull, dLaser);
             c.x = Math.max(6, Math.min(94, c.x + ((dlx / dLaser) * step + (dcx / dCenter) * drift) * k));
             c.y = Math.max(8, Math.min(92, c.y + ((dly / dLaser) * step + (dcy / dCenter) * drift) * k));
-            if (c.cd <= 0 && Math.hypot(c.x - 50, c.y - 50) < 13) {
+            if (c.cd <= 0 && Math.hypot((c.x - 50) * rw / 100, (c.y - 50) * rh / 100) < 34) {
               hits++; c.cd = 0.9;
+              c.mood = 'eating';
+              c.el.innerHTML = catSVG(c.cat, 'eating', 46);
               c.x = c.x < 50 ? 12 : 88; c.y = c.y < 50 ? 12 : 88;
               playSfx('bonk');
               arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
@@ -3619,10 +3654,11 @@
 
       // 10. 🤏 NORI SHRINK-WRAP SQUEEZE: hold to squeeze each ration cube into its regulation box.
       function startShrinkWrapGame() {
-        const cubes = lv(1, 2, 3), perfW = lv(12, 8, 6), goodPad = lv(7, 4, 3);
-        const v0 = lv(28, 38, 46), accel = lv(30, 50, 68), total = lv(7000, 9000, 11000);
+        const cubes = lv(1, 2, 3), perfW = lv(12, 9, 10), goodPad = lv(7, 4, 4);
+        const v0 = lv(28, 38, 42), accel = lv(30, 50, 54), total = lv(7000, 9000, 11000);
         const warn = activeDiff.key !== 'hard';
-        let squeeze = 0, held = 0, holding = false, done = false, clock = 0, pause = 0;
+        const onigiriHtml = miniArt('mini_onigiri', miniOnigiriSvg(52), 52);
+        let squeeze = 0, held = 0, holding = false, done = false, clock = 0, pause = 0, finishTimer = null;
         let cubeNo = 1, scores = [], PERF, GOOD;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
@@ -3634,7 +3670,7 @@
           <div class="mama-shout" id="shout">HOLD to squeeze, let go in the GREEN. It speeds up!</div>
           <div class="board mini-arena" id="sqBoard" style="padding:12px;text-align:center;display:block">
             <div style="position:relative;height:130px;display:flex;align-items:center;justify-content:center">
-              <div id="rationCube" style="width:128px;height:128px;border-radius:18px;background:linear-gradient(135deg,#3A3533 0%,#222 100%);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff">🍙</div>
+              <div id="rationCube" style="width:128px;height:128px;border-radius:18px;background:linear-gradient(135deg,#3A3533 0%,#222 100%);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;color:#fff">${onigiriHtml}</div>
               <div id="sqTargetBox" style="position:absolute;border:3px dashed #2E7D32;background:rgba(200,230,213,0.18);border-radius:12px;pointer-events:none"></div>
               <div id="sqTargetTag" style="position:absolute;top:2px;right:6px;font-family:monospace;font-size:10px;font-weight:900;background:#C8E6D5;border:2px solid #2E7D32;border-radius:99px;padding:1px 7px">TARGET ⬚</div>
             </div>
@@ -3649,6 +3685,8 @@
           </div>`;
         const cube = document.getElementById('rationCube');
         const sqFill = document.getElementById('sqFill');
+        const sqPerfEl = document.getElementById('sqPerf');
+        const sqGoodEl = document.getElementById('sqGood');
         const sqBtn = document.getElementById('sqBtn');
         const shout = document.getElementById('shout');
         const tFill = document.getElementById('tFill');
@@ -3658,47 +3696,52 @@
         const banner = content.querySelector('.mama-banner strong');
         const sqUi = { gauge: document.getElementById('sqGauge'), readout: document.getElementById('sqRead'), btn: sqBtn };
 
+        registerMiniCleanup(() => { if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; } });
+
         // Every cube gets its own box size, so you cannot learn one rhythm.
         const newCube = () => {
           const start = 52 + Math.floor(Math.random() * (32 - perfW));
           PERF = [start, start + perfW];
           GOOD = [start - goodPad, start + perfW + goodPad];
           squeeze = 0; held = 0; holding = false;
-          document.getElementById('sqPerf').style.cssText += `;left:${PERF[0]}%;width:${perfW}%`;
-          document.getElementById('sqGood').style.cssText += `;left:${GOOD[0]}%;width:${GOOD[1] - GOOD[0]}%`;
+          sqPerfEl.style.left = PERF[0] + '%';
+          sqPerfEl.style.width = perfW + '%';
+          sqGoodEl.style.left = GOOD[0] + '%';
+          sqGoodEl.style.width = (GOOD[1] - GOOD[0]) + '%';
           const px = Math.round(128 * (1 - ((start + perfW / 2) / 100) * 0.48));
           sqBox.style.width = sqBox.style.height = px + 'px';
           banner.textContent = `🤏 Shrink-Wrap (${cubeNo}/${cubes})`;
-          cube.textContent = '🍙'; cube.style.transform = 'scale(1)';
+          cube.innerHTML = onigiriHtml; cube.style.transform = 'scale(1)';
           paint('under');
         };
         const paint = z => {
-          const on = warn && z === 'perfect', over = warn && z === 'over';
+          const on = warn && z === 'perfect', inGood = warn && z === 'good', over = warn && z === 'over';
           sqFill.style.width = Math.min(100, squeeze) + '%';
           sqBox.style.borderStyle = on ? 'solid' : 'dashed';
-          sqBox.style.borderColor = on ? '#1B5E20' : over ? 'var(--alert)' : '#2E7D32';
-          sqBox.style.boxShadow = on ? '0 0 0 4px #76C893, 0 0 22px 6px rgba(118,200,147,0.95)' : 'none';
-          sqTag.textContent = on ? '✅ IN TARGET!' : over ? '⚠️ TOO TIGHT' : 'TARGET ⬚';
-          sqTag.style.background = on ? '#FCE39D' : over ? '#F6A896' : '#C8E6D5';
-          sqBoard.style.background = on ? '#DFF3E5' : over ? '#FBE3DC' : '#EFE4D2';
-          sqBtn.textContent = on ? '✅ LET GO NOW!' : over ? '⚠️ LET GO!!' : holding ? '🤏 SQUEEZING...' : '🤏 HOLD TO SQUEEZE!';
+          sqBox.style.borderColor = on ? '#1B5E20' : inGood ? '#388E3C' : over ? 'var(--alert)' : '#2E7D32';
+          sqBox.style.boxShadow = on ? '0 0 0 4px #76C893, 0 0 22px 6px rgba(118,200,147,0.95)' : inGood ? '0 0 0 2px #A8D5BA' : 'none';
+          sqTag.textContent = on ? '✅ IN TARGET!' : inGood ? '✓ GOOD — RELEASE' : over ? '⚠️ TOO TIGHT' : 'TARGET ⬚';
+          sqTag.style.background = on ? '#FCE39D' : inGood ? '#C8E6D5' : over ? '#F6A896' : '#C8E6D5';
+          sqBoard.style.background = on ? '#DFF3E5' : inGood ? '#EEF8F0' : over ? '#FBE3DC' : '#EFE4D2';
+          sqBtn.textContent = on ? '✅ LET GO NOW!' : inGood ? '✓ IN GREEN — RELEASE!' : over ? '⚠️ LET GO!!' : holding ? '🤏 SQUEEZING...' : '🤏 HOLD TO SQUEEZE!';
           if (warn) updateHoldGauge(sqUi, squeeze, GOOD, PERF);
           else { sqUi.readout.textContent = `${Math.round(squeeze)}%`; sqBtn.classList.remove('hold-btn-ready'); }
         };
         const finish = () => {
+          if (done) return;
           done = true;
           while (scores.length < cubes) scores.push(0);
           const q = scores.every(s => s === 3) ? 'Perfect' : scores.every(s => s >= 2) ? 'Good'
             : scores.reduce((a, b) => a + b, 0) >= cubes ? 'Fair' : 'Bad';
           playSfx(q === 'Perfect' || q === 'Good' ? 'ding' : 'bonk');
-          setTimeout(() => { if (sqBoard.isConnected && state.cookingOpen) finishChaosGame('Nori Shrink-Wrap Squeeze', '🤏', q); }, 450);
+          finishTimer = setTimeout(() => { if (sqBoard.isConnected && state.cookingOpen) finishChaosGame('Nori Shrink-Wrap Squeeze', '🤏', q); }, 450);
         };
         const score = popped => {
           holding = false;
           const s = popped ? 0 : (squeeze >= PERF[0] && squeeze <= PERF[1]) ? 3
             : (squeeze >= GOOD[0] && squeeze <= GOOD[1]) ? 2 : (squeeze >= GOOD[0] - 14) ? 1 : 0;
           scores.push(s);
-          if (popped) { playSfx('splat'); cube.textContent = '💥'; }
+          if (popped) { playSfx('splat'); cube.innerHTML = miniArt('mini_flame', miniFlameSvg(52), 52); }
           else playSfx(s >= 2 ? 'ding' : 'bonk');
           shout.textContent = popped ? '💥 IT BURST!' : s === 3 ? '⭐ PERFECT WRAP!' : s === 2 ? '👍 GOOD WRAP' : squeeze < PERF[0] ? '🫧 Too loose' : '😵 Too tight';
           pause = 0.55;
@@ -3731,16 +3774,19 @@
             squeeze = v0 * held + accel * held * held / 2;
             const wig = Math.sin(clock * 40) * (squeeze > 75 ? 5 : 2);
             cube.style.transform = `scale(${Math.max(0.48, 1 - (squeeze / 100) * 0.48)}) rotate(${wig}deg)`;
-            paint(squeeze > GOOD[1] ? 'over' : squeeze >= PERF[0] && squeeze <= PERF[1] ? 'perfect' : 'under');
+            paint(squeeze > GOOD[1] ? 'over' : squeeze >= PERF[0] && squeeze <= PERF[1] ? 'perfect' : squeeze >= GOOD[0] ? 'good' : 'under');
             if (squeeze >= 96) score(true);
           }
           if (left <= 0) { if (holding) score(false); finish(); return false; }
         });
       }
 
-      // 11. 🔔 FISH-BELL CURFEW GONG (3 ROUNDS: TAP WITHIN 380ms WHEN CUCKOO-CAT POPS OUT!)
+      // 11. 🔔 FISH-BELL CURFEW GONG (3 ROUNDS: TAP WITHIN LIMIT WHEN CUCKOO-CAT POPS OUT!)
       function startCurfewGongGame() {
-        const limit = lv(600, 430, 300), decoys = lv(0, 0, 0.6);
+        const limit = lv(600, 430, 370), decoys = lv(0, 0, 0.6);
+        const droneHtml = miniArt('prop_drone_v5', '🛸', 58);
+        const sirenHtml = miniArt('prop_siren_v5', '🚨', 44);
+        const gongHtml = miniArt('mini_gong', miniGongSvg(56), 56);
         let round = 0, wins = 0, phase = 'wait', popAt = 0, done = false;
         let roundTimeout = null;
         const content = document.getElementById('modalContent');
@@ -3751,10 +3797,10 @@
           </div>
           <div class="mama-shout" id="shout">Wait for the cuckoo-cat, then tap within ${limit}ms!</div>
           <div class="board" style="text-align:center;user-select:none">
-            <div id="cuckooStage" style="height:126px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;background:#FAF3E6;border:3px solid var(--ink);border-radius:12px;margin-bottom:10px">
-              🚪 ...
+            <div id="cuckooStage" style="height:126px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:32px;font-weight:900;background:#FAF3E6;border:3px solid var(--ink);border-radius:12px;margin-bottom:10px;cursor:pointer;touch-action:none">
+              ${gongHtml}<span style="font-size:15px;opacity:.7">Ready...</span>
             </div>
-            <button id="gongBtn" style="width:100%;padding:18px;font-size:16px;font-weight:900;background:var(--mustard)">🔔 RING GONG!</button>
+            <button id="gongBtn" style="width:100%;padding:14px;font-size:16px;font-weight:900;background:var(--mustard);touch-action:none;display:flex;align-items:center;justify-content:center;gap:8px">${miniArt('mini_gong', miniGongSvg(24), 24)}<span>RING GONG!</span></button>
           </div>
         `;
         const stage = document.getElementById('cuckooStage');
@@ -3765,6 +3811,7 @@
         const clearRoundTimers = () => {
           if (roundTimeout) { clearTimeout(roundTimeout); roundTimeout = null; }
         };
+        registerMiniCleanup(clearRoundTimers);
 
         const nextRound = () => {
           if (done || !stage.isConnected || !state.cookingOpen) return;
@@ -3780,8 +3827,8 @@
           banner.textContent = `🔔 Fish-Bell Curfew Gong (${round}/3)`;
           phase = 'wait';
           stage.style.background = '#FAF3E6';
-          stage.textContent = '🚪 ...';
-          shout.textContent = `Round ${round}/3: Hold steady... wait for 🐱🔔 NOW!`;
+          stage.innerHTML = '🚪 ...';
+          shout.textContent = `Round ${round}/3: Hold steady... wait for the cuckoo-cat!`;
 
           const delay = 800 + Math.floor(Math.random() * 1200);
           const popOut = () => {
@@ -3789,42 +3836,45 @@
             phase = 'go';
             popAt = performance.now();
             stage.style.background = '#FCE39D';
-            stage.textContent = '🐱🔔 NOW!';
+            stage.innerHTML = `${catSVG(miniCat(), 'zoom', 78)}${gongHtml}`;
+            shout.textContent = 'NOW!! TAP!';
             playSfx('ding');
             roundTimeout = setTimeout(() => {
-              if (done || phase !== 'go') return;
+              if (done || !stage.isConnected || !state.cookingOpen || phase !== 'go') return;
               phase = 'cooldown';
               playSfx('bonk');
               stage.style.background = '#FBE3DC';
-              stage.textContent = '💤 TOO SLOW!';
+              stage.innerHTML = '💤 TOO SLOW!';
               shout.textContent = `Too slow (>${limit}ms)! Next round...`;
               roundTimeout = setTimeout(nextRound, 650);
             }, limit);
           };
           roundTimeout = setTimeout(() => {
-            if (done) return;
+            if (done || !stage.isConnected || !state.cookingOpen) return;
             if (Math.random() >= decoys) return popOut();
             // A decoy drone: tapping now is a false start.
             stage.style.background = '#E8E2F0';
-            stage.textContent = '🛸👁️ ...';
+            stage.innerHTML = `${droneHtml}<span style="font-size:20px">...</span>`;
             shout.textContent = 'Just a drone. Do NOT ring!';
             roundTimeout = setTimeout(() => {
+              if (done || !stage.isConnected || !state.cookingOpen) return;
               stage.style.background = '#FAF3E6';
-              stage.textContent = '🚪 ...';
+              stage.innerHTML = '🚪 ...';
               roundTimeout = setTimeout(popOut, 500 + Math.random() * 700);
             }, 650);
           }, delay);
         };
 
-        gongBtn.addEventListener('pointerdown', () => {
-          if (done || phase === 'cooldown') return;
+        const ring = (e) => {
+          if (e) e.preventDefault();
+          if (done || !stage.isConnected || !state.cookingOpen || phase === 'cooldown') return;
           if (phase === 'wait') {
             clearRoundTimers();
             phase = 'cooldown';
             playSfx('bonk');
             stage.style.background = '#FBE3DC';
-            stage.textContent = '🚨 TOO EARLY!';
-            shout.textContent = 'False start! Wait for 🐱🔔 NOW!';
+            stage.innerHTML = `${sirenHtml}<span>TOO EARLY!</span>`;
+            shout.textContent = 'False start! Wait for the cuckoo-cat!';
             roundTimeout = setTimeout(nextRound, 650);
           } else if (phase === 'go') {
             const rt = Math.round(performance.now() - popAt);
@@ -3834,17 +3884,20 @@
               wins++;
               playSfx('flip');
               stage.style.background = '#C8E6D5';
-              stage.textContent = `🔔 GONG! (${rt}ms)`;
-              shout.textContent = `✨ Sharp reflexes! (${rt}ms) — ${wins}/${round} hit`;
+              stage.innerHTML = `${gongHtml}<span>${rt}ms</span>`;
+              shout.textContent = `Sharp reflexes! (${rt}ms) — ${wins}/${round} hit`;
             } else {
               playSfx('bonk');
               stage.style.background = '#FBE3DC';
-              stage.textContent = `💤 ${rt}ms`;
+              stage.innerHTML = `💤 ${rt}ms`;
               shout.textContent = `Too slow (>${limit}ms)!`;
             }
             roundTimeout = setTimeout(nextRound, 650);
           }
-        });
+        };
+
+        gongBtn.addEventListener('pointerdown', ring);
+        stage.addEventListener('pointerdown', ring);
 
         nextRound();
       }
@@ -3858,13 +3911,13 @@
       window.startPracticeToggle = () => {
         if (!currentMinigameDish) return;
         isPracticeMode = !isPracticeMode;
-        if (activeMinigameTimer) { clearInterval(activeMinigameTimer); activeMinigameTimer = null; }
+        runMiniCleanups();
         showToast(isPracticeMode ? '🧪 Practice Mode ON (Timer Paused!)' : '🔥 Starting Real Run!');
         openCooking(currentMinigameDish.id, true, currentMinigameArtKey, currentMinigameWildcard);
       };
 
       window.openCooking = (dishId, keepMode = false, artKey = null, wildcard = false) => {
-        if (activeMinigameTimer) { clearInterval(activeMinigameTimer); activeMinigameTimer = null; }
+        runMiniCleanups();
         state.cookingOpen = true;
         if (!keepMode) isPracticeMode = false;
         const dish = DISHES[dishId];
@@ -3895,37 +3948,10 @@
         else showMiniReady(MINI_GAMES[dishId] ? dishId : 'tuna', dish, cookNeedsNormal);
       };
 
-      function _oldOpenCooking(dishId) {
-        if (activeMinigameTimer) { clearInterval(activeMinigameTimer); activeMinigameTimer = null; }
-        state.cookingOpen = true;
-        const dish = DISHES[dishId];
-        document.getElementById('modalBg').classList.add('open');
-
-        // 50% chance to trigger a random chaotic WarioWare-style minigame for this dish!
-        if (Math.random() < 0.5) {
-          activeChaosDish = dish;
-          const chaosPool = ['fire', 'kart', 'toss', 'redact', 'wasabi', 'tempura', 'miso', 'hairball'];
-          const chaos = chaosPool[Math.floor(Math.random() * chaosPool.length)];
-          if (chaos === 'fire') startFireTraceGame();
-          else if (chaos === 'kart') startFishKartGame();
-          else if (chaos === 'toss') startPaperTossGame();
-          else if (chaos === 'redact') startRedactMenuGame();
-          else if (chaos === 'wasabi') startWasabiDetonationGame();
-          else if (chaos === 'tempura') startTempuraDodgeGame();
-          else if (chaos === 'miso') startMisoStirGame();
-          else startHairballFlickGame();
-          return;
-        }
-
-        activeChaosDish = null;
-        if (dishId === 'salmon') startSalmonStep1(dish);
-        else if (dishId === 'tamago') startTamagoFlip(dish);
-        else startTunaMakiRoll(dish);
-      };
-
       function startSalmonStep1(dish) {
         const total = lv(10000, 8200, 8000), lineMs = lv(1900, 1350, 1000);
-        let hits = 0, misses = 0, timeLeft = total, spawnTimer = null, lineVisible = true, curAngle = 0;
+        let hits = 0, misses = 0, timeLeft = total, spawnTimer = null, pendingMoveTimer = null, pendingStep2Timer = null;
+        let lineVisible = true, curAngle = 0, done = false;
         const shapes = [
           { name: 'Classic Fillet', css: 'border-radius:18px;width:270px;height:106px;' },
           { name: 'Belly Wedge',    css: 'clip-path:polygon(6% 18%, 96% 4%, 100% 96%, 0% 82%);width:280px;height:112px;' },
@@ -3945,9 +3971,9 @@
             </div>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">${isPracticeMode ? '🧪 PRACTICE (Timer Paused) — Slice angled lines!' : `Slice ${totalCuts} angled lines! Off-line taps cost time!`}</div>
+          <div class="mama-shout" id="shout">${isPracticeMode ? '🧪 PRACTICE (Timer Paused) — Swipe or tap lines!' : `Swipe or tap ${totalCuts} angled lines! (1 miss grace)`}</div>
           <div class="board">
-            <div class="fish-block" id="fishBlock" style="background:${dish.color};display:block;cursor:crosshair;${shape.css}">
+            <div class="fish-block" id="fishBlock" style="background:${dish.color};display:block;cursor:crosshair;touch-action:none;${shape.css}">
               <button class="cut-btn" id="movingCut" style="position:absolute;top:-12px;left:20%;width:50px;transition:opacity 0.14s,transform 0.14s"><span></span></button>
             </div>
           </div>
@@ -3955,9 +3981,17 @@
         const tFill = document.getElementById('tFill');
         const fishBlock = document.getElementById('fishBlock');
         const cutEl = document.getElementById('movingCut');
+        const shoutEl = document.getElementById('shout');
         const banner = content.querySelector('.mama-banner strong');
 
+        registerMiniCleanup(() => {
+          if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
+          if (pendingMoveTimer) { clearTimeout(pendingMoveTimer); pendingMoveTimer = null; }
+          if (pendingStep2Timer) { clearTimeout(pendingStep2Timer); pendingStep2Timer = null; }
+        });
+
         function moveLine() {
+          if (done || !state.cookingOpen || !fishBlock.isConnected) return;
           curAngle = Math.floor(Math.random() * 68) - 34;
           cutEl.style.left = (12 + Math.floor(Math.random() * 72)) + '%';
           cutEl.style.transform = `rotate(${curAngle}deg)`;
@@ -3967,35 +4001,40 @@
         }
         moveLine();
         spawnTimer = setInterval(() => {
+          if (done || !state.cookingOpen || !fishBlock.isConnected) {
+            clearInterval(spawnTimer); spawnTimer = null;
+            return;
+          }
           if (lineVisible) {
             cutEl.style.opacity = '0'; cutEl.style.pointerEvents = 'none'; lineVisible = false;
-            setTimeout(() => { if (hits < totalCuts && (isPracticeMode || timeLeft > 0)) moveLine(); }, 220);
+            if (pendingMoveTimer) clearTimeout(pendingMoveTimer);
+            pendingMoveTimer = setTimeout(() => {
+              if (!done && state.cookingOpen && fishBlock.isConnected && hits < totalCuts && (isPracticeMode || timeLeft > 0)) moveLine();
+            }, 220);
           }
         }, lineMs);
 
         activeMinigameTimer = setInterval(() => {
+          if (done || !state.cookingOpen || !fishBlock.isConnected) {
+            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            return;
+          }
           if (isPracticeMode) return;
           timeLeft -= 50;
           tFill.style.width = Math.max(0, (timeLeft / total) * 100) + '%';
           if (timeLeft <= 0) {
+            done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
-            const pts = Math.max(0, (hits >= totalCuts - 1 ? 1 : 0) - misses);
+            if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
+            const missPenalty = Math.max(0, misses - 1);
+            const pts = Math.max(0, (hits >= totalCuts - 1 ? 1 : 0) - missPenalty);
             startSalmonStep2(dish, pts);
           }
         }, 50);
 
-        fishBlock.addEventListener('pointerdown', (e) => {
-          if (e.target === cutEl || cutEl.contains(e.target)) return;
-          misses++;
-          if (!isPracticeMode) timeLeft = Math.max(200, timeLeft - 650);
-          fishBlock.classList.remove('shake'); void fishBlock.offsetWidth; fishBlock.classList.add('shake');
-          document.getElementById('shout').textContent = `😬 SLIPPED OFF THE LINE! (${misses} miss${misses > 1 ? 'es' : ''}, -0.65s)`;
-        });
-
         const onSlice = (e) => {
           if (e) e.stopPropagation();
-          if (!lineVisible) return;
+          if (done || !lineVisible || !state.cookingOpen || !fishBlock.isConnected) return;
           playSfx('slice');
           hits++; lineVisible = false;
           cutEl.style.opacity = '0'; cutEl.style.pointerEvents = 'none';
@@ -4008,117 +4047,85 @@
           fishBlock.appendChild(seam);
           requestAnimationFrame(() => { seam.style.width = '9px'; });
           banner.textContent = `🔪 ${shape.name} (${hits}/${totalCuts})`;
-          document.getElementById('shout').textContent = hits >= totalCuts ? '✨ CLEAN CUTS!' : `🔪 SLICE ${hits}/${totalCuts}!`;
+          shoutEl.textContent = hits >= totalCuts ? '✨ CLEAN CUTS!' : `🔪 SLICE ${hits}/${totalCuts}!`;
           if (hits >= totalCuts) {
+            done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
+            if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
             if (isPracticeMode) {
-              document.getElementById('shout').textContent = '🧪 Practice Complete! Tap ▶ Real Run to play for real!';
+              shoutEl.textContent = '🧪 Practice Complete! Tap ▶ Real Run to play for real!';
               return;
             }
             const rawPts = timeLeft > 2800 ? 2 : 1;
-            setTimeout(() => startSalmonStep2(dish, Math.max(0, rawPts - misses)), 320);
+            const missPenalty = Math.max(0, misses - 1);
+            pendingStep2Timer = setTimeout(() => {
+              if (state.cookingOpen && fishBlock.isConnected) startSalmonStep2(dish, Math.max(0, rawPts - missPenalty));
+            }, 320);
           } else {
-            setTimeout(() => { if (isPracticeMode || timeLeft > 0) moveLine(); }, 200);
+            if (pendingMoveTimer) clearTimeout(pendingMoveTimer);
+            pendingMoveTimer = setTimeout(() => {
+              if (!done && state.cookingOpen && fishBlock.isConnected && (isPracticeMode || timeLeft > 0)) moveLine();
+            }, 200);
           }
         };
-        cutEl.addEventListener('pointerdown', onSlice);
-        cutEl.addEventListener('pointerenter', (e) => { if (e.buttons) onSlice(e); });
-      }
 
-      function _oldSalmonStep1(dish) {
-        let hits = 0, misses = 0, timeLeft = 8500, spawnTimer = null, lineVisible = true;
-        const content = document.getElementById('modalContent');
-        content.innerHTML = `
-          <div class="mama-banner">
-            <strong>🔪 STEP 1/2: Precision Salmon Slice (0/4)</strong>
-            <button onclick="closeCooking()">ESC</button>
-          </div>
-          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Aim carefully! Clicking off the line penalizes you!</div>
-          <div class="board">
-            <div class="fish-block" id="fishBlock" style="background:${dish.color};display:block;cursor:crosshair">
-              <button class="cut-btn" id="movingCut" style="position:absolute;top:-12px;left:20%;width:64px;transition:opacity 0.15s"><span></span></button>
-            </div>
-          </div>
-        `;
-        const tFill = document.getElementById('tFill');
-        const fishBlock = document.getElementById('fishBlock');
-        const cutEl = document.getElementById('movingCut');
-        const banner = content.querySelector('.mama-banner strong');
-
-        let currentAngle = 0;
-        function moveLine() {
-          currentAngle = Math.floor(Math.random() * 65) - 32; // -32deg to +32deg
-          cutEl.style.left = (12 + Math.floor(Math.random() * 72)) + '%';
-          cutEl.style.transform = `rotate(${currentAngle}deg)`;
-          cutEl.style.opacity = '1';
-          cutEl.style.pointerEvents = 'auto';
-          lineVisible = true;
-        }
-        moveLine();
-        spawnTimer = setInterval(() => {
-          if (lineVisible) {
-            cutEl.style.opacity = '0'; cutEl.style.pointerEvents = 'none'; lineVisible = false;
-            setTimeout(() => { if (hits < 4 && timeLeft > 0) moveLine(); }, 260);
+        // Support real touch-swipe slicing across #fishBlock without instant off-line penalty on pointerdown
+        let swiping = false, slicedThisSwipe = false, lastSwipePt = null;
+        const pointHitsCut = (x, y) => {
+          const r = cutEl.getBoundingClientRect();
+          return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10;
+        };
+        const segHitsCut = (a, b) => {
+          const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 10));
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            if (pointHitsCut(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return true;
           }
-        }, 1850);
+          return false;
+        };
 
-        activeMinigameTimer = setInterval(() => {
-          timeLeft -= 50;
-          tFill.style.width = Math.max(0, (timeLeft / 8500) * 100) + '%';
-          if (timeLeft <= 0) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
-            const pts = Math.max(0, (hits >= 3 ? 1 : 0) - misses);
-            startSalmonStep2(dish, pts);
-          }
-        }, 50);
-
-        // Penalty for clicking the fillet OFF the slice line!
-        fishBlock.addEventListener('pointerdown', (e) => {
-          if (e.target === cutEl || cutEl.contains(e.target)) return;
-          misses++;
-          timeLeft = Math.max(200, timeLeft - 600);
-          fishBlock.classList.remove('shake'); void fishBlock.offsetWidth; fishBlock.classList.add('shake');
-          document.getElementById('shout').textContent = `😬 SLIPPED OFF THE LINE! (${misses} miss${misses > 1 ? 'es' : ''}, -0.6s)`;
+        cutEl.addEventListener('pointerdown', (e) => {
+          swiping = false; slicedThisSwipe = true;
+          onSlice(e);
         });
-
-        const onSlice = (e) => {
-          if (e) e.stopPropagation();
-          if (!lineVisible) return;
-          playSfx('slice');
-          hits++; lineVisible = false;
-          cutEl.style.opacity = '0'; cutEl.style.pointerEvents = 'none';
-          fishBlock.classList.remove('shake'); void fishBlock.offsetWidth; fishBlock.classList.add('shake');
-          const fx = document.createElement('div');
-          fx.className = 'slash-fx'; fx.style.left = cutEl.style.left;
-          fx.style.transform = `rotate(${currentAngle}deg)`;
-          fishBlock.appendChild(fx); setTimeout(() => fx.remove(), 300);
-          // Leave a permanent physical angled cut seam splitting the salmon fillet!
-          const seam = document.createElement('div');
-          seam.style.cssText = `position:absolute;top:-6px;bottom:-6px;left:${cutEl.style.left};width:5px;background:#EFE4D2;border-left:2px solid #4A3728;border-right:2px solid #4A3728;pointer-events:none;transform:rotate(${currentAngle}deg);transform-origin:center center;transition:width 0.2s ease`;
-          fishBlock.appendChild(seam);
-          requestAnimationFrame(() => { seam.style.width = '9px'; });
-          fishBlock.style.width = (250 + hits * 8) + 'px';
-          banner.textContent = `🔪 STEP 1/2: Precision Salmon Slice (${hits}/4)`;
-          document.getElementById('shout').textContent = hits >= 4 ? '✨ CLEAN CUTS! NOW SHAPE RICE!' : `🔪 CLEAN SLICE ${hits}/4!`;
-          if (hits >= 4) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
-            const rawPts = timeLeft > 3000 ? 2 : 1;
-            const finalPts = Math.max(0, rawPts - misses);
-            setTimeout(() => startSalmonStep2(dish, finalPts), 320);
-          } else {
-            setTimeout(() => { if (timeLeft > 0) moveLine(); }, 220);
+        fishBlock.addEventListener('pointerdown', (e) => {
+          if (done || e.target === cutEl || cutEl.contains(e.target)) return;
+          swiping = true;
+          slicedThisSwipe = false;
+          lastSwipePt = { x: e.clientX, y: e.clientY };
+          fishBlock.setPointerCapture?.(e.pointerId);
+        });
+        fishBlock.addEventListener('pointermove', (e) => {
+          if (!swiping || slicedThisSwipe || done || !lineVisible) return;
+          const pt = { x: e.clientX, y: e.clientY };
+          if (segHitsCut(lastSwipePt || pt, pt)) {
+            slicedThisSwipe = true;
+            onSlice(e);
           }
-        };
-        cutEl.addEventListener('pointerdown', onSlice);
-        cutEl.addEventListener('pointerenter', (e) => { if (e.buttons) onSlice(e); });
+          lastSwipePt = pt;
+        });
+        fishBlock.addEventListener('pointerup', (e) => {
+          if (!swiping || done) { swiping = false; lastSwipePt = null; return; }
+          swiping = false; lastSwipePt = null;
+          if (!slicedThisSwipe && e.target !== cutEl && !cutEl.contains(e.target)) {
+            misses++;
+            if (!isPracticeMode) timeLeft = Math.max(200, timeLeft - 650);
+            fishBlock.classList.remove('shake'); void fishBlock.offsetWidth; fishBlock.classList.add('shake');
+            shoutEl.textContent = misses === 1
+              ? `😬 Slipped! (1st miss grace, -0.65s)`
+              : `😬 SLIPPED OFF THE LINE! (${misses} misses, -0.65s)`;
+          }
+        });
+        fishBlock.addEventListener('pointercancel', () => { swiping = false; lastSwipePt = null; });
       }
 
       function startSalmonStep2(dish, slicePts) {
-        let charge = 0;
+        runMiniCleanups();
+        const pressSpeed = lv(2.3, 2.9, 3.3);
+        const good = [58, 90], gold = lv([68, 82], [69, 81], [69, 81]);
+        const goldMid = (gold[0] + gold[1]) / 2;
+        const onigiriHtml = miniArt('mini_onigiri', miniOnigiriSvg(52), 52);
+        let charge = 0, done = false;
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
@@ -4127,15 +4134,17 @@
           </div>
           <div class="mama-shout" id="shout">Release in GOLD for Perfect (don't squish!)</div>
           <div class="board">
-            <div style="text-align:center;font-size:32px;transition:transform 0.08s" id="riceBall">🍙</div>
+            <div style="height:58px;display:flex;align-items:center;justify-content:center;margin-bottom:4px">
+              <div id="riceBall" style="display:flex;align-items:center;justify-content:center;transition:transform 0.08s">${onigiriHtml}</div>
+            </div>
             <div class="gauge" id="pressGauge">
-              <div class="sweet" style="left:58%;width:32%"></div>
-              <div class="sweet-perfect"></div>
-              <span class="zone-tag" style="left:75%">★</span>
+              <div class="sweet" style="left:${good[0]}%;width:${good[1] - good[0]}%"></div>
+              <div class="sweet-perfect" style="left:${gold[0]}%;width:${gold[1] - gold[0]}%"></div>
+              <span class="zone-tag" style="left:${goldMid}%">★</span>
               <div class="charge" id="chargeFill"></div>
             </div>
-            <div class="gauge-readout"><span style="font-size:10px">GREEN 58–90% · ★ GOLD 70–80%</span><span class="now" id="pressRead">0%</span></div>
-            <button id="pressBtn" style="width:100%;padding:14px;margin-top:8px;background:var(--mustard)">HOLD TO SHAPE NIGIRI</button>
+            <div class="gauge-readout"><span style="font-size:10px">GREEN ${good[0]}–${good[1]}% · ★ GOLD ${gold[0]}–${gold[1]}%</span><span class="now" id="pressRead">0%</span></div>
+            <button id="pressBtn" style="width:100%;padding:14px;margin-top:8px;background:var(--mustard);touch-action:none">HOLD TO SHAPE NIGIRI</button>
           </div>
         `;
         const btn = document.getElementById('pressBtn');
@@ -4143,25 +4152,41 @@
         const rice = document.getElementById('riceBall');
         const pUi = { gauge: document.getElementById('pressGauge'), readout: document.getElementById('pressRead'), btn };
         const pShout = document.getElementById('shout');
-        btn.addEventListener('pointerdown', () => {
+
+        const release = () => {
+          if (done || !activeMinigameTimer) return;
+          done = true;
+          clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+          if (!state.cookingOpen || !btn.isConnected) return;
+          const pressPts = (charge >= gold[0] && charge <= gold[1]) ? 2 : (charge >= good[0] && charge <= good[1]) ? 1 : 0;
+          const total = slicePts + pressPts;
+          showMamaStamp(dish, total >= 4 ? 'Perfect' : total === 3 ? 'Good' : total >= 1 ? 'Fair' : 'Bad');
+        };
+        registerMiniCleanup(() => {
+          window.removeEventListener('pointerup', release);
+          window.removeEventListener('pointercancel', release);
+        });
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (done || activeMinigameTimer) return;
+          btn.setPointerCapture?.(e.pointerId);
           charge = 0;
           activeMinigameTimer = setInterval(() => {
-            charge = Math.min(100, charge + lv(2.3, 3.1, 4.3));
+            if (done || !state.cookingOpen || !btn.isConnected) {
+              clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+              return;
+            }
+            charge = Math.min(100, charge + pressSpeed);
             fill.style.width = charge + '%';
-            const pz = updateHoldGauge(pUi, charge, [58, 90], [70, 80]);
+            const pz = updateHoldGauge(pUi, charge, good, gold);
             if (pShout) pShout.textContent = pz === 'perfect' ? '⭐ GOLD! LET GO NOW!' : pz === 'good' ? '✅ Green, release!' : pz === 'over' ? '⚠️ SQUISHED! Let go!' : 'Pressing...';
             rice.style.transform = `scale(${1 + charge * 0.002}, ${1 - charge * 0.004})`;
           }, 26);
         });
-        const release = () => {
-          if (!activeMinigameTimer) return;
-          clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-          const pressPts = (charge >= 70 && charge <= 80) ? 2 : (charge >= 58 && charge <= 90) ? 1 : 0;
-          const total = slicePts + pressPts;
-          showMamaStamp(dish, total >= 4 ? 'Perfect' : total === 3 ? 'Good' : total >= 1 ? 'Fair' : 'Bad');
-        };
         btn.addEventListener('pointerup', release);
-        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+        window.addEventListener('pointerup', release);
+        window.addEventListener('pointercancel', release);
       }
 
       const EGG_PAN_SRC = BMW_ASSETS['prop_tamago_pan'];
@@ -4220,8 +4245,8 @@
             shout.textContent = '💥 SPLAT! It is on the floor now.';
           }
           banner.textContent = `🍳 Tamago Pan-Flip (${flips}/${rounds})`;
-          speed += lv(7, 9, 20);
-          hold = 0.45; // the needle stops a moment so you can see where you hit
+          speed = Math.min(lv(999, 999, 150), speed + lv(7, 9, 20));
+          hold = 0.58; // matches .splatting animation duration
         });
 
         runMiniLoop(needle, dt => {
@@ -4252,74 +4277,19 @@
         startTunaStep2(dish, 2);
       }
 
-      function _unusedTunaStep1(dish) {
-        let placed = 0, timeLeft = 5200, spawnTimer = null, spotVisible = true;
-        const content = document.getElementById('modalContent');
-        content.innerHTML = `
-          <div class="mama-banner">
-            <strong>🐟 STEP 1/2: Place Tuna Cubes (0/3)</strong>
-            <button onclick="closeCooking()">ESC</button>
-          </div>
-          <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
-          <div class="mama-shout" id="shout">Tap the tuna spot before it moves!</div>
-          <div class="board">
-            <div class="fish-block" id="noriSheet" style="background:#3B423F;display:block">
-              <button id="tunaSpot" style="position:absolute;top:18px;left:20%;width:44px;height:44px;border-radius:10px;background:#E57A77;color:#fff;font-size:18px;padding:0">🐟</button>
-            </div>
-          </div>
-        `;
-        const tFill = document.getElementById('tFill');
-        const spot = document.getElementById('tunaSpot');
-        const sheet = document.getElementById('noriSheet');
-        const banner = content.querySelector('.mama-banner strong');
-
-        function moveSpot() {
-          spot.style.left = (8 + Math.floor(Math.random() * 72)) + '%';
-          spot.style.opacity = '1'; spot.style.pointerEvents = 'auto'; spotVisible = true;
-        }
-        moveSpot();
-        spawnTimer = setInterval(() => {
-          spot.style.opacity = '0'; spot.style.pointerEvents = 'none'; spotVisible = false;
-          setTimeout(() => { if (placed < 3 && timeLeft > 0) moveSpot(); }, 200);
-        }, 900);
-
-        activeMinigameTimer = setInterval(() => {
-          timeLeft -= 50;
-          tFill.style.width = Math.max(0, (timeLeft / 5200) * 100) + '%';
-          if (timeLeft <= 0) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
-            startTunaStep2(dish, placed >= 2 ? 1 : 0);
-          }
-        }, 50);
-
-        spot.addEventListener('pointerdown', () => {
-          if (!spotVisible) return;
-          placed++; spotVisible = false;
-          spot.style.opacity = '0'; spot.style.pointerEvents = 'none';
-          sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
-          banner.textContent = `🐟 STEP 1/2: Place Tuna Cubes (${placed}/3)`;
-          document.getElementById('shout').textContent = placed >= 3 ? '✨ LOADED! NOW ROLL CAREFULLY!' : `🐟 PLACED ${placed}/3!`;
-          if (placed >= 3) {
-            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearInterval(spawnTimer);
-            setTimeout(() => startTunaStep2(dish, timeLeft > 2200 ? 2 : 1), 300);
-          } else {
-            setTimeout(() => { if (timeLeft > 0) moveSpot(); }, 180);
-          }
-        });
-      }
-
       function startTunaStep2(dish, placePts) {
+        runMiniCleanups();
         const total = lv(10500, 8500, 8000), twitch = lv(620, 380, 240), penalty = lv(5, 8, 12);
+        const sirenBadge = miniArt('prop_siren_v5', '', 22);
+        const tunaIcon = miniArt('dish_tuna', '🍣', 22);
         let progress = 0, dragging = false, lastY = 0, timeLeft = total, isRed = false, rips = 0;
-        let lastRollTime = Date.now();
+        let lastRollTime = Date.now(), redAt = 0, lastRipAt = 0;
         let lightTimeout = null, done = false;
         const bossCat = CATS.find(c => c.id === 'albus') || CATS[0];
         const content = document.getElementById('modalContent');
         content.innerHTML = `
           <div class="mama-banner">
-            <strong>🍙 SQUID-CAT: Red Light / Green Light Roll!</strong>
+            <strong>SQUID-CAT: Red Light / Green Light Roll!</strong>
             <button onclick="closeCooking()">ESC</button>
           </div>
           <div class="timer-bar"><div class="timer-fill" id="tFill"></div></div>
@@ -4328,42 +4298,54 @@
             <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;position:relative">
               <div id="squidCatWrap" style="transition:transform 0.18s ease, filter 0.18s ease;transform:scaleX(-1);filter:brightness(0.8);position:relative">
                 ${catSVG(bossCat, 'waiting', 82)}
-                <div id="squidEyes" style="display:none;position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:18px;letter-spacing:4px;filter:drop-shadow(0 0 6px #FF1E1E)">🔴🔴</div>
+                <div id="squidEyes" style="display:none;position:absolute;top:29px;left:50%;transform:translateX(-50%);gap:10px;align-items:center;justify-content:center;pointer-events:none">
+                  <span style="display:block;width:13px;height:6px;border-radius:50%;background:#FF2424;box-shadow:0 0 8px 3px rgba(255,30,30,0.95),0 0 2px #FFF;transform:rotate(12deg)"></span>
+                  <span style="display:block;width:13px;height:6px;border-radius:50%;background:#FF2424;box-shadow:0 0 8px 3px rgba(255,30,30,0.95),0 0 2px #FFF;transform:rotate(-12deg)"></span>
+                </div>
               </div>
-              <div id="squidStatus" class="pill" style="background:#C8E6D5;font-size:13px">🟢 BACK TURNED</div>
+              <div id="squidStatus" class="pill" style="background:#C8E6D5;font-size:13px;display:inline-flex;align-items:center;gap:5px">🟢 BACK TURNED</div>
             </div>
-            <div class="roll-mat" id="rollMat">
-              <div class="roll-log" id="rollLog">🍣 ROLL UP ↑ — 0%</div>
+            <div class="roll-mat" id="rollMat" style="touch-action:none">
+              <div class="roll-log" id="rollLog" style="display:flex;align-items:center;justify-content:center;gap:6px">${tunaIcon}<span id="rollLogText">ROLL UP ↑ — 0%</span></div>
             </div>
           </div>
         `;
         const mat = document.getElementById('rollMat');
         const log = document.getElementById('rollLog');
+        const logText = document.getElementById('rollLogText');
         const tFill = document.getElementById('tFill');
         const shout = document.getElementById('shout');
         const squidWrap = document.getElementById('squidCatWrap');
         const squidEyes = document.getElementById('squidEyes');
         const squidStatus = document.getElementById('squidStatus');
 
+        const stopDrag = () => { dragging = false; };
+        registerMiniCleanup(() => {
+          if (lightTimeout) { clearTimeout(lightTimeout); lightTimeout = null; }
+          window.removeEventListener('pointerup', stopDrag);
+          window.removeEventListener('pointercancel', stopDrag);
+        });
+
         function scheduleLight() {
           if (done || !mat.isConnected || !state.cookingOpen) return;
           const dur = isRed ? (900 + Math.random() * 650) * lv(0.8, 1, 1.15) : (1200 + Math.random() * 850) * lv(1.25, 1, 0.8);
           lightTimeout = setTimeout(() => {
-            if (done) return;
+            if (done || !mat.isConnected || !state.cookingOpen) return;
             if (!isRed) {
               // Brief ear-twitch warning before snapping forward!
-              squidStatus.textContent = '⚠️ *EAR TWITCH!*';
+              squidStatus.innerHTML = '⚠️ *EAR TWITCH!*';
               squidStatus.style.background = '#FCE39D';
               squidWrap.style.transform = 'scaleX(-1) rotate(-8deg)';
               lightTimeout = setTimeout(() => {
-                if (done) return;
+                if (done || !mat.isConnected || !state.cookingOpen) return;
                 isRed = true;
+                redAt = performance.now();
                 squidWrap.style.transform = 'scaleX(1) scale(1.08)';
                 squidWrap.style.filter = 'none';
-                squidEyes.style.display = 'block';
-                squidStatus.textContent = '🔴 RED LIGHT!';
+                squidEyes.style.display = 'flex';
+                squidStatus.innerHTML = `${sirenBadge}<span>RED LIGHT!</span>`;
                 squidStatus.style.background = '#F6A896';
-                shout.textContent = '🔴 FREEZE! BIG WHISKER IS STARING!';
+                shout.textContent = 'FREEZE! BIG WHISKER IS STARING!';
                 shout.style.color = '#D93829';
                 mat.style.borderColor = '#D93829';
                 playSfx('hiss');
@@ -4374,7 +4356,7 @@
               squidWrap.style.transform = 'scaleX(-1)';
               squidWrap.style.filter = 'brightness(0.8)';
               squidEyes.style.display = 'none';
-              squidStatus.textContent = '🟢 BACK TURNED';
+              squidStatus.innerHTML = '🟢 BACK TURNED';
               squidStatus.style.background = '#C8E6D5';
               shout.textContent = '🟢 GREEN LIGHT! Roll firmly UP ↑';
               shout.style.color = '#1B5E20';
@@ -4386,47 +4368,64 @@
         scheduleLight();
 
         activeMinigameTimer = setInterval(() => {
-          if (done) return;
+          if (done || !mat.isConnected || !state.cookingOpen) {
+            clearInterval(activeMinigameTimer); activeMinigameTimer = null;
+            return;
+          }
           timeLeft -= 50;
           tFill.style.width = Math.max(0, (timeLeft / total) * 100) + '%';
           // Slight unroll slip-back if you pause too long during Green Light
           if (!isRed && Date.now() - lastRollTime > 650 && progress > 4 && progress < 100) {
             progress = Math.max(0, progress - 0.55);
             log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
-            log.textContent = `🍣 SLIPPING — ${Math.round(progress)}%`;
+            logText.textContent = `SLIPPING — ${Math.round(progress)}%`;
           }
           if (timeLeft <= 0) {
             done = true;
             clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-            clearTimeout(lightTimeout);
+            if (lightTimeout) { clearTimeout(lightTimeout); lightTimeout = null; }
             showMamaStamp(dish, progress >= 60 ? 'Fair' : 'Bad');
           }
         }, 50);
 
-        mat.addEventListener('pointerdown', (e) => { dragging = true; lastY = e.clientY; });
-        window.addEventListener('pointerup', () => { dragging = false; });
+        mat.addEventListener('pointerdown', (e) => {
+          if (done || !state.cookingOpen) return;
+          dragging = true;
+          lastY = e.clientY;
+          mat.setPointerCapture?.(e.pointerId);
+        });
+        mat.addEventListener('pointercancel', stopDrag);
+        mat.addEventListener('pointerup', stopDrag);
+        window.addEventListener('pointerup', stopDrag);
+        window.addEventListener('pointercancel', stopDrag);
         mat.addEventListener('pointermove', (e) => {
-          if (!dragging || done) return;
+          if (!dragging || done || !state.cookingOpen || !mat.isConnected) return;
           const dy = lastY - e.clientY;
           if (dy > 0 && dy <= 4) return;
           if (dy > 4) {
             if (isRed) {
-              rips++;
-              progress = Math.max(0, progress - penalty);
-              mat.classList.remove('shake'); void mat.offsetWidth; mat.classList.add('shake');
-              playSfx('bonk');
-              shout.textContent = `💥 CAUGHT MOVING! (-${penalty}% progress, ${rips} rips)`;
-              log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
+              const now = performance.now();
+              // 120ms reaction grace when switching to Red + 450ms cooldown between rips
+              if (now - redAt >= 120 && now - lastRipAt >= 450) {
+                lastRipAt = now;
+                rips++;
+                progress = Math.max(0, progress - penalty);
+                mat.classList.remove('shake'); void mat.offsetWidth; mat.classList.add('shake');
+                playSfx('bonk');
+                shout.textContent = `💥 CAUGHT MOVING! (-${penalty}% progress, ${rips} rips)`;
+                log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
+                logText.textContent = `CAUGHT — ${Math.round(progress)}%`;
+              }
             } else {
               lastRollTime = Date.now();
               progress = Math.min(100, progress + dy * 0.68);
               log.style.transform = `translateY(${-progress * 1.15}px) scaleY(${1 + progress * 0.003})`;
-              log.textContent = `🍣 ROLLING — ${Math.round(progress)}%`;
+              logText.textContent = `ROLLING — ${Math.round(progress)}%`;
               if (progress >= 100) {
                 done = true;
                 dragging = false;
                 clearInterval(activeMinigameTimer); activeMinigameTimer = null;
-                clearTimeout(lightTimeout);
+                if (lightTimeout) { clearTimeout(lightTimeout); lightTimeout = null; }
                 const rollPts = rips === 0 ? 2 : rips <= 2 ? 1 : 0;
                 const total = placePts + rollPts;
                 showMamaStamp(dish, total >= 4 ? 'Perfect' : total === 3 ? 'Good' : total >= 1 ? 'Fair' : 'Bad');
@@ -4450,6 +4449,7 @@
       }
 
       function showMamaStamp(dish, quality) {
+        runMiniCleanups();
         const m = ensureMetrics();
         m.cooked++;
         if (quality === 'Perfect') m.perfects++;
@@ -4510,8 +4510,11 @@
       };
 
       window.closeCooking = () => {
-        if (activeMinigameTimer) { clearInterval(activeMinigameTimer); activeMinigameTimer = null; }
+        runMiniCleanups();
+        activeChaosDish = null;
         state.cookingOpen = false;
+        const mc = document.getElementById('modalContent');
+        if (mc) mc.innerHTML = '';
         document.getElementById('modalBg').classList.remove('open');
       };
 
@@ -4613,7 +4616,7 @@
               }
               playSfx('purr');
 
-              const baseQuota = (p.quality === 'Perfect' ? 22 : p.quality === 'Good' ? 16 : p.quality === 'Fair' ? 10 : 4) + (p.dishId === 'tamago' ? (econM.tamagoQuotaBonus || 0) : 0);
+              const baseQuota = (p.quality === 'Perfect' ? 12 : p.quality === 'Good' ? 8 : p.quality === 'Fair' ? 5 : 2) + (p.dishId === 'tamago' ? (econM.tamagoQuotaBonus || 0) : 0);
               const quotaDelta = (econRes && econRes.quotaDelta) ? econRes.quotaDelta : 0;
               state.quota = Math.max(0, state.quota + Math.round(baseQuota * (s.mega ? 1.5 : 1) * (1 + sumBuff('quota'))) + quotaDelta);
               if (econRes && econRes.msg) showToast(econRes.msg);
@@ -4636,7 +4639,7 @@
 
               // Satisfy this craving; roll normal, double-order, or golden 👑 MEGA ORDER!
               list.splice(matchIdx, 1);
-              CH.served(s.catId);
+              CH.served(s.catId, p.quality);
               if (list.length > 0) {
                 s.cravings = list;
                 s.craving = list[0];

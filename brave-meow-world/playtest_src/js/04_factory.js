@@ -24,8 +24,8 @@
         const STAFF_ROLES = {
           speed: { key: 'speed', icon: '⚡', label: 'Speed', desc: '+25% Maker cap', bg: '#FCE39D', cats: ['soot', 'matcha', 'nori'] },
           eco:   { key: 'eco',   icon: '🔋', label: 'Eco',   desc: '-2⚡ power (min 1)', bg: '#C8E6D5', cats: ['albus', 'biscuit', 'mochi9'] },
-          chef:  { key: 'chef',  icon: '👨‍🍳', label: 'Chef',  desc: '+1 quality tier', bg: '#F6A896', cats: ['ramsay', 'overlord', 'empress'] },
-          guard: { key: 'guard', icon: '🛡️', label: 'Guard', desc: '0% nap chance', bg: '#DCEBF7', cats: ['yuzu', 'pip', 'ghost'] },
+          chef:  { key: 'chef',  icon: '👨‍🍳', label: 'Chef',  desc: '+1 quality tier', bg: '#F6A896', cats: ['ramsay', 'overlord', 'mochi'] },
+          guard: { key: 'guard', icon: '🛡️', label: 'Guard', desc: '0% nap chance', bg: '#DCEBF7', cats: ['yuzu', 'ghost', 'ink'] },
           charm: { key: 'charm', icon: '✨', label: 'Charm', desc: '+20% chip payMult', bg: '#F3DFC1', cats: [] },
         };
         function staffRole(cid) {
@@ -359,7 +359,7 @@
           }
           const avgValue = weightedValue / totalRate;
           const chips = Math.max(1, Math.round(plates * avgValue));
-          const quotaGain = Math.min(80, plates * 4);
+          const quotaGain = Math.min(40, Math.floor(plates * 1.5));
           state.chips = (state.chips || 0) + chips;
           state.quota = (state.quota || 0) + quotaGain;
           let vouchersGained = 0;

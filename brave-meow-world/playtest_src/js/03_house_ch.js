@@ -8,10 +8,18 @@
         const frame = () => document.getElementById('frame');
         const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
         const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+        let activeDrags = new Set();
         function drag(e, move, up) {
           const id = e.pointerId;
           const mv = ev => { if (ev.pointerId === id) move(ev); };
-          const end = ev => { if (ev.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); up && up(ev); };
+          const cancel = () => {
+            removeEventListener('pointermove', mv);
+            removeEventListener('pointerup', end);
+            removeEventListener('pointercancel', end);
+            activeDrags.delete(cancel);
+          };
+          const end = ev => { if (ev.pointerId !== id) return; cancel(); up && up(ev); };
+          activeDrags.add(cancel);
           addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end);
         }
         let toastT;
@@ -72,11 +80,17 @@
 
         // ---------- Save data ----------
         const PROFILE = {
-          yuzu: [['Sleepy', 'Cuddly'], 102, 'brush'], nori: [['Curious', 'Glutton'], 40, 'hide'], pip: [['Curious', 'Shy'], 8, 'hide'], miso: [['Chaotic', 'Glutton'], 26, 'treats'],
+          yuzu: [['Sleepy', 'Cuddly'], 102, 'brush'], nori: [['Curious', 'Glutton'], 40, 'hide'],
           soot: [['Sleepy', 'Proud'], 70, 'brush'], ink: [['Shy', 'Proud'], 22, 'hide'], biscuit: [['Proud', 'Glutton'], 95, 'treats'], matcha: [['Cuddly', 'Sleepy'], 60, 'brush'],
-          kaviar: [['Proud', 'Chaotic'], 120, 'wand'], mochi: [['Glutton', 'Diva'], 45, 'treats'], albus: [['Proud', 'Diva'], 200, 'brush'], empress: [['Diva', 'Cuddly'], 88, 'brush'],
+          mochi: [['Glutton', 'Diva'], 45, 'treats'], albus: [['Proud', 'Diva'], 200, 'brush'],
           wizard: [['Curious', 'Chaotic'], 33, 'wand'], ramsay: [['Diva', 'Chaotic'], 50, 'treats'], ghost: [['Shy', 'Curious'], 150, 'hide'], disco: [['Chaotic', 'Cuddly'], 28, 'yarn'],
           toner: [['Chaotic', 'Curious'], 4, 'yarn'], bloop: [['Shy', 'Cuddly'], 12, 'wand'], mochi9: [['Curious', 'Sleepy'], 9, 'wand'], overlord: [['Sleepy', 'Glutton'], 110, 'treats'],
+        };
+        const AXIS_SEED = {
+          ink: [-1, -3, 2], albus: [2, 1, -2], yuzu: [-4, 1, 0], nori: [-2, -1, -3],
+          matcha: [-1, -2, -4], biscuit: [-2, -3, -3], soot: [-3, -2, -2], mochi: [-2, 2, -2],
+          ramsay: [3, -1, 1], disco: [4, 3, 2], ghost: [1, -2, 3], wizard: [3, 1, 2],
+          toner: [2, 2, 3], bloop: [0, 2, 1], mochi9: [-1, -2, -3], overlord: [-3, -1, -3],
         };
         const profile = id => PROFILE[id] || [['Curious', 'Cuddly'], 30, 'wand'];
         function data() {
@@ -93,9 +107,72 @@
         }
         const stageOf = a => a < 10 ? { n: 'Kitten', scale: .7, energy: 8, speed: 1.3 } : a < 30 ? { n: 'Young cat', scale: .85, energy: 7, speed: 1.15 } : a < 90 ? { n: 'Adult', scale: 1, energy: 6, speed: 1 } : { n: 'Elder', scale: 1, energy: 4, speed: .7 };
         function life(id) {
-          const d = data();
-          if (!d.cats[id]) d.cats[id] = { met: today(), xp: 0, energy: stageOf(profile(id)[1]).energy, et: Date.now(), earned: [], seen: {}, count: {}, rally: 0 };
-          return d.cats[id];
+          const d = data(), seed = AXIS_SEED[id] || [0, 0, 0];
+          if (!d.cats[id]) d.cats[id] = { met: today(), xp: 0, energy: stageOf(profile(id)[1]).energy, et: Date.now(), earned: [], seen: {}, count: {}, rally: 0, bondRewards: {}, axes: { cc: seed[0], aa: seed[1], or: seed[2] } };
+          const c = d.cats[id];
+          if (!c.bondRewards || typeof c.bondRewards !== 'object') c.bondRewards = {};
+          if (!c.axes || typeof c.axes !== 'object') c.axes = { cc: seed[0], aa: seed[1], or: seed[2] };
+          c.axes.cc = clamp(Number.isFinite(c.axes.cc) ? c.axes.cc : seed[0], -10, 10);
+          c.axes.aa = clamp(Number.isFinite(c.axes.aa) ? c.axes.aa : seed[1], -10, 10);
+          c.axes.or = clamp(Number.isFinite(c.axes.or) ? c.axes.or : seed[2], -10, 10);
+          if (!Array.isArray(c.earned)) c.earned = [];
+          if (!c.seen || typeof c.seen !== 'object') c.seen = {};
+          if (!c.count || typeof c.count !== 'object') c.count = {};
+          return c;
+        }
+        function shiftAxes(id, delta) {
+          if (!delta || typeof delta !== 'object') return { ...life(id).axes };
+          const c = life(id);
+          if (delta.cc) c.axes.cc = clamp(c.axes.cc + delta.cc, -10, 10);
+          if (delta.aa) c.axes.aa = clamp(c.axes.aa + delta.aa, -10, 10);
+          if (delta.or) c.axes.or = clamp(c.axes.or + delta.or, -10, 10);
+          saveState();
+          return { ...c.axes };
+        }
+        function personalityOf(id) {
+          const { cc, aa, or } = life(id).axes;
+          const axes = { cc, aa, or };
+          const picks = [];
+          if (cc <= -4) picks.push({ mag: Math.abs(cc), title: 'Cozy Loaf', badge: '💤', summary: 'Prefers warm sunbeams, slow blinks, and undisturbed horizontal living.' });
+          if (cc >= 4) picks.push({ mag: Math.abs(cc), title: 'Chaos Gremlin', badge: '⚡', summary: 'Thrives on 3 AM sprints, toppled mugs, and dramatic conveyor leaps.' });
+          if (aa >= 4) picks.push({ mag: Math.abs(aa), title: 'Velvet Devotee', badge: '♥', summary: 'Follows you between sectors and loudly denies being clingy.' });
+          if (aa <= -4) picks.push({ mag: Math.abs(aa), title: 'Aloof Critic', badge: '🧐', summary: 'Rates your hospitality silently from the highest available shelf.' });
+          if (or <= -4) picks.push({ mag: Math.abs(or), title: 'Model Citizen', badge: '📋', summary: 'Stamps forms squarely and files complaints on behalf of the Ministry.' });
+          if (or >= 4) picks.push({ mag: Math.abs(or), title: 'Underground Rebel', badge: '🕶️', summary: 'Chews official memos, dodges cameras, and shares contraband tuna.' });
+          if (!picks.length) return { title: 'Curious Comrade', badge: '🐾', axes, summary: 'Still deciding where they stand between nap law and chaos.' };
+          picks.sort((a, b) => b.mag - a.mag);
+          const best = picks[0];
+          return { title: best.title, badge: best.badge, axes, summary: best.summary };
+        }
+        const bondLevel = id => level(life(id));
+        const bondBuffMult = id => Number((1 + bondLevel(id) * 0.12).toFixed(2));
+        function adoptionPermit() {
+          const owned = state.unlocked.length;
+          const have = state.unlocked.reduce((sum, id) => sum + level(life(id)), 0);
+          const need = owned <= 0 ? 0 : owned >= CATS.length ? 0 : owned === 1 ? 2 : owned === 2 ? 5 : Math.min(owned * 5, owned * 2 + 1);
+          return { ok: have >= need, have, need, owned };
+        }
+        function addBondXp(id, amount, opts = {}) {
+          const c = life(id), before = level(c);
+          c.xp = clamp(Math.round((Number(c.xp) || 0) + (Number(amount) || 0)), 0, 100);
+          const now = level(c);
+          if (now > before) {
+            playSfx('fanfare'); buzz(60);
+            for (let lv = before + 1; lv <= now; lv++) {
+              const txt = `${nameOf(id)} ${LEVEL[lv]}`;
+              if (typeof opts.remember === 'function') opts.remember('lv' + lv, `Bond ${lv} of 5`, txt, 'love');
+              else note(id, 'lv' + lv, `Bond ${lv} of 5`, txt, 'love');
+              if ((lv === 3 || lv === 5) && !c.bondRewards[lv]) {
+                c.bondRewards[lv] = true;
+                state.vouchers = (state.vouchers || 0) + 1;
+                if (typeof updateHud === 'function') updateHud();
+                note(id, 'reward-lv' + lv, `Bond Lv.${lv} Ticket`, `${nameOf(id)} slipped you a Rare Capsule Ticket (+1 🎟️) for reaching Bond Lv. ${lv}.`, 'love');
+                toast(`🎟️ Bond Lv. ${lv} with ${nameOf(id)}! +1 Rare Capsule Ticket!`);
+              }
+            }
+          }
+          if (!opts.noSave) saveState();
+          return { before, now, leveled: now > before, xp: c.xp };
         }
         const ageOf = id => profile(id)[1] + Math.max(0, today() - life(id).met);
         const maxEnergy = id => stageOf(ageOf(id)).energy;
@@ -129,9 +206,8 @@
           const d = data();
           const old = key ? d.mem.findIndex(m => m.key === key && m.cat === a && m.partner === b) : -1;
           if (old >= 0) return false;
-          const ca = life(a), cb = life(b);
-          ca.xp = Math.min(100, ca.xp + 2);
-          cb.xp = Math.min(100, cb.xp + 2);
+          addBondXp(a, 2, { noSave: true });
+          addBondXp(b, 2, { noSave: true });
           state.chips += 4;
           d.mem.unshift({ cat: a, partner: b, pose: poseA || null, poseB: poseB || null, day: today(), age: ageOf(a), title, text, key, fresh: true });
           prune(d);
@@ -329,6 +405,7 @@
                 }).join('')}
               </div>
               ${arranging ? '' : `<div id="chWish"></div>
+              <div id="chBondBar" class="ch-bond-bar"${here.length ? '' : ' style="display:none"'}>${bondBarHtml(here)}</div>
               <div class="needs-strip">
                 ${[['fed', '🍣', 'Fed'], ['amused', '🧶', 'Play'], ['cozy', '💤', 'Cozy']].map(([k, i, l]) => `
                   <button type="button" onclick="careNeed('${k}')" aria-label="Top up ${l}">
@@ -416,9 +493,9 @@
           host.innerHTML = `<div class="ch-wish" title="${nameOf(cid)} wants ${w.t}"><div class="ch-grow">💭 <b>${nameOf(cid)}</b> wants ${Object.entries(w.need).map(([t, n]) => `${TAGS[t]} ${Math.min(v[t] || 0, n)}/${n}`).join(' ')}</div>${met ? `<button type="button">+${w.pay} 🐟</button>` : ''}</div>`;
           const b = qs('button', host);
           if (b) b.onclick = () => {
-            state.chips += w.pay; d.wish++; d.wishCount++; playSfx('fanfare'); life(cid).xp = Math.min(100, life(cid).xp + 6);
+            state.chips += w.pay; d.wish++; d.wishCount++; playSfx('fanfare'); addBondXp(cid, 6, { noSave: true });
             note(cid, 'wish-' + w.t, 'Wish granted', `${nameOf(cid)} got ${w.t}, and inspected every corner of it.`);
-            saveState(); updateHud(); drawWish();
+            saveState(); updateHud(); drawWish(); refreshBondBar();
           };
         }
         function checkSets() {
@@ -559,20 +636,461 @@
           });
         }
 
+        // ---------- Bond spotlight, Chat moments & House snacks ----------
+        function bondBarHtml(here) {
+          if (!here || !here.length) return '';
+          const d = data();
+          const cur = here.includes(d.cur) ? d.cur : here[0];
+          d.cur = cur;
+          const c = life(cur), lv = level(c), p = personalityOf(cur);
+          const pills = here.length > 1
+            ? `<div class="ch-bond-cats">${here.map(id => `<button type="button" class="${id === cur ? 'ch-on' : ''}" onclick="CH.focusCat('${id}')">${catPic(catById(id), null, 20)}<span>${nameOf(id).split(' ').pop()}</span></button>`).join('')}</div>`
+            : '';
+          return `${pills}
+            <div class="ch-bond-info">
+              <b class="ch-bond-name" title="${nameOf(cur)}">${nameOf(cur)}</b>
+              <span class="ch-bond-hearts" aria-label="Bond ${lv} of 5">${hearts(lv)}</span>
+              <span class="ch-bond-en">⚡${energy(cur)}/${maxEnergy(cur)}</span>
+            </div>
+            <div class="ch-bond-sub">
+              <span class="ch-quirk">${p.badge} ${p.title}</span>
+              <div class="ch-bond-xp" title="Bond XP ${c.xp}/100"><i style="width:${c.xp}%"></i></div>
+            </div>
+            <div class="ch-bond-actions">
+              <button type="button" class="ch-act-chat" onclick="CH.openChat('${cur}')">💬 Chat</button>
+              <button type="button" class="ch-act-snack" onclick="CH.giveSnack('${cur}')">🎁 Snack</button>
+              <button type="button" class="ch-act-play" onclick="CH.openDiary('${cur}', 'play')">🧶 Play</button>
+            </div>`;
+        }
+        function refreshBondBar() {
+          const bar = qs('#chBondBar');
+          if (!bar) return;
+          const here = getHouseCats();
+          if (!here.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+          bar.style.display = '';
+          bar.innerHTML = bondBarHtml(here);
+        }
+        function focusCat(cid) {
+          if (!cid || !state.unlocked.includes(cid)) return;
+          data().cur = cid;
+          saveState();
+          playSfx('flip');
+          refreshBondBar();
+          const node = qs('#hcat-' + cid);
+          if (node) {
+            node.classList.remove('ch-spotlight');
+            void node.offsetWidth;
+            node.classList.add('ch-spotlight');
+            setTimeout(() => node.classList.remove('ch-spotlight'), 700);
+          }
+        }
+        const CHAT_BY_CAT = {
+          mochi: {
+            pose: 'love',
+            text: 'Chairman Mochi leans over a stack of salmon requisitions. "Define *extra* salmon, Associate."',
+            choices: [
+              { label: 'Two extra slices, warm rice.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'Mochi closes both eyes in solemn approval. "Re-elected."', pose: 'eat' },
+              { label: 'As much as fits on one plate.', tag: '⚡ Chaos', delta: { cc: 2, or: 1 }, reply: 'Mochi immediately demands the largest baking tray in Sector 4.', pose: 'zoom' },
+              { label: 'Strict Ministry ration: one.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'Mochi stamps your wrist with a dry paw. "We will revisit this."', pose: 'angry' },
+            ],
+          },
+          ink: {
+            pose: 'angry',
+            text: 'Commissar Ink squints at your clipboard. "Your handwriting leans slightly bourgeois."',
+            choices: [
+              { label: 'Slide him a sunny window cushion.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'Ink pauses mid-scowl. "...Ergonomics are state property."', pose: 'sleeping' },
+              { label: 'Salute and swap the pen for tuna.', tag: '♥ Sweet', delta: { aa: 2, or: -1 }, reply: 'He coughs politely and files the tuna directly into his cheeks.', pose: 'eat' },
+              { label: 'Shred the clipboard together.', tag: '🕶️ Rebel', delta: { or: 2, cc: 2 }, reply: 'Ink watches confetti rain down and whispers, "Off the record... nice."', pose: 'zoom' },
+            ],
+          },
+          albus: {
+            pose: 'love',
+            text: 'Big Whisker stares straight through your soul. "I saw you blink twice during the morning anthem."',
+            choices: [
+              { label: 'Blink back slowly, real slow.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'The Sovereign’s ears soften. "Loyalty... noted in velvet ink."', pose: 'love' },
+              { label: 'Offer a tiny paper crown.', tag: '📋 Order', delta: { or: -2, aa: 1 }, reply: 'He perches it proudly. "Adequate tribute. Proceed to lunch."', pose: null },
+              { label: 'Ask if he ever naps off duty.', tag: '🧐 Cool', delta: { aa: -1, or: 2 }, reply: '"Surveillance is horizontal at 2 PM," he replies defensively.', pose: 'sleeping' },
+            ],
+          },
+          yuzu: {
+            pose: 'sleeping',
+            text: 'Inspector Yuzu is melted across the floor. "The sunbeam shifted four centimeters. This is a crisis."',
+            choices: [
+              { label: 'Scoot the rug gently into light.', tag: '💤 Cozy', delta: { cc: -2, aa: 2 }, reply: 'A rumble shakes the floorboards. "Promotion approved."', pose: 'love' },
+              { label: 'Wave a feather near the dust motes.', tag: '⚡ Chaos', delta: { cc: 2, aa: 1 }, reply: 'Yuzu unfolds like a toaster spring and bats the air heroically.', pose: 'zoom' },
+              { label: 'Log the shift on Form SUN-12.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: 'Yuzu yawns across the form. Signature accepted.', pose: 'sleeping' },
+            ],
+          },
+          nori: {
+            pose: 'eat',
+            text: 'Citizen Nori stares at the conveyor track. "Which plate is winning the race today?"',
+            choices: [
+              { label: 'The Tuna Maki on the inside lane.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'Nori cheers quietly into a napkin. "Go, little champion."', pose: 'eat' },
+              { label: 'Toss a plastic lid on the belt.', tag: '⚡ Chaos', delta: { cc: 2, or: 2 }, reply: 'Nori’s pupils go full dinner-plate. Best race of the quarter.', pose: 'zoom' },
+              { label: 'Explain gear ratios & speed limits.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'Nori nods gravely and asks where the turbo button hides.', pose: 'box' },
+            ],
+          },
+          matcha: {
+            pose: 'sleeping',
+            text: 'Director Matcha adjusts her headset. "Your stress aura is 14% too crunchy. Mandatory purr break."',
+            choices: [
+              { label: 'Brew tea and sit quietly nearby.', tag: '💤 Cozy', delta: { cc: -2, aa: 2 }, reply: 'Matcha checks you off on the wellness chart with a warm sigh.', pose: 'love' },
+              { label: 'Put her headset on play-jazz mode.', tag: '🕶️ Rebel', delta: { or: 2, cc: 1 }, reply: 'She taps one toe. "Unsanctioned lo-fi... weirdly effective."', pose: null },
+              { label: 'Ask for the official break memo.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: 'She hands you a blank card stamped "NAP." Clear enough.', pose: 'sleeping' },
+            ],
+          },
+          biscuit: {
+            pose: 'angry',
+            text: 'Auditor Biscuit polishes his monocle. "These sofa cushions are out of fiscal alignment."',
+            choices: [
+              { label: 'Fluff every cushion to exact 45°.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: '"Impeccable cushion governance," Biscuit murmurs, sitting dead center.', pose: 'sleeping' },
+              { label: 'Sneak a salmon trim under his paw.', tag: '🕶️ Rebel', delta: { or: 2, aa: 2 }, reply: 'He glances around. "I am classifying this as a field audit."', pose: 'eat' },
+              { label: 'Tell him he looks fluffier today.', tag: '🧐 Cool', delta: { aa: -1, cc: 1 }, reply: '"It is winter ledger density!" His tail puffs instantly.', pose: 'angry' },
+            ],
+          },
+          soot: {
+            pose: 'sleeping',
+            text: 'Stoker Soot radiates furnace heat. "Boiler is happy. Desk is cold. Pick your allegiance."',
+            choices: [
+              { label: 'Pull up a blanket by the vent.', tag: '💤 Cozy', delta: { cc: -2, aa: 2 }, reply: 'Soot scoots two inches closer. High praise from the furnace union.', pose: 'love' },
+              { label: 'Ask what happens at 42 degrees.', tag: '⚡ Chaos', delta: { cc: 2, or: 1 }, reply: 'Soot grins like a coal ember. "The pipes start humming disco."', pose: 'zoom' },
+              { label: 'Inspect the boiler safety log.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'Every page is covered in warm soot pawprints. Compliant enough.', pose: 'box' },
+            ],
+          },
+          ramsay: {
+            pose: 'angry',
+            text: 'Chef Ramsay-Paws slams a wooden spoon. "WHO put lukewarm rice on my counter?!"',
+            choices: [
+              { label: 'Own up and remake a fresh batch.', tag: '📋 Order', delta: { or: -2, aa: 1 }, reply: '"Finally, some spine!" He nods and flicks you a garnish leaf.', pose: 'eat' },
+              { label: 'Call it "deconstructed warm sushi."', tag: '⚡ Chaos', delta: { cc: 2, or: 2 }, reply: 'He yells for five seconds, then laughs hard enough to tip his toque.', pose: 'zoom' },
+              { label: 'Boop his nose gently and pass tea.', tag: '♥ Sweet', delta: { aa: 2, cc: -2 }, reply: 'Silence. "...That was uncalled for. Fine. Good tea."', pose: 'love' },
+            ],
+          },
+          disco: {
+            pose: 'zoom',
+            text: 'Disco Mackerel drops the shades. "Quick! Curfew siren or bassline?"',
+            choices: [
+              { label: 'Crank the bassline, dim the lamps.', tag: '🕶️ Rebel', delta: { or: 2, cc: 2 }, reply: 'Disco moonwalks across the tatami. "Sector Groove is open!"', pose: 'zoom' },
+              { label: 'Slow groove by the warm heater.', tag: '💤 Cozy', delta: { cc: -2, aa: 2 }, reply: '"Smooth velvet frequency, baby." Soft purring ensues.', pose: 'love' },
+              { label: 'Check the decibel ordinance first.', tag: '🧐 Cool', delta: { or: -2, aa: -1 }, reply: 'Disco sighs dramatically. "You sound like my thermostat."', pose: 'angry' },
+            ],
+          },
+          ghost: {
+            pose: 'box',
+            text: 'Cardboard Phantom rustles from a flap. "Booo... do you have a slightly newer box?"',
+            choices: [
+              { label: 'Cut a little arched doorway for him.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'Two glowing eyes peek out with immediate admiration.', pose: 'love' },
+              { label: 'Rattle the tape like a thunderbolt.', tag: '⚡ Chaos', delta: { cc: 2, or: 1 }, reply: 'The box hops three inches sideways. "10/10 spook energy!"', pose: 'zoom' },
+              { label: 'Label it OFFICIAL ANNEX #07.', tag: '📋 Order', delta: { or: -2, aa: 1 }, reply: '"Tax-exempt haunting," he whispers proudly.', pose: 'box' },
+            ],
+          },
+          wizard: {
+            pose: 'zoom',
+            text: 'Wizard Bean waves a chopstick wand. "My rice spell fizzled! Pick the next ingredient."',
+            choices: [
+              { label: 'A pinch of toasted sesame.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'It sparkles softly and smells like midnight breakfast. Success!', pose: 'eat' },
+              { label: 'MAXIMUM glitter nori!', tag: '⚡ Chaos', delta: { cc: 2, or: 2 }, reply: 'The kitchen flashes lavender for a second. Worth it.', pose: 'zoom' },
+              { label: 'Consult the approved spellbook.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'He groans. "Rules ruin perfectly good rice confetti."', pose: 'angry' },
+            ],
+          },
+          toner: {
+            pose: 'eat',
+            text: 'Toner has half a memo sticking out of his mouth. "Mmph. It tasted like overtime."',
+            choices: [
+              { label: 'Trade it for a crunchier corner.', tag: '🕶️ Rebel', delta: { or: 2, cc: 1 }, reply: 'Toner happily shreds the HR header instead. Partnership forged.', pose: 'zoom' },
+              { label: 'Offer real sushi so he stops.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'He drops the paper immediately. "You are my favorite intern."', pose: 'eat' },
+              { label: 'Tape the memo back together.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'Toner stares at the tape like a betrayal. Slightly impressed.', pose: 'angry' },
+            ],
+          },
+          bloop: {
+            pose: 'box',
+            text: 'Bloop nudges a glass of water right to the edge. "Hydrate, citizen. Or else."',
+            choices: [
+              { label: 'Drink a sip immediately.', tag: '📋 Order', delta: { or: -2, aa: 2 }, reply: 'Bloop slides the cup back one millimeter. Mercy granted.', pose: 'love' },
+              { label: 'Push it back gently to watch.', tag: '⚡ Chaos', delta: { cc: 2, or: 1 }, reply: 'A high-stakes tabletop standoff begins. Bloop is thrilled.', pose: 'zoom' },
+              { label: 'Put a cozy saucer under it.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'Bloop approves of dry floors and warm paws.', pose: 'sleeping' },
+            ],
+          },
+          mochi9: {
+            pose: null,
+            text: 'Mochi-9 tilts her head. "My loaf symmetry sensor reads 94.2%. Advise adjustments."',
+            choices: [
+              { label: 'Tuck left paw 2mm deeper.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: '"Symmetry achieved: 99.8%. Processing purr subroutine."', pose: 'love' },
+              { label: 'Poke the squishy side lightly.', tag: '⚡ Chaos', delta: { cc: 2, aa: 1 }, reply: '"ALERT: unexpected boop!" She melts into a lopsided pancake.', pose: 'zoom' },
+              { label: 'Tell her imperfect loaves are cutest.', tag: '♥ Sweet', delta: { aa: 2, cc: -2 }, reply: 'Her ears blush faintly. "...Logging emotional patch."', pose: 'love' },
+            ],
+          },
+          overlord: {
+            pose: 'sleeping',
+            text: 'Overlord Biscuit peeks under the crown. "The heated cushion cooled by one degree. Explain."',
+            choices: [
+              { label: 'Swap in a freshly warmed towel.', tag: '♥ Sweet', delta: { aa: 2, cc: -2 }, reply: '"Acceptable loyalty. You may guard the snack bowl today."', pose: 'love' },
+              { label: 'Roll it into a royal burrito.', tag: '💤 Cozy', delta: { cc: -2, or: -1 }, reply: 'Nothing escapes the blanket fortress except faint royalty snores.', pose: 'sleeping' },
+              { label: 'Declare a brief blanket rebellion.', tag: '🕶️ Rebel', delta: { or: 2, aa: -1 }, reply: '"Treason!" He wrestles the blanket edge enthusiastically.', pose: 'zoom' },
+            ],
+          },
+        };
+        const CHAT_UNIVERSAL = [
+          {
+            pose: null,
+            text: 'A suspiciously warm cardboard box just arrived on the porch, no return address.',
+            choices: [
+              { label: 'Line it with a soft folded sweater.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'Instant claim! Five minutes later, only ear tips are visible.', pose: 'sleeping' },
+              { label: 'Cut peek-holes for sneak attacks.', tag: '⚡ Chaos', delta: { cc: 2, or: 1 }, reply: 'A tactical ambush bunker is born immediately.', pose: 'zoom' },
+              { label: 'Check the Ministry packing slip.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'It just says "FOR SITS." Very helpful.', pose: 'box' },
+            ],
+          },
+          {
+            pose: 'sleeping',
+            text: 'The telescreen starts playing the afternoon loyalty chimes right during nap hour.',
+            choices: [
+              { label: 'Turn the volume down to a hush.', tag: '🕶️ Rebel', delta: { or: 2, aa: 2 }, reply: 'A conspiratorial slow blink. "We never heard anything."', pose: 'love' },
+              { label: 'Drape a cozy towel over the speaker.', tag: '💤 Cozy', delta: { cc: -2, or: 1 }, reply: 'Muted perfection. Peace returns to the cushions.', pose: 'sleeping' },
+              { label: 'Salute once so it stays calm.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'Efficient compliance. Back to ignoring reality.', pose: null },
+            ],
+          },
+          {
+            pose: null,
+            text: 'You catch them batting a stray red paperclip across the tatami like a championship puck.',
+            choices: [
+              { label: 'Join in and guard the chair leg goal.', tag: '⚡ Chaos', delta: { cc: 2, aa: 1 }, reply: 'Sudden-death overtime! Both paws everywhere!', pose: 'zoom' },
+              { label: 'Return the clip to the desk tray.', tag: '📋 Order', delta: { or: -2, aa: -1 }, reply: 'They watch it go onto the tray, already planning round two.', pose: 'angry' },
+              { label: 'Let them keep the trophy.', tag: '🕶️ Rebel', delta: { or: 2, cc: 1 }, reply: 'Victorious chirps! They stash it right beneath the rug.', pose: 'eat' },
+            ],
+          },
+          {
+            pose: 'love',
+            text: 'Rain taps softly on the awning. They slide up next to your ankle and pretend it was accidental.',
+            choices: [
+              { label: 'Give slow chin scritches.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'The engine starts immediately at maximum purr torque.', pose: 'love' },
+              { label: 'Stay super still so they nap.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'You are legally furniture now. Don’t move.', pose: 'sleeping' },
+              { label: 'Give a cool little head-nod.', tag: '🧐 Cool', delta: { aa: -1, or: -1 }, reply: 'Mutual respect acknowledged. Neither breaks character.', pose: null },
+            ],
+          },
+          {
+            pose: 'eat',
+            text: 'A faint whiff of grilled mackerel drifts up from the alley below the porch.',
+            choices: [
+              { label: 'Whisper "midnight snack mission?"', tag: '🕶️ Rebel', delta: { or: 2, cc: 1 }, reply: 'Ears swivel to full radar dish mode. Ready when you are.', pose: 'zoom' },
+              { label: 'Close the window and keep it calm.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: 'A deeply tragic sigh echoes through the room.', pose: 'angry' },
+              { label: 'Promise a proper treat later.', tag: '♥ Sweet', delta: { aa: 2, cc: 0 }, reply: 'That promise has been notarized in memory forever.', pose: 'eat' },
+            ],
+          },
+          {
+            pose: 'box',
+            text: 'They stare hard at an empty corner of the ceiling and issue one solemn "ek-ek-ek."',
+            choices: [
+              { label: 'Lift them closer to investigate.', tag: '⚡ Chaos', delta: { cc: 2, aa: 2 }, reply: 'Peak aerial teamwork! Whatever ghost existed fled instantly.', pose: 'zoom' },
+              { label: 'Leave a gentle lamp on for vibes.', tag: '💤 Cozy', delta: { cc: -2, aa: 1 }, reply: 'Warm glow achieved. Ghost downgraded to minor dust speck.', pose: 'sleeping' },
+              { label: 'File a ghost incident report.', tag: '🧐 Cool', delta: { aa: -1, or: -2 }, reply: 'They judge your skepticism silently from the shelf.', pose: 'box' },
+            ],
+          },
+          {
+            pose: null,
+            text: 'Two minutes before shift start, they sprawl squarely across your apron strings.',
+            choices: [
+              { label: 'Sit down for one tiny cuddle minute.', tag: '♥ Sweet', delta: { aa: 2, or: 1 }, reply: 'Tardiness forgiven on grounds of overwhelming softness.', pose: 'love' },
+              { label: 'Wiggle the strings like a wand!', tag: '⚡ Chaos', delta: { cc: 2, aa: 0 }, reply: 'The apron is now an accredited sparring partner.', pose: 'zoom' },
+              { label: 'Bribe softly off with gentle praise.', tag: '📋 Order', delta: { or: -2, cc: -1 }, reply: 'Reluctant cooperation. You owe them interest later.', pose: null },
+            ],
+          },
+          {
+            pose: 'angry',
+            text: 'They found a mirror and are debating whether the rival cat is handsome or a threat.',
+            choices: [
+              { label: 'Confirm they are clearly the cutest.', tag: '♥ Sweet', delta: { aa: 2, cc: -1 }, reply: 'Chest puffs out proudly. Rival neutralized by charm.', pose: 'love' },
+              { label: 'Boop the glass to start drama.', tag: '⚡ Chaos', delta: { cc: 2, or: 2 }, reply: 'Sideways crab-hop achieved! Iconic choreography.', pose: 'zoom' },
+              { label: 'Suggest they both just ignore it.', tag: '🧐 Cool', delta: { aa: -1, cc: -1 }, reply: 'They turn their back coolly. Victory by aloofness.', pose: 'sleeping' },
+            ],
+          },
+        ];
+        function openChat(cid) {
+          if (!state.unlocked.length) return;
+          const d = data();
+          const id = cid && state.unlocked.includes(cid) ? cid : (state.unlocked.includes(d.cur) ? d.cur : (getHouseCats()[0] || state.unlocked[0]));
+          d.cur = id;
+          const cat = catById(id), c = life(id);
+          if (c.chatDay !== today()) { c.chatDay = today(); c.chatCount = 0; }
+          const fresh = (c.chatCount || 0) < 3;
+          const pool = [
+            ...(CHAT_BY_CAT[id] ? [{ key: 'cat-' + id, ...CHAT_BY_CAT[id] }] : []),
+            ...CHAT_UNIVERSAL.map((u, i) => ({ key: 'uni-' + i, ...u })),
+          ];
+          const choicesPool = pool.filter(p => p.key !== c.lastChat);
+          const pr = pick(choicesPool.length ? choicesPool : pool);
+          c.lastChat = pr.key;
+          saveState();
+          const left = Math.max(0, 3 - (c.chatCount || 0));
+          const v = sheet(`
+            <div class="ch-chat-head">
+              <b>💬 ${nameOf(id)}</b>
+              <span class="ch-quirk">${fresh ? `Fresh ${left}/3 · +8 ♥` : 'Extra chat · +1 ♥'}</span>
+            </div>
+            <div class="ch-chat-art">${catPic(cat, pr.pose, 108)}</div>
+            <div class="ch-chat-bubble">${pr.text}</div>
+            <div class="ch-chat-choices">
+              ${pr.choices.map((ch, i) => `<button type="button" data-chat="${i}"><span class="ch-grow">${ch.label}</span><span class="ch-choice-tag">${ch.tag}</span></button>`).join('')}
+            </div>
+            <button type="button" data-close style="width:100%;margin-top:8px;min-height:38px;background:#EFE6D5">Maybe later</button>
+          `);
+          qa('[data-chat]', v).forEach(btn => btn.onclick = () => {
+            const ch = pr.choices[+btn.dataset.chat];
+            if (!ch) return;
+            const cNow = life(id);
+            if (cNow.chatDay !== today()) { cNow.chatDay = today(); cNow.chatCount = 0; }
+            const isFresh = (cNow.chatCount || 0) < 3;
+            const gainedXp = isFresh ? 8 : 1;
+            if (isFresh) {
+              cNow.chatCount = (cNow.chatCount || 0) + 1;
+              shiftAxes(id, ch.delta);
+            }
+            addBondXp(id, gainedXp, { noSave: true });
+            state.needs.amused = Math.min(100, state.needs.amused + (isFresh ? 6 : 2));
+            if (!cNow.seen.chat) {
+              cNow.seen.chat = true;
+              note(id, 'first-chat', 'First heart-to-heart', `${nameOf(id)} traded porch gossip with you and seemed to enjoy it.`, ch.pose || 'love');
+            } else if (isFresh && cNow.chatCount === 3) {
+              note(id, 'chat-' + today(), 'Porch chat', `You and ${nameOf(id)} had three full rounds of conversation today.`, ch.pose || 'love');
+            }
+            saveState();
+            const txtA = qs('#need-txt-amused'), barA = qs('#need-bar-amused');
+            if (txtA) txtA.textContent = Math.round(state.needs.amused) + '%';
+            if (barA) barA.style.width = state.needs.amused + '%';
+            refreshBondBar();
+            playSfx(ch.pose === 'angry' ? 'meow' : ch.pose === 'zoom' ? 'flip' : 'purr');
+            buzz(18);
+            const p = personalityOf(id);
+            const axisBits = isFresh
+              ? Object.entries(ch.delta || {}).filter(([, val]) => val).map(([k, val]) => `${k === 'cc' ? (val > 0 ? 'Chaos' : 'Cozy') : k === 'aa' ? (val > 0 ? 'Sweet' : 'Aloof') : (val > 0 ? 'Rebel' : 'Order')} +${Math.abs(val)}`).join(' · ')
+              : 'Daily chat limit reached — bonus flavor';
+            const sh = qs('.ch-sheet', v);
+            if (sh) {
+              sh.innerHTML = `
+                <div class="ch-chat-head">
+                  <b>💬 ${nameOf(id)}</b>
+                  <span class="ch-quirk">${p.badge} ${p.title}</span>
+                </div>
+                <div class="ch-chat-art">${catPic(cat, ch.pose, 112)}</div>
+                <div class="ch-chat-bubble">${ch.reply}</div>
+                <div class="ch-chat-delta"><b>+${gainedXp} Bond XP</b> · ${axisBits}</div>
+                <button type="button" data-close style="width:100%;margin-top:8px;background:var(--mint)">Done</button>`;
+            }
+          });
+        }
+        const SNACK_OPTS = [
+          { key: 'salmon', name: 'Salmon', emoji: '🍣', favKey: 'salmon', type: 'stock' },
+          { key: 'tuna', name: 'Tuna', emoji: '🍙', favKey: 'tuna', type: 'stock' },
+          { key: 'egg', name: 'Egg', emoji: '🍳', favKey: 'tamago', type: 'stock' },
+          { key: 'treat', name: 'Ministry Treat', emoji: '🐟', favKey: null, type: 'chips', cost: 12 },
+        ];
+        function giveSnack(cid) {
+          if (!state.unlocked.length) return;
+          const d = data();
+          const id = cid && state.unlocked.includes(cid) ? cid : (state.unlocked.includes(d.cur) ? d.cur : (getHouseCats()[0] || state.unlocked[0]));
+          d.cur = id;
+          const cat = catById(id), c = life(id);
+          if (c.snackDay !== today()) { c.snackDay = today(); c.snackCount = 0; }
+          const left = Math.max(0, 4 - (c.snackCount || 0));
+          const renderPicker = container => {
+            const cNow = life(id);
+            if (cNow.snackDay !== today()) { cNow.snackDay = today(); cNow.snackCount = 0; }
+            const rem = Math.max(0, 4 - (cNow.snackCount || 0));
+            container.innerHTML = `
+              <div class="ch-chat-head">
+                <b>🎁 Snack for ${nameOf(id)}</b>
+                <span class="ch-quirk">${rem}/4 today</span>
+              </div>
+              <div class="ch-chat-art">${catPic(cat, null, 92)}</div>
+              <p class="ch-p" style="margin-bottom:6px">${rem > 0 ? 'Pick a snack from your pantry or buy a Ministry Treat.' : `${nameOf(id)} is full for today! Come back tomorrow.`}</p>
+              <div class="ch-snack-grid">
+                ${SNACK_OPTS.map(opt => {
+                  const isFav = opt.favKey && opt.favKey === cat.fav;
+                  const have = opt.type === 'stock' ? (state.stock && state.stock[opt.key] || 0) : state.chips;
+                  const canAfford = rem > 0 && (opt.type === 'stock' ? have > 0 : have >= opt.cost);
+                  const sub = opt.type === 'stock' ? `Stock: ${have}` : `${opt.cost} 🐟`;
+                  const bonus = isFav ? '+10 ♥ · +12% Fed' : '+5 ♥ · +8% Fed';
+                  return `<button type="button" class="ch-snack-btn${isFav ? ' fav' : ''}" data-snack="${opt.key}" ${canAfford ? '' : 'disabled'}>
+                    ${isFav ? '<span class="ch-fav-tag">★ FAV</span>' : ''}
+                    <span class="ch-snack-em">${opt.emoji}</span>
+                    <b>${opt.name}</b>
+                    <small>${sub} · ${bonus}</small>
+                  </button>`;
+                }).join('')}
+              </div>
+              <button type="button" data-close style="width:100%;margin-top:8px;min-height:38px;background:#EFE6D5">Close</button>`;
+            qa('[data-snack]', container).forEach(btn => btn.onclick = () => {
+              const opt = SNACK_OPTS.find(o => o.key === btn.dataset.snack);
+              if (!opt) return;
+              const cn = life(id);
+              if (cn.snackDay !== today()) { cn.snackDay = today(); cn.snackCount = 0; }
+              if ((cn.snackCount || 0) >= 4) return toast(`${nameOf(id)} is already full for today!`);
+              if (opt.type === 'stock') {
+                if (!state.stock || (state.stock[opt.key] || 0) < 1) return toast(`Out of ${opt.name}! Restock in Sushi Shift.`);
+                state.stock[opt.key]--;
+              } else {
+                if (state.chips < opt.cost) return toast(`Need ${opt.cost} 🐟 for a Ministry Treat.`);
+                state.chips -= opt.cost;
+              }
+              cn.snackCount = (cn.snackCount || 0) + 1;
+              const isFav = !!(opt.favKey && opt.favKey === cat.fav);
+              const xpGain = isFav ? 10 : 5;
+              const fedGain = isFav ? 12 : 8;
+              if (isFav) {
+                shiftAxes(id, { aa: 1 });
+                note(id, 'fav-snack', 'Favorite snack', `You gave ${nameOf(id)} ${opt.name} at home. Instant purr overload.`, 'eat');
+              }
+              addBondXp(id, xpGain, { noSave: true });
+              state.needs.fed = Math.min(100, state.needs.fed + fedGain);
+              saveState();
+              if (typeof updateHud === 'function') updateHud();
+              const txtF = qs('#need-txt-fed'), barF = qs('#need-bar-fed');
+              if (txtF) txtF.textContent = Math.round(state.needs.fed) + '%';
+              if (barF) barF.style.width = state.needs.fed + '%';
+              refreshBondBar();
+              const roomSvg = qs('#hsvg-' + id);
+              if (roomSvg) {
+                roomSvg.innerHTML = catSVG(cat, 'ch_eat', HOUSE_CAT_PX);
+                setTimeout(() => { if (roomSvg.isConnected) roomSvg.innerHTML = catSVG(cat, 'happy', HOUSE_CAT_PX); }, 1600);
+              }
+              playSfx(isFav ? 'fanfare' : 'purr');
+              buzz(isFav ? 32 : 16);
+              toast(isFav ? `⭐ ${nameOf(id)} LOVED ${opt.name}! +10 ♥ (+12% Fed)` : `${opt.emoji} Fed ${nameOf(id)} ${opt.name}! +5 ♥ (+8% Fed)`);
+              const remAfter = Math.max(0, 4 - cn.snackCount);
+              container.innerHTML = `
+                <div class="ch-chat-head">
+                  <b>${opt.emoji} ${nameOf(id)}</b>
+                  <span class="ch-quirk">${remAfter}/4 left today</span>
+                </div>
+                <div class="ch-chat-art">${catPic(cat, 'eat', 112)}</div>
+                <div class="ch-chat-bubble">${isFav ? `Absolute favorite! ${nameOf(id)} purrs loudly over the ${opt.name}.` : `${nameOf(id)} nibbles the ${opt.name} happily.`}</div>
+                <div class="ch-chat-delta"><b>+${xpGain} Bond XP</b> · +${fedGain}% Fed${isFav ? ' · Sweet +1' : ''}</div>
+                <div class="ch-row" style="margin-top:8px">
+                  ${remAfter > 0 ? '<button type="button" class="ch-grow" data-more style="background:var(--mustard)">Give another</button>' : ''}
+                  <button type="button" class="ch-grow" data-close style="background:var(--mint)">Done</button>
+                </div>`;
+              const moreBtn = qs('[data-more]', container);
+              if (moreBtn) moreBtn.onclick = () => renderPicker(container);
+            });
+          };
+          const v = sheet('<div></div>');
+          renderPicker(qs('.ch-sheet', v));
+          return left;
+        }
+
         // ---------- Capsule machine ----------
         const COL = { C: '#D9A773', A: '#7FC4A0', S: '#F2C14E' }, RANK = { C: 'Citizen', A: 'Officer', S: 'Politburo' };
-        const DUP = { C: 5, A: 15, S: 40 }, PRICE = { C: 20, A: 60, S: 150 }, TICKET_CHIPS = 100;
+        const DUP = { C: 5, A: 15, S: 40 }, PRICE = { C: 20, A: 60, S: 150 }, TICKET_CHIPS = 450;
         const KEEPS = [['cap', 'Bottle Cap', '🔘', 'C'], ['sock', 'Single Sock', '🧦', 'C'], ['clip', 'Red Paperclip', '📎', 'C'], ['leaf', 'Crunchy Leaf', '🍂', 'C'], ['feather', 'Lucky Feather', '🪶', 'C'], ['dice', 'Tiny Die', '🎲', 'C'],
           ['bell', 'Brass Bell', '🔔', 'A'], ['shell', 'Sea Shell', '🐚', 'A'], ['ribbon', 'Silk Ribbon', '🎀', 'A'], ['key', 'Mystery Key', '🗝️', 'A'], ['medal', 'Nap Medal', '🏅', 'S'], ['gem', 'Window Gem', '💎', 'S']]
           .map(([id, name, em, g]) => ({ id: 'keep_' + id, kind: 'keep', name, em, g }));
         const POOL_NAMES = { cats: 'Cats', furn: 'Furniture', keep: 'Keepsakes' };
-        const RATES = { cats: [.18, .50], furn: [.10, .40], keep: [.10, .40] };
+        const RATES = { cats: [.06, .30], furn: [.10, .40], keep: [.10, .40] };
         const FEATURED = ['disco', 'overlord'];
         const ALBUM = [
-          ['night', 'Night Shift', ['soot', 'ghost', 'bloop'], 3], ['dress', 'Dress Code', ['ink', 'matcha', 'biscuit'], 4],
-          ['party', 'Party Committee', ['disco', 'wizard', 'ramsay'], 5], ['top', 'Top of the Sofa', ['mochi', 'albus', 'overlord'], 8],
-          ['napkit', 'Nap Kit', ['furn_bed', 'furn_kotatsu', 'furn_cushion'], 4], ['study', 'The Study', ['furn_shelf', 'furn_lamp', 'furn_clock', 'furn_record'], 5],
-          ['pocket', 'Pocket Treasures', ['keep_sock', 'keep_bell', 'keep_key', 'keep_medal'], 3]];
+          ['night', 'Night Shift', ['soot', 'ghost', 'bloop'], 1], ['dress', 'Dress Code', ['ink', 'matcha', 'biscuit'], 1],
+          ['party', 'Party Committee', ['disco', 'wizard', 'ramsay'], 2], ['top', 'Top of the Sofa', ['mochi', 'albus', 'overlord'], 3],
+          ['napkit', 'Nap Kit', ['furn_bed', 'furn_kotatsu', 'furn_cushion'], 1], ['study', 'The Study', ['furn_shelf', 'furn_lamp', 'furn_clock', 'furn_record'], 2],
+          ['pocket', 'Pocket Treasures', ['keep_sock', 'keep_bell', 'keep_key', 'keep_medal'], 1]];
         let capTab = 'machine', busy = false, spin = 0;
         function poolItems(p) {
           if (p === 'cats') return CATS.map(c => ({ id: c.id, kind: 'cat', name: nameOf(c.id), g: c.grade }));
@@ -598,7 +1116,7 @@
           const d = data(), pool = d.pool, p = d.pity[pool]; p[0]++; p[1]++;
           const r = Math.random(), [s, a] = RATES[pool];
           let g = r < s ? 'S' : r < a ? 'A' : 'C';
-          if (p[1] >= 30) g = 'S'; else if (p[0] >= 10 && g === 'C') g = 'A';
+          if (p[1] >= 25) g = 'S'; else if (p[0] >= 10 && g === 'C') g = 'A';
           if (g !== 'C') p[0] = 0; if (g === 'S') p[1] = 0;
           const list = poolItems(pool).filter(i => i.g === g), feat = list.filter(i => FEATURED.includes(i.id));
           const it = feat.length && Math.random() < .5 ? pick(feat) : pick(list);
@@ -727,26 +1245,54 @@
         }
         function machine(host) {
           const d = data(), p = d.pity[d.pool];
+          const permit = adoptionPermit();
+          const permitLocked = d.pool === 'cats' && !permit.ok;
+          const permitPct = permit.need > 0 ? Math.min(100, (permit.have / permit.need) * 100) : 100;
+          const permitCard = permitLocked ? `
+            <div class="ch-permit">
+              <b>🔒 Adoption Permit Locked</b>
+              <div class="ch-permit-bar">
+                <div class="ch-permit-txt">Total Bond ♥ ${permit.have} / ${permit.need}</div>
+                <div class="ch-meter"><i style="width:${permitPct}%;background:var(--salmon)"></i></div>
+              </div>
+              <p class="ch-p">Bond with your current cats first! Chat, feed snacks &amp; play in 🏠 House to unlock your next pull.</p>
+              <button type="button" onclick="window.goNav ? goNav('home') : setSubTab('house')">🏠 Go Bond</button>
+            </div>` : '';
           host.innerHTML = `
             <div class="ch-tabs">${Object.entries(POOL_NAMES).map(([k, v]) => `<button type="button" class="${d.pool === k ? 'ch-on' : ''}" data-pool="${k}">${v}</button>`).join('')}</div>
             ${d.pool === 'cats' ? `<div class="card ch-row ch-event"><span style="flex:none">${catSVG(catById('disco'), 'happy', 32)}</span><div><b>Disco Night</b> · more Disco &amp; Overlord</div></div>` : ''}
+            ${permitCard}
             <div class="ch-sign"><span class="ch-eye"><i></i></span><b>MINISTRY DISPENSER 04</b><span>Poke it!</span></div>
             <div class="ch-globe" aria-label="Loose capsules"></div>
-            <div class="ch-base"><div class="ch-knob" role="button" aria-label="Turn the crank"></div>
+            <div class="ch-base"><div class="ch-knob${permitLocked ? ' locked' : ''}" role="button" aria-label="Turn the crank"></div>
               <div class="ch-meter" style="width:170px;margin:8px auto 0"><i style="width:0%"></i></div>
-              <div style="font-size:13.5px;font-weight:700;margin-top:4px">Turn the crank · 1 🎟️</div><div class="ch-outlet"></div></div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:4px">${permitLocked ? '🔒 Bond in 🏠 Home to unlock' : 'Turn the crank · 1 🎟️'}</div><div class="ch-outlet"></div></div>
             <div class="ch-row" style="margin:9px 0;font-size:12.5px;font-weight:700">
-              <div class="ch-grow">Officer+ in ${10 - p[0]}<div class="ch-meter"><i style="width:${p[0] * 10}%;background:${COL.A}"></i></div></div>
-              <div class="ch-grow">Politburo in ${30 - p[1]}<div class="ch-meter"><i style="width:${p[1] / 30 * 100}%;background:${COL.S}"></i></div></div></div>
-            <div class="ch-row"><button type="button" class="ch-grow" id="chTen" ${state.vouchers < 10 ? 'disabled' : ''} style="background:var(--salmon)">Pull 10 (10 🎟️)</button>
+              <div class="ch-grow">Officer+ in ${Math.max(0, 10 - p[0])}<div class="ch-meter"><i style="width:${Math.min(100, p[0] * 10)}%;background:${COL.A}"></i></div></div>
+              <div class="ch-grow">Politburo in ${Math.max(0, 25 - p[1])}<div class="ch-meter"><i style="width:${Math.min(100, p[1] / 25 * 100)}%;background:${COL.S}"></i></div></div></div>
+            <div class="ch-row"><button type="button" class="ch-grow" id="chTen" ${state.vouchers < 10 || permitLocked ? 'disabled' : ''} style="background:var(--salmon)">Pull 10 (10 🎟️)</button>
               <button type="button" class="ch-grow" id="chBuy" ${state.chips < TICKET_CHIPS ? 'disabled' : ''}>+1 🎟️ for ${TICKET_CHIPS} 🐟</button></div>`;
           qa('[data-pool]', host).forEach(b => b.onclick = () => { d.pool = b.dataset.pool; saveState(); playSfx('flip'); renderScreen(); });
           qs('#chBuy', host).onclick = () => { if (state.chips < TICKET_CHIPS) return; state.chips -= TICKET_CHIPS; state.vouchers++; saveState(); playSfx('ding'); renderScreen(); };
-          qs('#chTen', host).onclick = () => { if (state.vouchers < 10 || busy) return; busy = true; state.vouchers -= 10; const res = Array.from({ length: 10 }, roll); saveState(); updateHud(); playSfx('squish'); openTen(res); };
+          qs('#chTen', host).onclick = () => {
+            if (d.pool === 'cats' && !adoptionPermit().ok) {
+              const pm = adoptionPermit();
+              playSfx('bonk');
+              return toast(`🔒 Bond with your cats first (${pm.have}/${pm.need} ♥) in 🏠 House!`);
+            }
+            if (state.vouchers < 10 || busy) return;
+            busy = true; state.vouchers -= 10; const res = Array.from({ length: 10 }, roll); saveState(); updateHud(); playSfx('squish'); openTen(res);
+          };
           const knob = qs('.ch-knob', host), bar = qs('.ch-base .ch-meter i', host), outlet = qs('.ch-outlet', host);
           const loose = capsulePit(qs('.ch-globe', host), qs('.ch-eye i', host));
           let turned = 0;
           const pull = () => {
+            if (d.pool === 'cats' && !adoptionPermit().ok) {
+              const pm = adoptionPermit();
+              turned = 0; bar.style.width = '0%';
+              playSfx('bonk');
+              return toast(`🔒 Bond with your cats first (${pm.have}/${pm.need} ♥) in 🏠 House!`);
+            }
             busy = true; state.vouchers--; const res = roll(); saveState(); updateHud(); playSfx('squish'); buzz(40);
             // The capsule clunks into the tray before it opens.
             outlet.innerHTML = '<i class="ch-drop"></i>'; outlet.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -762,6 +1308,11 @@
           };
           knob.onpointerdown = e => {
             e.preventDefault(); if (busy) return;
+            if (d.pool === 'cats' && !adoptionPermit().ok) {
+              const pm = adoptionPermit();
+              playSfx('bonk');
+              return toast(`🔒 Adoption Permit locked (${pm.have}/${pm.need} ♥). Bond in 🏠 House first!`);
+            }
             if (state.vouchers < 1) { playSfx('bonk'); return toast('No tickets. Claim a memo or buy one.'); }
             const r = knob.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
             let last = Math.atan2(e.clientY - cy, e.clientX - cx), moved = 0;
@@ -910,7 +1461,15 @@
         }
 
         // ---------- Cat diaries ----------
-        const TOYS = { wand: ['🪶', 'Wand'], yarn: ['🧶', 'Yarn'], brush: ['🪮', 'Brush'], treats: ['🍣', 'Sushi'], hide: ['📦', 'Hide'] };
+        const toyArt = (key, fallbackSvg, size = 40) => (typeof BMW_ASSETS !== 'undefined' && BMW_ASSETS[key])
+          ? `<img src="${BMW_ASSETS[key]}" alt="" draggable="false" style="width:${size}px;height:${size}px;object-fit:contain;display:block;pointer-events:none"/>`
+          : fallbackSvg;
+        const BRUSH_ICON = '<svg viewBox="0 0 28 28" aria-hidden="true" style="width:1.08em;height:1.08em;display:block;margin:1px auto;pointer-events:none"><g stroke="#4A3728" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M11 16 L4.5 22.5 Q3 24 4.5 25.5 Q6 27 7.5 25.5 L14 19Z" fill="#C89B6E"/><ellipse cx="16.5" cy="11.2" rx="7.8" ry="6" transform="rotate(-42 16.5 11.2)" fill="#D9A773"/><ellipse cx="17.6" cy="12.3" rx="5.2" ry="3.8" transform="rotate(-42 17.6 12.3)" fill="#FAF3E6"/></g><g fill="#7C6253"><circle cx="15.3" cy="11.2" r="1"/><circle cx="17.9" cy="9.9" r="1"/><circle cx="17.1" cy="13.2" r="1"/><circle cx="19.8" cy="11.9" r="1"/><circle cx="18.9" cy="14.7" r="1"/></g></svg>';
+        const FEATHER_SVG = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" style="display:block;pointer-events:none"><g stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M10 38 Q16 26 26 14 Q34 6 42 5 Q41 14 33 23 Q23 33 10 38Z" fill="#F6A896"/><path d="M15 33 Q22 25 32 16 Q37 11 40 7 Q38 14 31 22 Q24 29 15 33Z" fill="#FCE39D"/><path d="M16 32 Q12 22 18 14 Q23 8 30 9 Q26 17 22 25Z" fill="#8CCFC2"/><path d="M9 39 Q20 28 38 10" fill="none" stroke="#4A3728" stroke-width="2.2"/><circle cx="10" cy="39" r="3.2" fill="#F2C14E"/></g></svg>';
+        const HANDLE_SVG = '<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" style="display:block;pointer-events:none"><g stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="20" cy="20" r="11" fill="#C89B6E"/><circle cx="20" cy="20" r="6.5" fill="#E8C391"/><path d="M14.5 16.5 Q20 14 25.5 16.5 M14.5 23.5 Q20 26 25.5 23.5" fill="none" stroke="#8B5E3C" stroke-width="2"/><circle cx="20" cy="20" r="2.2" fill="#F2C14E"/></g></svg>';
+        const YARN_SVG = '<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" style="display:block;pointer-events:none"><path d="M35 35 Q44 37 42 43 Q40 46 35 44" fill="none" stroke="#7A5BA8" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="23" r="17" fill="#B497D6" stroke="#4A3728" stroke-width="2.5"/><path d="M9 17 Q23 8 38 18" fill="none" stroke="#7CCFC2" stroke-width="4.4" stroke-linecap="round"/><path d="M8 25 Q23 15 39 27" fill="none" stroke="#7A5BA8" stroke-width="2.2" stroke-linecap="round"/><path d="M11 33 Q23 23 36 34" fill="none" stroke="#7CCFC2" stroke-width="3.6" stroke-linecap="round"/><path d="M16 9 Q10 23 18 38" fill="none" stroke="#7A5BA8" stroke-width="2.2" stroke-linecap="round"/><path d="M27 8 Q21 23 29 38" fill="none" stroke="#F0E9FA" stroke-width="2" stroke-linecap="round"/><path d="M33 12 Q28 24 34 35" fill="none" stroke="#3E9C8E" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="23" r="17" fill="none" stroke="#4A3728" stroke-width="2.5"/></svg>';
+        const BRUSH_SVG = '<svg viewBox="0 0 52 52" width="46" height="46" aria-hidden="true" style="display:block;pointer-events:none"><g stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M19 30 L6 42 Q4 44.5 6.5 47 Q9 49 11.5 46.5 L24 34Z" fill="#C89B6E"/><ellipse cx="30" cy="21" rx="15" ry="11.5" transform="rotate(-40 30 21)" fill="#D9A773"/><ellipse cx="31.5" cy="22.5" rx="11" ry="8" transform="rotate(-40 31.5 22.5)" fill="#FAF3E6"/></g><g fill="#8B5E3C"><circle cx="26" cy="20" r="1.4"/><circle cx="30" cy="17" r="1.4"/><circle cx="34.5" cy="15.5" r="1.4"/><circle cx="28.5" cy="23.5" r="1.4"/><circle cx="33" cy="21" r="1.4"/><circle cx="37" cy="19.5" r="1.4"/><circle cx="31.5" cy="27" r="1.4"/><circle cx="35.5" cy="24.5" r="1.4"/></g></svg>';
+        const TOYS = { wand: ['🪶', 'Wand'], yarn: ['🧶', 'Yarn'], brush: [BRUSH_ICON, 'Brush'], treats: ['🍣', 'Sushi'], hide: ['📦', 'Hide'] };
         const TRAIT = { Glutton: 'Treats count double. Too many ends in a food coma.', Diva: 'Loves a good brushing. Refuses anything off the floor.', Sleepy: 'Tires fast and may nod off mid-game.', Cuddly: 'Brushing builds bond twice as fast.',
           Shy: 'Jerk the wand near them and they bolt. Go slow.', Proud: 'Stop brushing when they have had enough.', Chaotic: 'Hits yarn like it owes them money.', Curious: 'Extra bond from hide and seek.',
           Hunter: 'Earned by catching the feather 5 times. Pounces faster.', Velvet: 'Earned by 4 full brushings.', Acrobat: 'Earned by 4 mid-air treat catches.', Rallyer: 'Earned by a yarn rally of 6.', Detective: 'Earned by finding them 4 times.' };
@@ -945,7 +1504,13 @@
           qs('#chBack', root).onclick = () => { closeDiary(); renderScreen(); };
           dTab = tab || 'play'; checkIn(d.cur); drawDiary();
         }
-        function stopGame() { cancelAnimationFrame(raf); if (game && game.end) game.end(); game = null; }
+        function stopGame() {
+          for (const cancel of [...activeDrags]) cancel();
+          activeDrags.clear();
+          cancelAnimationFrame(raf);
+          if (game && game.end) game.end();
+          game = null;
+        }
         function closeDiary(quiet) { stopGame(); if (root) { root.remove(); root = null; } if (!quiet) saveState(); }
         function drawWho() {
           const d = data(), who = qs('.ch-who', root), sl = who.scrollLeft;
@@ -964,10 +1529,25 @@
         }
         function aboutTab(host) {
           const d = data(), id = d.cur, c = life(id), age = ageOf(id), st = stageOf(age), cat = catById(id);
+          const lv = level(c), p = personalityOf(id), buffPct = lv * 12;
+          const axesRows = [
+            ['Cozy', 'Chaotic', p.axes.cc],
+            ['Aloof', 'Affectionate', p.axes.aa],
+            ['Order', 'Rebel', p.axes.or],
+          ];
+          const milestones = [
+            [1, 'Lv.1', 'Nearby'],
+            [2, 'Lv.2', 'Permit'],
+            [3, 'Lv.3', c.bondRewards[3] ? '+1🎟️ ✓' : '+1🎟️'],
+            [4, 'Lv.4', 'Gifts'],
+            [5, 'Lv.5', c.bondRewards[5] ? '+1🎟️ & +60% ✓' : '+1🎟️ & +60%'],
+          ];
           host.innerHTML = `<div class="ch-scroll"><div class="card" style="text-align:center"><div style="display:flex;justify-content:center">${catPic(cat, null, 130 * st.scale)}</div><h2 class="ch-h2">${nameOf(id)}</h2><p class="ch-p">${cat.title}<br>${st.n} · ${age} days old · next birthday in ${30 - (age % 30)} days</p></div>
-            <div class="card"><h2 class="ch-h2">Bond <span style="color:#D9534F">${hearts(level(c))}</span></h2><div class="ch-meter"><i style="width:${c.xp}%"></i></div><p class="ch-p">${level(c) ? `${nameOf(id)} ${LEVEL[level(c)]}` : 'Still sizing you up.'}</p></div>
-            <div class="card"><h2 class="ch-h2">Personality</h2>${traits(id).map(t => `<p class="ch-p"><span class="ch-tag">${t}</span> ${TRAIT[t]}</p>`).join('')}<p class="ch-p" style="opacity:.7">New traits grow out of how you play.</p></div>
-            <div class="card"><h2 class="ch-h2">What you've learned</h2><p class="ch-p">Favorite: <b>${c.seen.fav ? TOYS[profile(id)[2]][1] : '??? (keep playing)'}</b></p><p class="ch-p">Pet peeve: <b>${c.seen.peeve ? peeveOf(id) : '??? (you will find out)'}</b></p><p class="ch-p">Perk at the sushi bar: ${cat.trait}</p></div></div>`;
+            <div class="card"><div class="ch-row"><h2 class="ch-h2 ch-grow" style="text-align:left">Bond <span style="color:#D9534F">${hearts(lv)}</span></h2><span class="ch-quirk">Shift Boost +${buffPct}%</span></div><div class="ch-meter"><i style="width:${c.xp}%"></i></div><p class="ch-p">${lv ? `${nameOf(id)} ${LEVEL[lv]}` : 'Still sizing you up.'}</p><div class="ch-roadmap">${milestones.map(([m, label, sub]) => `<div class="ch-road-step${lv >= m ? ' done' : ''}"><b>${label}</b><span>${sub}</span></div>`).join('')}</div></div>
+            <div class="card"><div class="ch-row" style="margin-bottom:6px"><h2 class="ch-h2 ch-grow" style="text-align:left;margin:0">Personality</h2><span class="ch-quirk">${p.badge} ${p.title}</span></div><p class="ch-p" style="margin-bottom:8px;opacity:.85">${p.summary}</p>
+              ${axesRows.map(([l, r, val]) => `<div class="ch-axis"><div class="ch-axis-labels"><span>${l}</span><b>${val > 0 ? '+' : ''}${val}</b><span>${r}</span></div><div class="ch-axis-track"><span class="ch-axis-dot" style="left:${clamp((val + 10) * 5, 0, 100)}%"></span></div></div>`).join('')}
+              <div style="margin-top:8px">${traits(id).map(t => `<p class="ch-p"><span class="ch-tag">${t}</span> ${TRAIT[t]}</p>`).join('')}</div><p class="ch-p" style="opacity:.7">Chats, snacks &amp; how you play shape who they become.</p></div>
+            <div class="card"><h2 class="ch-h2">What you've learned</h2><p class="ch-p">Favorite: <b>${c.seen.fav ? TOYS[profile(id)[2]][1] : '??? (keep playing)'}</b></p><p class="ch-p">Pet peeve: <b>${c.seen.peeve ? peeveOf(id) : '??? (you will find out)'}</b></p><p class="ch-p">Perk at the sushi bar: ${cat.trait} <b style="color:#2E7D32">(x${bondBuffMult(id).toFixed(2)})</b></p></div></div>`;
         }
         function memTab(host) {
           const d = data(), id = d.cur, list = d.mem.filter(m => m.cat === id || m.partner === id);
@@ -1003,13 +1583,10 @@
           };
           const need = (k, n) => { state.needs[k] = Math.min(100, state.needs[k] + n); };
           const gain = (xp, kind) => {
-            const before = level(c);
             if (st.n === 'Elder') xp *= 1.5;
             if (kind === profile(id)[2]) { xp *= 1.6; if (!c.seen.fav) { c.seen.fav = true; remember('fav', 'Found their favorite', `${name} could do ${TOYS[kind][1].toLowerCase()} all day. Now you know.`); } }
-            c.xp = Math.min(100, c.xp + Math.round(xp));
+            addBondXp(id, Math.round(xp), { remember, noSave: true });
             need(kind === 'brush' ? 'cozy' : kind === 'treats' ? 'fed' : 'amused', 4);
-            const now = level(c);
-            if (now > before) { playSfx('fanfare'); buzz(60); remember('lv' + now, `Bond ${now} of 5`, `${name} ${LEVEL[now]}`, 'love'); }
             const page = `day-${today()}`;
             if (!d.mem.some(m => m.cat === id && m.day === today() && m.key !== 'arrival')) remember(page, { wand: 'Feather day', yarn: 'Yarn day', brush: 'Brushing day', treats: 'Sushi day', hide: 'Hide and seek' }[kind], `${name} ${DAYS[kind][today() % 3]}`);
             saveState(); drawWho();
@@ -1034,17 +1611,17 @@
           const face = dx => { if (Math.abs(dx) > 2) cat.el.firstElementChild.style.scale = dx > 0 ? '-1 1' : '1 1'; };
           const toward = (tx, ty, speed, dt) => { const dx = tx - cat.x, dy = ty - cat.y, dist = Math.hypot(dx, dy); if (dist < 2) return dist; const s = Math.min(dist, speed * st.speed * dt); cat.x = clamp(cat.x + dx / dist * s, size / 2, W - size / 2); cat.y = clamp(cat.y + dy / dist * s, H * .3, H - size / 2 - 34); face(dx); return dist - s; };
           const xy = e => { const r = P.getBoundingClientRect(); return [clamp(e.clientX - r.left, 0, W), clamp(e.clientY - r.top, 0, H)]; };
-          const toyEl = ch => { const t = el(`<div class="ch-toy">${ch}</div>`); P.appendChild(t); return t; };
-          const move = (t, x, y, r = 0) => { t.style.transform = `translate(${x - 20}px,${y - 20}px) rotate(${r}deg)`; };
+          const toyEl = (ch, sz = 40) => { const t = el(`<div class="ch-toy" style="width:${sz}px;height:${sz}px;display:flex;align-items:center;justify-content:center">${ch}</div>`); t._sz = sz; P.appendChild(t); return t; };
+          const move = (t, x, y, r = 0) => { const half = (t._sz || 40) / 2; t.style.transform = `translate(${x - half}px,${y - half}px) rotate(${r}deg)`; };
           const echo = d.mem.find(m => m.cat === id && m.key === 'first-' + toy);
           const hello = t => say(echo ? `${name} remembers your first ${TOYS[toy][1].toLowerCase()} game. ${t}` : t);
           const first = (title, text, p) => remember('first-' + toy, title, text, p);
 
           if (toy === 'wand') {
             const sv = el('<svg class="ch-string ch-wand"><path class="stick" fill="none" stroke="#8B5E3C" stroke-width="6" stroke-linecap="round"/><path class="grip" fill="none" stroke="#4A3728" stroke-width="11" stroke-linecap="round"/></svg>');
-            P.appendChild(sv); const f = toyEl('🪶'), hand = toyEl('✊');
+            P.appendChild(sv); const f = toyEl(FEATHER_SVG, 40), hand = toyEl(HANDLE_SVG, 36);
             // (hx,hy) is your finger on the handle. (fx,fy) is the feather on the far end, which the cat hunts.
-            const REACH = 110;
+            const REACH = Math.min(110, Math.max(64, H * 0.42));
             let hx = W * .8, hy = Math.max(REACH, H - 85), fx = 0, fy = 0, tx = 0, ty = 0, down = false, speed = 0, mode = 'watch', t = 0, scared = 0;
             const aim = () => {
               const lean = clamp((W / 2 - hx) / (W / 2), -1, 1);   // tip leans toward the middle of the floor
@@ -1075,18 +1652,20 @@
                 t -= dt; toward(cat.tx, cat.ty, 900, dt);
                 if (t <= 0) { mode = 'rest'; t = 1; cls();
                   if (Math.hypot(fx - cat.x, fy - cat.y) < size * .5) { playSfx('ding'); buzz(30); say('Got it! 🐾'); spark(P, fx, fy - 20, '💥'); count('catches'); first('First catch', `${name} caught the feather and looked very surprised about it.`, 'zoom'); gain(has('Proud') ? 9 : 6, 'wand'); spend(); }
-                  else { say('Missed! Nice dodge.'); gain(1, 'wand'); } }
+                  else { say('Almost! Slow the feather down near them for a pounce.'); gain(1, 'wand'); } }
               } else { t -= dt; if (t <= 0) { mode = 'watch'; pose(); } }
               put();
             };
           } else if (toy === 'yarn') {
-            const y = toyEl('🧶'); let bx = W * .2, by = H * .7, vx = 0, vy = 0, held = false, rally = 0, waiting = false, idle = 0, cool = 0, nod = 0;
+            const y = toyEl(toyArt('mini_yarn', YARN_SVG, 42), 42); let bx = W * .2, by = H * .7, vx = 0, vy = 0, held = false, rally = 0, batsInRally = 0, waiting = false, idle = 0, cool = 0, nod = 0;
             move(y, bx, by); hello('Flick the yarn. Grab it again after they bat it back.');
             G.gauge = () => `<div>Rally ${rally}<br>Best ${c.rally}</div>`;
             P.onpointerdown = e => {
               const [px, py] = xy(e); if (Math.hypot(px - bx, py - by) > 60 || tired()) return; held = true; vx = vy = 0; const hist = [[px, py, e.timeStamp]];
-              drag(e, ev => { const [x2, y2] = xy(ev); bx = x2; by = y2; hist.push([x2, y2, ev.timeStamp]); if (hist.length > 5) hist.shift(); }, () => {
-                held = false; const a = hist[0], b = hist[hist.length - 1], dt = Math.max(16, b[2] - a[2]) / 1000;
+              drag(e, ev => { const [x2, y2] = xy(ev); bx = x2; by = y2; hist.push([x2, y2, ev.timeStamp]); if (hist.length > 5) hist.shift(); }, ev => {
+                held = false;
+                if (ev && Number.isFinite(ev.clientX)) { const [xr, yr] = xy(ev); hist.push([xr, yr, ev.timeStamp]); if (hist.length > 5) hist.shift(); }
+                const a = hist[0], b = hist[hist.length - 1], dt = Math.max(16, b[2] - a[2]) / 1000;
                 vx = clamp((b[0] - a[0]) / dt, -1100, 1100); vy = clamp((b[1] - a[1]) / dt, -1100, 1100);
                 if (Math.hypot(vx, vy) > 120) { waiting = true; idle = 0; playSfx('flip'); if (has('Sleepy') && Math.random() < .2) { nod = 2.5; say(`${name} watched it go and closed their eyes.`); remember('nod', 'Slept through it', 'You threw the yarn beautifully. Nobody saw.'); } }
               });
@@ -1100,34 +1679,38 @@
               if (waiting && !held) {
                 cls('run'); toward(bx, by, has('Chaotic') ? 330 : 230, dt);
                 if (Math.hypot(bx - cat.x, by - cat.y) < size * .42 && cool <= 0) {
-                  waiting = false; cool = .6; rally++; idle = 0; cls('air');
-                  const p = has('Chaotic') ? rnd(520, 900) : rnd(260, 430), a = rnd(0, 6.28); vx = Math.cos(a) * p; vy = Math.sin(a) * p; playSfx('squish'); buzz(15); spark(P, bx, by - 20, '💥'); say(rally > 1 ? `Rally ${rally}!` : 'Batted back! Grab it and flick again.');
+                  waiting = false; cool = .6; rally++; batsInRally++; idle = 0; cls('air');
+                  const p = has('Chaotic') ? rnd(520, 900) : rnd(260, 430), cx = W / 2, cy = (H * .34 + H - 72) / 2, a = Math.atan2(cy - by, cx - bx) + rnd(-1.1, 1.1); vx = Math.cos(a) * p; vy = Math.sin(a) * p; playSfx('squish'); buzz(15); spark(P, bx, by - 20, '💥'); say(rally > 1 ? `Rally ${rally}!` : 'Batted back! Grab it and flick again.');
                   if (rally > c.rally) { c.rally = rally; if (rally >= 3) first('First rally', `You and ${name} kept it going ${rally} times.`); }
                   if (rally >= 6) { earn('Rallyer'); remember('rally6', 'The long rally', 'Six in a row. The whole office stopped to watch.'); }
-                  gain(2, 'yarn'); drawGauge();
+                  gain(2, 'yarn');
+                  if (batsInRally >= 4) { batsInRally = 0; if (!spend()) rally = 0; }
+                  drawGauge();
                 }
-              } else { cls(); if (rally > 0 && !held) { idle += dt; if (idle > 3.5) { rally = 0; idle = 0; if (spend()) say('Rally over. Flick to start another.'); drawGauge(); } } }
+              } else { cls(); if (rally > 0 && !held) { idle += dt; if (idle > 3.5) { rally = 0; batsInRally = 0; idle = 0; if (spend()) say('Rally over. Flick to start another.'); drawGauge(); } } }
               put();
             };
           } else if (toy === 'brush') {
-            const b = toyEl('🪮'); b.style.display = 'none'; let happy = 0, cross = 0, down = false, lx = 0, ly = 0, lt = 0, done = false, off = 0;
+            const b = toyEl(toyArt('mini_brush', BRUSH_SVG, 46), 46); b.style.display = 'none'; let happy = 0, cross = 0, down = false, lx = 0, ly = 0, lt = 0, vSmooth = 0, done = false, off = 0;
             const big = size * 1.4, mx = W / 2, my = H * .56;
             cat.el.style.width = cat.el.style.height = big + 'px'; cat.el.innerHTML = catPic(cat0, null, big); cat.el.style.transform = `translate(${mx - big / 2}px,${my - big / 2}px)`;
             hello('Stroke them slowly. Scrubbing fast annoys them.');
             G.gauge = () => `<div>Purr<div class="ch-meter"><i style="width:${happy}%"></i></div></div><div>Grumpy<div class="ch-meter"><i style="width:${cross}%;background:#E07A5F"></i></div></div>`;
             const look = n => { cat.el.innerHTML = catPic(cat0, n, big); };
             P.onpointerdown = e => {
-              if (tired()) return; down = true; [lx, ly] = xy(e); lt = e.timeStamp; b.style.display = 'block'; move(b, lx, ly);
+              if (tired()) return; down = true; [lx, ly] = xy(e); lt = e.timeStamp; vSmooth = 0; b.style.display = 'flex'; move(b, lx, ly - 26, -18);
               drag(e, ev => {
-                const [x, y] = xy(ev), dt = Math.max(8, ev.timeStamp - lt) / 1000, dist = Math.hypot(x - lx, y - ly), v = dist / dt; lx = x; ly = y; lt = ev.timeStamp; move(b, x, y);
+                const [x, y] = xy(ev), dt = Math.max(8, ev.timeStamp - lt) / 1000, dist = Math.hypot(x - lx, y - ly), v = dist / dt; vSmooth = vSmooth * 0.72 + v * 0.28; lx = x; ly = y; lt = ev.timeStamp; move(b, x, y - 26, -18);
                 if (Math.hypot(x - mx, y - my) > big * .55 || off > 0 || energy(id) < 1) return;
-                if (v > 750) { cross = Math.min(100, cross + dist * .22); if (has('Sleepy')) c.seen.peeve = true; say('Easy! That is not a scrubbing brush.'); }
+                if (vSmooth > 750) { cross = Math.min(100, cross + dist * .22); if (has('Sleepy')) c.seen.peeve = true; say('Easy! That is not a scrubbing brush.'); }
                 else {
                   happy = Math.min(100, happy + dist * (has('Cuddly') || has('Diva') ? .11 : .075));
                   if (Math.random() < .12) { spark(P, x, y - 20, pick(['♥', '·', '˖'])); playSfx('purr'); }
-                  if (done && has('Proud')) { cross = Math.min(100, cross + dist * .16); c.seen.peeve = true; } else if (!done) say('Purrrr...');
+                  if (done && has('Proud')) { cross = Math.min(100, cross + dist * .16); c.seen.peeve = true; }
+                  else if (done) say('Purrfect! Lift finger to let them glow.');
+                  else say('Purrrr...');
                 }
-                if (happy >= 100 && !done) { done = true; playSfx('fanfare'); buzz([40, 30, 40]); count('groomed'); look('love'); first('First brushing', `${name} pretended to hate it, then rolled over for the other side.`, 'love'); gain(has('Cuddly') ? 16 : has('Diva') ? 11 : 8, 'brush'); if (spend()) say(has('Proud') ? 'Perfect. Stop now, before they change their mind.' : 'Fully purring. Lovely work.'); }
+                if (happy >= 100 && !done) { done = true; playSfx('fanfare'); buzz([40, 30, 40]); count('groomed'); look('love'); first('First brushing', `${name} pretended to hate it, then rolled over for the other side.`, 'love'); gain(has('Cuddly') ? 16 : has('Diva') ? 11 : 8, 'brush'); if (spend()) say(has('Proud') ? 'Perfect. Stop now, before they change their mind.' : 'Purrfect! Lift finger to let them glow.'); }
                 if (cross >= 100) { off = 2.5; cross = 40; happy = 0; done = false; cat.el.classList.add('air'); playSfx('meow'); look('angry'); remember('huff', 'The huff', `${name} filed a formal complaint about your technique.`, 'angry'); say('Swat! Give them a moment.'); }
                 drawGauge();
               }, () => { down = false; b.style.display = 'none'; });
@@ -1138,32 +1721,43 @@
               if (!down && done && off <= 0) { happy = Math.max(0, happy - 25 * dt); if (happy === 0) { done = false; look(); } drawGauge(); }
             };
           } else if (toy === 'treats') {
-            const home = [W * .5, H - 70], t = toyEl('🍣'); let tx = home[0], ty = home[1], fly = null, held = false, eaten = 0, busyT = 0, ground = false;
+            const home = [W * .5, H - 70], t = toyEl(toyArt('dish_' + cat0.fav, toyArt('dish_salmon', '🍣', 38), 38), 38);
+            const ring = el('<div class="ch-drop-ring" style="position:absolute;left:0;top:0;width:36px;height:36px;border:2px dashed rgba(74,55,40,0.45);border-radius:50%;background:rgba(250,243,230,0.22);pointer-events:none;z-index:3;display:none"></div>');
+            P.appendChild(ring);
+            const catchR = st.n === 'Elder' ? size * .54 : size * .45;
+            let tx = home[0], ty = home[1], fly = null, held = false, eaten = 0, busyT = 0, ground = false;
             cat.y = H * .5; put(); move(t, tx, ty); hello('Flick the sushi toward them. Catch it in the air for style.');
             G.gauge = () => `<div>Snacks ${eaten}<br>${eaten >= 4 ? 'Getting full' : 'Still hungry'}</div>`;
             P.onpointerdown = e => {
               const [px, py] = xy(e); if (fly || ground || busyT > 0 || Math.hypot(px - tx, py - ty) > 70 || tired()) return; held = true; const hist = [[px, py, e.timeStamp]];
-              drag(e, ev => { [tx, ty] = xy(ev); move(t, tx, ty); hist.push([tx, ty, ev.timeStamp]); if (hist.length > 5) hist.shift(); }, () => {
-                held = false; const a = hist[0], b = hist[hist.length - 1], dt = Math.max(16, b[2] - a[2]) / 1000, vx = (b[0] - a[0]) / dt, vy = (b[1] - a[1]) / dt;
+              drag(e, ev => { [tx, ty] = xy(ev); move(t, tx, ty); hist.push([tx, ty, ev.timeStamp]); if (hist.length > 5) hist.shift(); }, ev => {
+                held = false;
+                if (ev && Number.isFinite(ev.clientX)) { const [xr, yr] = xy(ev); hist.push([xr, yr, ev.timeStamp]); if (hist.length > 5) hist.shift(); }
+                const a = hist[0], b = hist[hist.length - 1], dt = Math.max(16, b[2] - a[2]) / 1000, vx = (b[0] - a[0]) / dt, vy = (b[1] - a[1]) / dt;
                 if (Math.hypot(vx, vy) < 150) { tx = home[0]; ty = home[1]; move(t, tx, ty); return say('Give it a proper flick.'); }
-                fly = { x0: tx, y0: ty, x1: clamp(tx + vx * .28, 30, W - 30), y1: clamp(ty + vy * .28, H * .36, H - 80), p: 0 }; playSfx('flip');
+                fly = { x0: tx, y0: ty, x1: clamp(tx + vx * .28, 30, W - 30), y1: clamp(ty + vy * .28, H * .36, H - 80), p: 0 };
+                ring.style.transform = `translate(${fly.x1 - 18}px,${fly.y1 - 18}px) scale(1.15)`; ring.style.display = 'block';
+                playSfx('flip');
               });
             };
             const eat = air => {
+              ring.style.display = 'none';
               eaten++; busyT = 1.1; playSfx('flip'); buzz(20); cls(); pose('eat'); spark(P, cat.x, cat.y - 30, air ? '⭐' : '♥');
               if (air) { count('air'); say('Mid-air catch!'); first('Mid-air snack', `${name} left the ground for a fish. Witnesses confirm it.`, 'eat'); } else say('Nom.');
               gain((air ? 6 : 3) * (has('Glutton') ? 2 : 1), 'treats'); if (eaten % 2 === 0) spend(); drawGauge();
+              if (eaten === 5 && energy(id) >= 1) say('Last bite before food coma! (5/6)');
               if (eaten >= 6) { c.energy = 0; c.et = Date.now(); saveState(); remember('coma', 'Food coma', `Six fish. ${name} has become perfectly round and cannot be reached.`, 'eat'); say('Food coma. No further questions.'); drawGauge(); }
               tx = home[0]; ty = home[1]; move(t, tx, ty);
             };
             G.tick = dt => {
               if (busyT > 0) { busyT -= dt; if (busyT <= 0) pose(); put(); return; }
-              if (tired()) { if (!held) move(t, home[0], home[1]); return; }
+              if (tired()) { ring.style.display = 'none'; if (!held) move(t, home[0], home[1]); return; }
               if (fly) {
                 fly.p = Math.min(1, fly.p + dt / .7); const p = fly.p, x = fly.x0 + (fly.x1 - fly.x0) * p, y = fly.y0 + (fly.y1 - fly.y0) * p - Math.sin(Math.PI * p) * H * .22; move(t, x, y, p * 540);
+                ring.style.transform = `translate(${fly.x1 - 18}px,${fly.y1 - 18}px) scale(${(1.15 - p * 0.35).toFixed(2)})`;
                 cls('run'); toward(fly.x1, fly.y1, has('Glutton') ? 330 : 210, dt);
-                if (p > .55 && Math.hypot(x - cat.x, y - cat.y) < size * .45) { fly = null; eat(true); }
-                else if (p >= 1) { tx = fly.x1; ty = fly.y1; fly = null; ground = true; }
+                if (p > .55 && Math.hypot(x - cat.x, y - cat.y) < catchR) { fly = null; ring.style.display = 'none'; eat(true); }
+                else if (p >= 1) { tx = fly.x1; ty = fly.y1; fly = null; ring.style.display = 'none'; ground = true; }
               } else if (ground) {
                 if (has('Diva')) { ground = false; cls(); c.seen.peeve = true; pose('angry'); busyT = 1.3; say('Floor food? How dare you.'); remember('floor', 'Floor food', `You offered a fish that had touched the floor. ${name} has not forgotten.`, 'angry'); tx = home[0]; ty = home[1]; move(t, tx, ty); }
                 else { cls('run'); if (toward(tx, ty, 180, dt) < 40) { ground = false; eat(false); } }
@@ -1171,8 +1765,8 @@
               put();
             };
           } else {
-            cat.el.style.display = 'none'; const boxes = [], slots = [3, 35, 67]; let where = 0, phase = 'idle'; const timers = [];
-            for (let i = 0; i < 3; i++) { const bx = el(`<div class="ch-cbox" role="button" aria-label="Box ${i + 1}" style="left:${slots[i]}%">${BOX}</div>`); P.appendChild(bx); boxes.push({ el: bx, slot: i }); }
+            cat.el.style.display = 'none'; const boxes = [], slots = [3, 35, 67]; let where = 0, phase = 'idle', lastPair = ''; const timers = [];
+            for (let i = 0; i < 3; i++) { const bx = el(`<div class="ch-cbox" role="button" aria-label="Box ${i + 1}" style="left:${slots[i]}%;transition:left .42s ease-in-out,transform .28s ease-out">${BOX}</div>`); P.appendChild(bx); boxes.push({ el: bx, slot: i }); }
             const later = (ms, fn) => timers.push(setTimeout(() => { if (game === G) fn(); }, ms));
             const peek = (box, show) => { let p = box.el.querySelector(':scope>img,:scope>svg.rg'); if (show && !p) box.el.appendChild(el(catPic(cat0, null, 70))); else if (!show && p) p.remove(); };
             const round = () => {
@@ -1180,7 +1774,17 @@
               const n = st.n === 'Kitten' ? 8 : st.n === 'Elder' ? 4 : 6, gap = st.n === 'Elder' ? 620 : 470;
               later(1100, () => {
                 peek(boxes[where], false); say('Shuffling...');
-                for (let k = 0; k < n; k++) later(k * gap, () => { const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3, A = boxes[a], B = boxes[b];[A.slot, B.slot] = [B.slot, A.slot]; A.el.style.left = slots[A.slot] + '%'; B.el.style.left = slots[B.slot] + '%'; playSfx('crate'); });
+                for (let k = 0; k < n; k++) later(k * gap, () => {
+                  let a, b, pk;
+                  do { a = Math.floor(Math.random() * 3); b = (a + 1 + Math.floor(Math.random() * 2)) % 3; pk = a < b ? `${a}-${b}` : `${b}-${a}`; } while (pk === lastPair);
+                  lastPair = pk;
+                  const A = boxes[a], B = boxes[b]; [A.slot, B.slot] = [B.slot, A.slot];
+                  A.el.style.zIndex = '12'; B.el.style.zIndex = '6';
+                  A.el.style.transform = 'translateY(-14px)'; B.el.style.transform = 'translateY(8px)';
+                  A.el.style.left = slots[A.slot] + '%'; B.el.style.left = slots[B.slot] + '%';
+                  later(300, () => { A.el.style.transform = 'translateY(0px)'; B.el.style.transform = 'translateY(0px)'; A.el.style.zIndex = '8'; B.el.style.zIndex = '8'; });
+                  playSfx('crate');
+                });
                 later(n * gap + 250, () => { phase = 'guess'; say(`Which box is ${name} in? Tap it.`); });
               });
             };
@@ -1214,13 +1818,40 @@
           if (t.includes('Chaotic') && r < .25) return .9;
           return Math.random();
         }
-        function served(id) {
-          const c = life(id); c.xp = Math.min(100, c.xp + 1);
+        function served(id, quality) {
+          const xp = quality === 'Perfect' ? 3 : quality === 'Good' ? 2 : quality === 'Fair' ? 1 : 1;
+          addBondXp(id, xp);
           note(id, 'sushi', 'First sushi', `${nameOf(id)} took a plate off your belt and nodded, once.`, 'eat');
+        }
+        const lastPetXpAt = {};
+        function onStagePet(id) {
+          if (!id || !state.unlocked.includes(id)) return false;
+          const now = Date.now();
+          if (now - (lastPetXpAt[id] || 0) < 20000) return false;
+          lastPetXpAt[id] = now;
+          shiftAxes(id, { aa: 1 });
+          addBondXp(id, 1);
+          refreshBondBar();
+          return true;
+        }
+        function onMinigameReward(source, res) {
+          const d = data(), here = getHouseCats();
+          const id = (d.cur && state.unlocked.includes(d.cur)) ? d.cur : (here[0] || state.unlocked[0]);
+          if (!id) return false;
+          const xp = res && typeof res.xp === 'number' ? res.xp : 3;
+          if (source === 'desk') {
+            if (res && res.mercy > 0) shiftAxes(id, { or: 1 });
+            else if (res && Array.isArray(res.wrong) && res.wrong.length === 0) shiftAxes(id, { or: -1 });
+          } else if (source === 'eye' && res && res.fed > 0) {
+            shiftAxes(id, { or: 1, aa: 1 });
+          }
+          addBondXp(id, xp);
+          refreshBondBar();
+          return true;
         }
         function yeeted(id, dist, kaboom, record) {
           if (record) note(id, 'yeet', 'Frequent flyer', `${nameOf(id)} set a yeet record of ${dist}m and pretends it was on purpose.`, 'zoom', true);
           if (kaboom) note(id, 'kaboom', 'KABOOM', `${nameOf(id)} went supersonic. The paperwork is enormous.`, 'zoom');
         }
-        return { goToToy, unread, bondHearts: id => hearts(level(life(id))), starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, leaveHouse: () => { arranging = false; sel = null; } };
+        return { goToToy, unread, bondHearts: id => hearts(level(life(id))), starterRoll, extraDecor, data, renderHouse, roam, needsBonus, renderCapsule, openDiary, closeDiary, rosterLine, tapRoll, served, yeeted, shinyFilter, note, noteDuo, triggerDuo, PAIRS, energy, drainEnergy, bondLevel, bondBuffMult, personalityOf, adoptionPermit, focusCat, openChat, giveSnack, onStagePet, onMinigameReward, leaveHouse: () => { arranging = false; sel = null; } };
       })();

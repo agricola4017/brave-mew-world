@@ -1364,3 +1364,406 @@
       @media (max-width: 380px) { .nametag { font-size: 9.5px; letter-spacing: -0.3px; padding: 1px 4px; } }
       /* The spin meter takes the top of the room while you wind a cat up. */
       .ch-room:has(.spin-meter) .home-top { visibility: hidden; }
+
+      /* === HOUSE BOND SPOTLIGHT, CHAT, SNACKS, PERSONALITY AXES & PERMIT === */
+      .ch-bond-bar {
+        position: relative;
+        z-index: 8;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        background: rgba(255, 253, 249, 0.95);
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        padding: 4px 6px;
+        margin-bottom: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        box-shadow: 0 2px 0 rgba(74, 55, 40, 0.16);
+      }
+      .ch-bond-cats {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        min-width: 0;
+        max-width: 100%;
+        padding-bottom: 1px;
+        scrollbar-width: none;
+      }
+      .ch-bond-cats::-webkit-scrollbar { display: none; }
+      .ch-bond-cats button {
+        flex: 0 0 auto;
+        min-height: 24px;
+        padding: 1px 7px 1px 4px;
+        font-size: 11px;
+        font-weight: 800;
+        border-radius: 999px;
+        background: var(--cream);
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+        box-shadow: none;
+      }
+      .ch-bond-cats svg.rg,
+      .ch-bond-cats img {
+        width: 18px !important;
+        height: 18px !important;
+        flex: none;
+      }
+      .ch-bond-info {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+        font-size: 12px;
+        line-height: 1.15;
+      }
+      .ch-bond-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12.5px;
+        font-weight: 900;
+      }
+      .ch-bond-hearts {
+        flex: 0 0 auto;
+        color: #D9534F;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+      .ch-bond-en {
+        flex: 0 0 auto;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        font-weight: 900;
+        background: #E8F5EC;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        padding: 0 5px;
+        white-space: nowrap;
+      }
+      .ch-bond-sub {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .ch-quirk {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex: 0 0 auto;
+        max-width: 100%;
+        padding: 1px 7px;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        background: #F4EBDC;
+        color: var(--ink);
+        font-size: 10.5px;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ch-bond-xp {
+        flex: 1 1 auto;
+        min-width: 44px;
+        height: 7px;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        background: #EFE6D5;
+        overflow: hidden;
+      }
+      .ch-bond-xp > i {
+        display: block;
+        height: 100%;
+        background: var(--salmon);
+        transition: width 0.25s ease;
+      }
+      .ch-bond-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        min-width: 0;
+      }
+      .ch-bond-actions button {
+        min-width: 0;
+        min-height: 30px;
+        padding: 2px 4px;
+        font-size: 11.5px;
+        font-weight: 800;
+        border-radius: 9px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 0 2px 0 var(--ink);
+      }
+      .ch-act-chat { background: #FCE39D; }
+      .ch-act-snack { background: var(--salmon); }
+      .ch-act-play { background: #D9C8F0; }
+      .ch-spotlight {
+        filter: drop-shadow(0 0 8px #FCE39D) drop-shadow(0 0 4px var(--salmon));
+        animation: chSpotPulse 0.6s ease-out !important;
+      }
+      @keyframes chSpotPulse {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.12) translateY(-5px); }
+        100% { transform: scale(1); }
+      }
+
+      /* Chat & Snack modals */
+      .ch-chat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 14px;
+        min-width: 0;
+      }
+      .ch-chat-head b {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ch-chat-art {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2px 0 6px;
+        min-height: 92px;
+      }
+      .ch-chat-art svg.rg {
+        margin: 0 auto;
+      }
+      .ch-chat-bubble {
+        background: #FFFDF9;
+        border: 2.5px solid var(--ink);
+        border-radius: 14px;
+        padding: 8px 10px;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-bottom: 8px;
+        text-align: left;
+        box-shadow: 0 2px 0 rgba(74, 55, 40, 0.14);
+      }
+      .ch-chat-choices {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .ch-chat-choices button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+        min-height: 40px;
+        padding: 6px 9px;
+        font-size: 12.5px;
+        text-align: left;
+        background: #FFFDF9;
+        line-height: 1.2;
+      }
+      .ch-chat-choices button:hover {
+        background: #FFF4D6;
+      }
+      .ch-choice-tag {
+        flex: 0 0 auto;
+        font-size: 10px;
+        font-weight: 900;
+        padding: 2px 6px;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        background: var(--cream);
+        white-space: nowrap;
+      }
+      .ch-chat-delta {
+        background: var(--mint);
+        border: 2px solid var(--ink);
+        border-radius: 10px;
+        padding: 5px 8px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .ch-snack-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .ch-snack-btn {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 78px;
+        padding: 7px 6px;
+        background: #FFFDF9;
+        font-size: 12.5px;
+        line-height: 1.15;
+      }
+      .ch-snack-btn.fav {
+        background: #FFF4C2;
+        border-color: #C98A00;
+      }
+      .ch-snack-btn small {
+        font-size: 10px;
+        font-weight: 700;
+        opacity: 0.8;
+      }
+      .ch-snack-em {
+        font-size: 24px;
+        line-height: 1;
+      }
+      .ch-fav-tag {
+        position: absolute;
+        top: -7px;
+        right: 6px;
+        background: #E0A42B;
+        color: #FFFDF9;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        padding: 0 5px;
+        font-size: 9px;
+        font-weight: 900;
+      }
+
+      /* Adoption Permit card */
+      .ch-permit {
+        background: #FFF1E6;
+        border: 2.5px solid var(--ink);
+        border-radius: 14px;
+        padding: 9px 10px;
+        margin: 0 auto 8px;
+        text-align: center;
+        box-shadow: 0 3px 0 rgba(74, 55, 40, 0.2);
+      }
+      .ch-permit b {
+        display: block;
+        font-size: 14px;
+        color: #9A3412;
+        margin-bottom: 5px;
+      }
+      .ch-permit-bar {
+        margin-bottom: 5px;
+      }
+      .ch-permit-txt {
+        font-family: "Courier New", monospace;
+        font-size: 11.5px;
+        font-weight: 900;
+        margin-bottom: 3px;
+      }
+      .ch-permit .ch-p {
+        font-size: 12px;
+        line-height: 1.3;
+        margin: 4px 0 7px;
+      }
+      .ch-permit button {
+        width: 100%;
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 13px;
+        background: var(--mustard);
+      }
+      .ch-knob.locked {
+        opacity: 0.45;
+        filter: grayscale(0.5);
+        cursor: not-allowed;
+      }
+
+      /* Diary Personality Axes & Bond Roadmap */
+      .ch-axis {
+        margin: 6px 0;
+        text-align: left;
+      }
+      .ch-axis-labels {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11.5px;
+        font-weight: 800;
+        margin-bottom: 2px;
+      }
+      .ch-axis-labels b {
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        color: var(--ink);
+        opacity: 0.78;
+      }
+      .ch-axis-track {
+        position: relative;
+        height: 10px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: linear-gradient(90deg, #D9E8F5 0%, #FFFDF9 50%, #FCE1D2 100%);
+      }
+      .ch-axis-track::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        transform: translateX(-50%);
+        background: rgba(74, 55, 40, 0.35);
+      }
+      .ch-axis-dot {
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: var(--mustard);
+        border: 2.5px solid var(--ink);
+        box-shadow: 0 1px 0 var(--ink);
+        transition: left 0.25s ease;
+      }
+      .ch-roadmap {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 3px;
+        margin-top: 7px;
+      }
+      .ch-road-step {
+        box-sizing: border-box;
+        min-width: 0;
+        border: 1.5px solid var(--ink);
+        border-radius: 8px;
+        background: #EFE6D5;
+        padding: 3px 2px;
+        text-align: center;
+        font-size: 9px;
+        line-height: 1.15;
+        opacity: 0.72;
+      }
+      .ch-road-step b {
+        display: block;
+        font-size: 10px;
+      }
+      .ch-road-step span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ch-road-step.done {
+        background: var(--mint);
+        opacity: 1;
+        font-weight: 800;
+      }
+
+      @media (max-height: 800px) {
+        .home-scroll .ch-bond-bar { padding: 3px 5px; gap: 2px; margin-bottom: 4px; }
+        .ch-bond-bar { padding: 3px 5px; gap: 2px; }
+        .ch-bond-actions button { min-height: 27px; font-size: 11px; }
+      }

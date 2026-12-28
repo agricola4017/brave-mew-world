@@ -56,82 +56,554 @@
           document.head.appendChild(st);
         }
 
-        // Ration Desk: remember who has been through. Names and jobs are yours to ask, one per visit.
-        GAMES.desk=(()=>{
-          const WHO={nori:['Nori','belt watcher'],yuzu:['Yuzu','sunbeam inspector'],ink:['Ink','minister of purr'],mochi:['Mochi','chairman'],
-            biscuit:['Biscuit','auditor'],toner:['Toner','shredder intern'],soot:['Soot','boiler stoker'],disco:['Disco','groove officer']};
-          const FIRST=['"Rations, please."','"I have walked a very long way. From that chair."','"Hello, ration person."','"One food, thank you."'];
-          const AGAIN=['"First time here. Definitely."','"I am a different cat. Note the bag."','"My twin was just here. Not me."','"Never been in this queue in my life."'];
-          const pickN=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
-          let S,view,opts;
-          // A morning: a few cats, some of them coming back, and rules about who they are.
-          function deal(day){
-            const cast=pickN(Object.keys(WHO),4),queue=[...cast];
-            const repeats=[cast[0],cast[1],day>0?cast[0]:cast[2]];
-            for(const id of repeats){const from=queue.lastIndexOf(id)+2;queue.splice(Math.min(queue.length,from+Math.floor(Math.random()*(queue.length-from+1))),0,id);}
-            const t=pickN(cast,3),rules=[{text:'One ration per cat each day.',hit:v=>v.visit>1},
-              {text:`No rations for the ${WHO[t[0]][1]}.`,hit:v=>v.cat===t[0]}];
-            if(day>0)rules.push({text:`Deny anyone called ${WHO[t[1]][0]}.`,hit:v=>v.cat===t[1]});
-            if(day>1)rules.push({text:`No tuna for the ${WHO[t[2]][1]}.`,hit:v=>v.cat===t[2]&&v.dish==='tuna'});
-            const seen={};
-            return {rules,queue:queue.map(cat=>{seen[cat]=(seen[cat]||0)+1;return {cat,visit:seen[cat],dish:pick(DIDS)};})};
+        // Ration Desk 2.0: true Papers, Please permit inspection with directives, red-herring disguises,
+        // interrogation clues, mercy dilemmas, and a live Stamped Log + Ministry Directory ledger.
+        GAMES.desk = (() => {
+          const WHO = {
+            nori:     ['Nori', 'Belt Watcher', 'Sector 2'],
+            yuzu:     ['Yuzu', 'Sunbeam Inspector', 'Sector 1'],
+            ink:      ['Ink', 'Minister of Purr', 'Sector 4'],
+            mochi:    ['Mochi', 'Chairman', 'Sector 1'],
+            biscuit:  ['Biscuit', 'Chip Comptroller', 'Sector 3'],
+            toner:    ['Toner', 'Shredder Intern', 'Sector 2'],
+            soot:     ['Soot', 'Boiler Stoker', 'Sector 5'],
+            disco:    ['Disco', 'Groove Commissar', 'Sector 4'],
+            matcha:   ['Matcha', 'Wellness Director', 'Sector 3'],
+            albus:    ['Big Whisker', 'Watching Sovereign', 'Sector 1'],
+            wizard:   ['Wizard Bean', 'Rice Mage', 'Sector 6'],
+            ramsay:   ['Ramsay-Paws', 'Head Chef', 'Sector 3'],
+            ghost:    ['Phantom', 'Box Dweller', 'Sector 5'],
+            bloop:    ['Bloop', 'Hydration Officer', 'Sector 6'],
+            mochi9:   ['Mochi-9', 'Loaf Auditor', 'Sector 4'],
+            overlord: ['Overlord', 'Director of Naps', 'Sector 1'],
+          };
+          const TYPOS = {
+            nori: 'Nory', yuzu: 'Yuzoo', ink: 'Comissar Ynk', mochi: 'Chiarman Mochi',
+            biscuit: 'Biskuit', toner: 'Tonar', soot: 'Sott', disco: 'Disko',
+            matcha: 'Matca', albus: 'Big Wisker', wizard: 'Wizrad Bean', ramsay: 'Ramsey-Paws',
+            ghost: 'Fantom', bloop: 'Blop', mochi9: 'Mochi-6', overlord: 'Overlurd',
+          };
+          const PROP_META = {
+            glasses:  { label: 'glasses',   rule: 'No glasses or sunglasses at the window today.' },
+            mustache: { label: 'mustache',  rule: 'No fake mustaches at the window today.' },
+            cap:      { label: 'cap',       rule: 'No caps or hats at the window today.' },
+            scarf:    { label: 'scarf',     rule: 'No scarves at the window today.' },
+          };
+          const PROP_KEYS = Object.keys(PROP_META);
+          const FIRST = [
+            '"Rations, please."',
+            '"I walked a very long way. From that chair."',
+            '"Hello, ration person. Stamp fast."',
+            '"One portion, thank you."',
+            '"Papers are right here. Mostly flat."',
+          ];
+          const AGAIN = [
+            '"First time here. Definitely."',
+            '"I am a brand-new cat. Ignore the whiskers."',
+            '"My twin was just here. Not me."',
+            '"Never stood in this queue in my life."',
+          ];
+          const PLEAS = {
+            repeat:   '"My kitten missed dinner. I gave her my first bowl."',
+            seal:     '"The ink smudged in the rain... I tried to fix it."',
+            expired:  '"I waited since dusk and midnight slipped right past me."',
+            dish:     '"My doctor said I need the other fish or I get dramatic."',
+            identity: '"Toner laminated the wrong card. I am starving anyway."',
+            duplicate:'"My neighbor loaned me his slip so we could split supper."',
+            directive:'"The poster blew off the wall before I got here. Honest."',
+            generic:  '"Please... my kitten missed dinner and the bowls are empty."',
+          };
+          const pickN = (a, n) => [...a].sort(() => Math.random() - 0.5).slice(0, n);
+          const shuffle = a => [...a].sort(() => Math.random() - 0.5);
+          const fmtSerial = n => '#' + String(n).padStart(3, '0');
+          const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          let S, view, opts;
+
+          // Subtle comedic SVG disguise props — worn by BOTH valid red-herrings AND sneaky violators.
+          function disguiseSvg(prop) {
+            if (!prop) return '';
+            if (prop === 'glasses') {
+              return `<svg class="disguise disguise-glasses" viewBox="0 0 80 30" aria-hidden="true">
+                <rect x="6" y="6" width="27" height="18" rx="6" fill="#2B2420" fill-opacity=".86" stroke="#1E1814" stroke-width="2.5"/>
+                <rect x="47" y="6" width="27" height="18" rx="6" fill="#2B2420" fill-opacity=".86" stroke="#1E1814" stroke-width="2.5"/>
+                <path d="M33 13Q40 8 47 13M2 12L6 13M74 13L78 12" stroke="#1E1814" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M12 10L18 19M53 10L59 19" stroke="#F4EFE6" stroke-width="2" stroke-opacity=".45" stroke-linecap="round"/>
+              </svg>`;
+            }
+            if (prop === 'mustache') {
+              return `<svg class="disguise disguise-mustache" viewBox="0 0 76 28" aria-hidden="true">
+                <path d="M38 11C31 2 16 2 8 11C3 16 5 23 11 21C16 19 20 14 27 16C33 18 36 16 38 13C40 16 43 18 49 16C56 14 60 19 65 21C71 23 73 16 68 11C60 2 45 2 38 11Z" fill="#3D2B1F" stroke="#1E1814" stroke-width="2" stroke-linejoin="round"/>
+              </svg>`;
+            }
+            if (prop === 'cap') {
+              return `<svg class="disguise disguise-cap" viewBox="0 0 84 36" aria-hidden="true">
+                <path d="M14 24C14 10 30 4 46 5C60 6 70 13 70 23Z" fill="#6F7D5C" stroke="#2B2420" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M10 24Q42 20 79 26Q64 32 10 28Z" fill="#4E5840" stroke="#2B2420" stroke-width="2.2" stroke-linejoin="round"/>
+                <circle cx="44" cy="5" r="3" fill="#4E5840" stroke="#2B2420" stroke-width="1.8"/>
+              </svg>`;
+            }
+            if (prop === 'scarf') {
+              return `<svg class="disguise disguise-scarf" viewBox="0 0 86 30" aria-hidden="true">
+                <path d="M8 7Q43 16 78 7L75 18Q43 27 11 18Z" fill="#C84B31" stroke="#3D231B" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M22 10L20 20M36 12L35 22M52 12L53 22M66 10L68 20" stroke="#F4D37B" stroke-width="3"/>
+                <path d="M56 17L65 18L63 29L54 28Z" fill="#C84B31" stroke="#3D231B" stroke-width="2"/>
+                <path d="M55 24L64 25" stroke="#F4D37B" stroke-width="2.5"/>
+              </svg>`;
+            }
+            return '';
           }
+
+          // Evaluate every rule and discrepancy from ground truth so citations never drift.
+          function evaluateQueue(queue, rules, curDay) {
+            const seenCats = {};
+            const seenSerials = {};
+            for (const v of queue) {
+              seenCats[v.cat] = (seenCats[v.cat] || 0) + 1;
+              v.visit = seenCats[v.cat];
+              const [realName, realRole, realSector] = WHO[v.cat];
+              const p = v.permit;
+              const errs = [];
+              if (v.visit > 1) errs.push(`Repeat visitor (${realName} visit #${v.visit}).`);
+              if (p.name !== realName) errs.push(`Wrong name on permit ("${p.name}" vs ${realName}).`);
+              if (p.role !== realRole) errs.push(`Wrong role (${p.role} vs ${realRole}).`);
+              if (p.sector !== realSector) errs.push(`Wrong sector (${p.sector} vs ${realSector}).`);
+              if (p.dish !== v.dish) errs.push(`Dish mismatch (permit: ${SHORT[p.dish]}, asked: ${SHORT[v.dish]}).`);
+              if (p.validDay < curDay) errs.push(`Expired permit (D${p.validDay}, today is D${curDay}).`);
+              if (p.sealOk === false) errs.push('Forged Ministry seal.');
+              if (seenSerials[p.serial]) errs.push(`Duplicate permit ${p.serial} (already used by ${seenSerials[p.serial]}).`);
+              for (const r of rules) {
+                if (r.kind !== 'repeat' && r.hit(v)) errs.push(`Directive: ${r.text}`);
+              }
+              v.violations = errs;
+              if (!seenSerials[p.serial]) seenSerials[p.serial] = realName;
+            }
+          }
+
+          function buildClue(v, curDay) {
+            const [realName, realRole, realSector] = WHO[v.cat];
+            const p = v.permit;
+            const kind = v.fault;
+            let text;
+            if (kind === 'repeat') {
+              text = v.prop
+                ? `"Me? Never been here. My cousin also owns this exact ${PROP_META[v.prop].label}."`
+                : `"I haven't eaten today! Well... not since twenty minutes ago."`;
+            } else if (kind === 'dish') {
+              text = `"Slip says ${SHORT[p.dish]}? Ugh, I distinctly asked for ${SHORT[v.dish]}."`;
+            } else if (kind === 'identity') {
+              if (p.name !== realName) {
+                text = `"Name's ${realName}. Ignore whatever the printer typed on that slip."`;
+              } else if (p.sector !== realSector) {
+                text = `"I definitely work in ${realSector}... wait, does the slip say ${p.sector}?"`;
+              } else {
+                text = `"Officially I'm the ${realRole}, though the form always gets it wrong."`;
+              }
+            } else if (kind === 'expired') {
+              text = `"Day ${p.validDay}? Could've sworn it was still good today (Day ${curDay})..."`;
+            } else if (kind === 'seal') {
+              text = `"Drew that seal with a soup ladle. Looks totally official, right?"`;
+            } else if (kind === 'duplicate') {
+              text = `"Serial ${p.serial}? Yeah, a guy outside said we could share it."`;
+            } else if (kind === 'directive') {
+              text = v.prop && v.violations.some(x => x.includes('No glasses') || x.includes('No fake') || x.includes('No caps') || x.includes('No scarves'))
+                ? `"This ${PROP_META[v.prop].label}? It's prescription! Probably!"`
+                : `"Didn't read the wall poster. Nobody reads the wall poster."`;
+            } else {
+              text = pick([
+                `"${realName}, ${realRole}, ${realSector}. All by the book!"`,
+                `"Just clocked out from ${realSector}. One ${SHORT[v.dish]}, please."`,
+                v.prop ? `"Nice ${PROP_META[v.prop].label}, right? Purely fashion. Permit's clean."` : `"Valid stamp, fresh ink, empty stomach."`,
+              ]);
+            }
+            return text;
+          }
+
+          function deal(day) {
+            const curDay = day + 1;
+            const total = day === 0 ? 6 : 7;
+            const validCount = day === 0 ? 3 : 4; // 50% on Day 1, 57% on Day 2+
+            const violatorCount = total - validCount;
+            const allIds = Object.keys(WHO);
+            const cast = pickN(allIds, Math.min(allIds.length, total));
+
+            // Pick Directives
+            const bannedRoleCat = cast[0];
+            const rules = [
+              { text: 'One ration per cat each day.', kind: 'repeat', hit: v => v.visit > 1 },
+              { text: `No rations for the ${WHO[bannedRoleCat][1]}.`, kind: 'role', hit: v => v.cat === bannedRoleCat },
+            ];
+            let bannedProp = null;
+            let bannedNameCat = null;
+            let bannedDish = null;
+            let bannedDishCat = null;
+            if (day >= 1) {
+              if (Math.random() < 0.7) {
+                bannedProp = pick(PROP_KEYS);
+                rules.push({ text: PROP_META[bannedProp].rule, kind: 'prop', hit: v => v.prop === bannedProp });
+              } else {
+                bannedNameCat = cast[1];
+                rules.push({ text: `Deny anyone named ${WHO[bannedNameCat][0]}.`, kind: 'name', hit: v => v.cat === bannedNameCat });
+              }
+            }
+            if (day >= 2) {
+              bannedDishCat = cast.find(id => id !== bannedRoleCat && id !== bannedNameCat) || cast[2];
+              bannedDish = pick(DIDS);
+              rules.push({
+                text: `No ${SHORT[bannedDish]} for the ${WHO[bannedDishCat][1]}.`,
+                kind: 'roleDish',
+                hit: v => v.cat === bannedDishCat && v.dish === bannedDish,
+              });
+            }
+
+            const usedSerials = new Set();
+            const makeSerial = () => {
+              let n;
+              do { n = 11 + Math.floor(Math.random() * 978); } while (usedSerials.has(fmtSerial(n)));
+              const s = fmtSerial(n);
+              usedSerials.add(s);
+              return s;
+            };
+            const redHerringProps = PROP_KEYS.filter(p => p !== bannedProp);
+            const allowedCats = shuffle(cast.filter(id => id !== bannedRoleCat && id !== bannedNameCat));
+
+            // Build valid visitors (distinct cats, clean permits, frequent red-herring disguises!)
+            const valids = [];
+            for (let i = 0; i < validCount; i++) {
+              const cat = allowedCats[i];
+              const dishChoices = DIDS.filter(d => !(cat === bannedDishCat && d === bannedDish));
+              const dish = pick(dishChoices.length ? dishChoices : DIDS);
+              const prop = Math.random() < 0.45 ? pick(redHerringProps) : null;
+              const [name, role, sector] = WHO[cat];
+              valids.push({
+                cat,
+                dish,
+                prop,
+                fault: null,
+                line: pick(FIRST),
+                mercyPlea: null,
+                permit: {
+                  name, role, sector, dish,
+                  serial: makeSerial(),
+                  validDay: curDay + (Math.random() < 0.5 ? 0 : 1),
+                  sealOk: true,
+                },
+              });
+            }
+
+            // Pick distinct violator discrepancy types for rich variety every shift.
+            const faultPool = ['repeat', 'dish', 'identity', 'expired', 'seal', 'duplicate', 'directive'];
+            const chosenFaults = shuffle(faultPool).slice(0, violatorCount);
+            if (!chosenFaults.includes('repeat')) chosenFaults[0] = 'repeat';
+            if (bannedProp && !chosenFaults.includes('directive')) chosenFaults[1] = 'directive';
+
+            const usedValidSet = new Set(valids.map(v => v.cat));
+            const usedNonRepeat = new Set(valids.map(v => v.cat));
+            const spareCats = shuffle(cast.filter(id => !usedValidSet.has(id) && id !== bannedRoleCat && id !== bannedNameCat));
+            const pullSpare = () => {
+              let id = spareCats.find(x => !usedNonRepeat.has(x));
+              if (!id) {
+                const pool = allIds.filter(x => !usedNonRepeat.has(x) && x !== bannedRoleCat && x !== bannedNameCat);
+                id = pick(pool.length ? pool : allIds.filter(x => !usedNonRepeat.has(x)));
+              }
+              usedNonRepeat.add(id);
+              return id;
+            };
+
+            const makeViolator = fault => {
+              let cat, dish, prop = null, permit, line = pick(FIRST), after = null;
+              if (fault === 'repeat') {
+                const src = pick(valids);
+                cat = src.cat;
+                after = src;
+                line = pick(AGAIN);
+                const dishChoices = DIDS.filter(d => !(cat === bannedDishCat && d === bannedDish));
+                dish = pick(dishChoices.length ? dishChoices : DIDS);
+                prop = Math.random() < 0.72 ? pick(redHerringProps) : null;
+                if (Math.random() < 0.35) {
+                  const other = pick(cast.filter(id => id !== cat));
+                  const [on, or, os] = WHO[other];
+                  permit = { name: on, role: or, sector: os, dish, serial: makeSerial(), validDay: curDay, sealOk: true };
+                } else {
+                  const [name, role, sector] = WHO[cat];
+                  permit = { name, role, sector, dish, serial: makeSerial(), validDay: curDay + (Math.random() < 0.5 ? 0 : 1), sealOk: true };
+                }
+              } else if (fault === 'duplicate') {
+                const src = pick(valids);
+                after = src;
+                cat = pullSpare();
+                if (!cast.includes(cat)) cast.push(cat);
+                dish = pick(DIDS.filter(d => !(cat === bannedDishCat && d === bannedDish)));
+                prop = Math.random() < 0.35 ? pick(redHerringProps) : null;
+                const [name, role, sector] = WHO[cat];
+                permit = { name, role, sector, dish, serial: src.permit.serial, validDay: curDay, sealOk: true };
+              } else if (fault === 'directive') {
+                if (bannedProp && Math.random() < 0.65) {
+                  cat = pullSpare();
+                  if (!cast.includes(cat)) cast.push(cat);
+                  dish = pick(DIDS.filter(d => !(cat === bannedDishCat && d === bannedDish)));
+                  prop = bannedProp;
+                } else if (bannedDishCat && Math.random() < 0.5) {
+                  cat = bannedDishCat;
+                  dish = bannedDish;
+                  prop = Math.random() < 0.3 ? pick(redHerringProps) : null;
+                } else {
+                  cat = Math.random() < 0.6 || !bannedNameCat ? bannedRoleCat : bannedNameCat;
+                  dish = pick(DIDS);
+                  prop = Math.random() < 0.35 ? pick(redHerringProps) : null;
+                }
+                const [name, role, sector] = WHO[cat];
+                permit = { name, role, sector, dish, serial: makeSerial(), validDay: curDay + (Math.random() < 0.5 ? 0 : 1), sealOk: true };
+              } else {
+                cat = pullSpare();
+                if (!cast.includes(cat)) cast.push(cat);
+                dish = pick(DIDS.filter(d => !(cat === bannedDishCat && d === bannedDish)));
+                prop = Math.random() < 0.4 ? pick(redHerringProps) : null;
+                const [name, role, sector] = WHO[cat];
+                permit = { name, role, sector, dish, serial: makeSerial(), validDay: curDay + (Math.random() < 0.5 ? 0 : 1), sealOk: true };
+                if (fault === 'dish') {
+                  permit.dish = pick(DIDS.filter(d => d !== dish));
+                } else if (fault === 'expired') {
+                  permit.validDay = Math.max(0, curDay - (curDay > 1 && Math.random() < 0.35 ? 2 : 1));
+                } else if (fault === 'seal') {
+                  permit.sealOk = false;
+                } else if (fault === 'identity') {
+                  const sub = Math.random();
+                  if (sub < 0.36) {
+                    permit.name = TYPOS[cat];
+                  } else if (sub < 0.68) {
+                    const other = pick(cast.filter(id => id !== cat));
+                    const [on, or, os] = WHO[other];
+                    permit.name = on;
+                    permit.role = or;
+                    permit.sector = os;
+                  } else {
+                    const other = pick(allIds.filter(id => id !== cat && WHO[id][2] !== sector));
+                    permit.sector = WHO[other][2];
+                    if (Math.random() < 0.5) permit.role = WHO[other][1];
+                  }
+                }
+              }
+              return { cat, dish, prop, fault, line, mercyPlea: null, permit, _after: after };
+            };
+
+            const violators = chosenFaults.map(makeViolator);
+
+            // Start queue with shuffled valid visitors, then insert violators respecting _after constraints.
+            const queue = shuffle(valids);
+            for (const vv of shuffle(violators)) {
+              const afterIdx = vv._after ? queue.indexOf(vv._after) : -1;
+              const minIdx = afterIdx >= 0 ? afterIdx + 1 : 0;
+              const idx = minIdx + Math.floor(Math.random() * (queue.length - minIdx + 1));
+              delete vv._after;
+              queue.splice(idx, 0, vv);
+            }
+
+            evaluateQueue(queue, rules, curDay);
+
+            // Give 1-2 violators per shift a sympathetic mercy plea shown on interrogation.
+            const realViolators = queue.filter(v => v.violations.length > 0);
+            const pleaCount = Math.min(realViolators.length, day === 0 ? 1 : (Math.random() < 0.55 ? 2 : 1));
+            for (const pv of pickN(realViolators, pleaCount)) {
+              pv.mercyPlea = PLEAS[pv.fault] || PLEAS.generic;
+            }
+            for (const v of queue) {
+              v.interrogated = false;
+              v.clue = buildClue(v, curDay);
+            }
+
+            return { rules, queue, cast: cast.sort((a, b) => WHO[a][0].localeCompare(WHO[b][0])), curDay };
+          }
+
           // opts: {day, done(result)}
-          function start(v,o){
-            opts=o;view=v;applyBg(view,'bg_ration_desk');
-            S={...deal(o.day),i:0,pay:0,wrong:[],mercy:0,asked:null,busy:false};
+          function start(v, o) {
+            opts = o;
+            view = v;
+            applyBg(view, 'bg_ration_desk');
+            S = { ...deal(o.day), log: [], i: 0, pay: 0, wrong: [], mercy: 0, asked: false, busy: false, ledgerOpen: false };
             render();
-            intro('Ration Desk',['Stamp each cat by the rules.','Ask a name or a job, never both.','Some come back in disguise.']);
+            intro('Ration Desk', [
+              'Inspect each visitor’s Ministry Permit against the Directives, their spoken food order, and today’s Directory.',
+              'Disguises (glasses, caps, mustaches, scarves) can be worn by innocent visitors too — check the actual papers!',
+              'Use ❓ Interrogate for a clue and 📖 Ledger to cross-check today’s Stamped Log and the official Directory.',
+            ]);
           }
-          // A paper bag over part of the cat: the head end the second time, somewhere else the third.
-          function bag(v){
-            if(v.visit<2)return '';
-            const spot=v.visit===2?'left:4%;top:-8%;width:46%;height:82%':'right:6%;top:18%;width:52%;height:86%';
-            return `<svg class="bag" style="${spot}" viewBox="0 0 60 70" preserveAspectRatio="none"><path d="M6 8L14 3L22 9L30 3L38 9L46 3L54 8L58 68Q30 72 2 68Z" fill="#C8A06A" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/><path d="M12 22L20 66M46 20L42 66" stroke="#A87F4C" stroke-width="2"/>${v.visit===2?'<circle cx="22" cy="34" r="5" fill="#2B2420"/><circle cx="40" cy="34" r="5" fill="#2B2420"/>':'<text x="30" y="46" font-size="13" text-anchor="middle" fill="#4A3728">NOT ME</text>'}</svg>`;
+
+          function renderPermit(v) {
+            const p = v.permit;
+            const sealText = p.sealOk ? 'SEAL ✓' : 'SEAL ✖';
+            const sealCls = p.sealOk ? 'permit-seal' : 'permit-seal permit-bad';
+            return `<div class="permit">
+              <div class="permit-hd"><span>MINISTRY PERMIT</span><span>${esc(p.serial)}</span></div>
+              <div class="permit-row"><span>NAME</span><b>${esc(p.name)}</b></div>
+              <div class="permit-row"><span>ROLE</span><span>${esc(p.role)}</span></div>
+              <div class="permit-row"><span>SECT</span><span>${esc(p.sector)}</span></div>
+              <div class="permit-row"><span>FOOD</span><span>${DISHES[p.dish].emoji} ${esc(SHORT[p.dish])}</span></div>
+              <div class="permit-foot"><span>EXP D${p.validDay}</span><span class="${sealCls}">${sealText}</span></div>
+            </div>`;
           }
-          function render(){
-            const v=S.queue[S.i],line=v.visit>1?pick(AGAIN):pick(FIRST);
-            view.innerHTML=header('Ration Desk',`<span class="pill marks">${S.wrong.length?'✖'.repeat(S.wrong.length):'no marks'}</span>`)+
-              `<div class="play desk"><div class="paper"><h3>DIRECTIVES · DAY ${opts.day+1}</h3><ol>${S.rules.map(r=>`<li>${r.text}</li>`).join('')}</ol></div>
-               <div class="idcard"><div class="face"><img src="${CAT_IMG_MAP[v.cat]}" alt="A cat">${bag(v)}</div>
-               <p>${line}<br>Wants ${DISHES[v.dish].emoji} <b>${DISHES[v.dish].name}</b></p><p class="answer" id="answer">&nbsp;</p><div id="mark"></div></div>
-               <div class="row" style="flex:none"><button class="grow" data-ask="0">❓ Name?</button><button class="grow" data-ask="1">💼 Job?</button></div>
-               <p class="hint">${S.i+1} of ${S.queue.length} in the queue</p>
-               <div class="stamps"><button class="go" data-s="1">APPROVE</button><button class="warn" data-s="0">DENY</button></div></div>`;
-            S.asked=null;
-            $$('[data-ask]',view).forEach(b=>b.onclick=()=>ask(+b.dataset.ask));
-            $$('[data-s]',view).forEach(b=>b.onclick=()=>stamp(b.dataset.s==='1'));
+
+          function render() {
+            closeLedger();
+            const v = S.queue[S.i];
+            const dots = S.queue.map((_, idx) => `<span class="desk-dot${idx < S.i ? ' done' : idx === S.i ? ' cur' : ''}"></span>`).join('');
+            view.innerHTML = header('Ration Desk', `<span class="pill marks">${S.wrong.length ? '✖'.repeat(S.wrong.length) : 'no marks'}</span>`) +
+              `<div class="play desk">
+                <div class="paper">
+                  <h3>DIRECTIVES · DAY ${S.curDay}</h3>
+                  <ol>${S.rules.map(r => `<li>${esc(r.text)}</li>`).join('')}</ol>
+                </div>
+                <div class="idcard">
+                  <div class="desk-top">
+                    <div class="face">
+                      <img src="${CAT_IMG_MAP[v.cat]}" alt="${esc(WHO[v.cat][0])}">
+                      ${disguiseSvg(v.prop)}
+                    </div>
+                    ${renderPermit(v)}
+                  </div>
+                  <p class="desk-say">${esc(v.line)}<br>Asks for ${DISHES[v.dish].emoji} <b>${esc(DISHES[v.dish].name)}</b></p>
+                  <p class="answer" id="answer">&nbsp;</p>
+                  <div id="mark"></div>
+                </div>
+                <div class="row desk-actions">
+                  <button type="button" class="grow" data-ask="1">❓ Interrogate</button>
+                  <button type="button" class="grow" data-ledger="1">📖 Ledger (${S.log.length})</button>
+                </div>
+                <p class="hint desk-prog">${dots} <span>${S.i + 1} of ${S.queue.length} in queue</span></p>
+                <div class="stamps">
+                  <button type="button" class="go" data-s="1">APPROVE</button>
+                  <button type="button" class="warn" data-s="0">DENY</button>
+                </div>
+              </div>`;
+            S.asked = false;
+            $$('[data-ask]', view).forEach(b => { b.onclick = () => interrogate(); });
+            $$('[data-ledger]', view).forEach(b => { b.onclick = () => openLedger(); });
+            $$('[data-s]', view).forEach(b => { b.onclick = () => stamp(b.dataset.s === '1'); });
           }
-          function ask(k){
-            if(S.asked!==null||S.busy)return;
-            S.asked=k;const c=WHO[S.queue[S.i].cat];sfx('pop');
-            $('#answer',view).textContent=k===0?`"${c[0]}. Mostly."`:`"I am the ${c[1]}."`;
-            $$('[data-ask]',view).forEach(b=>b.disabled=true);
+
+          function interrogate() {
+            if (S.asked || S.busy) return;
+            const v = S.queue[S.i];
+            S.asked = true;
+            v.interrogated = true;
+            sfx('pop');
+            const ans = $('#answer', view);
+            if (ans) {
+              ans.innerHTML = esc(v.clue) + (v.mercyPlea ? `<span class="plea">🥺 ${esc(v.mercyPlea)}</span>` : '');
+            }
+            $$('[data-ask]', view).forEach(b => { b.disabled = true; });
           }
-          function stamp(ok){
-            if(S.busy)return;S.busy=true;
-            const v=S.queue[S.i],broken=S.rules.filter(r=>r.hit(v)),right=ok===!broken.length;
-            const [name]=WHO[v.cat];
-            let why='';
-            if(!right){
-              why=ok?(v.visit>1&&broken[0].text.startsWith('One')?'That cat already ate today.':`Against a directive: ${broken[0].text}`):'That cat was allowed to eat.';
-              S.wrong.push(ok?(v.visit>1?`You fed ${name} ${v.visit===2?'twice':'three times'}.`:`You fed ${name} against a directive.`):`${name} was entitled to eat and sat in an empty bowl, loudly.`);
-              if(ok)S.mercy++;
-              sfx('knock');buzz([90,60,90]);
-              view.insertAdjacentHTML('beforeend',`<div class="oops"><b>✖</b><span>${why}</span></div>`);
-            }else{S.pay+=10;sfx('ding');}
-            $('#mark',view).innerHTML=`<div class="stamp" style="color:${ok?'#2E7D57':'#C84B31'}">${ok?'APPROVED':'DENIED'}${right?' ✓':''}</div>`;
-            setTimeout(()=>{
-              $$('.oops',view).forEach(x=>x.remove());S.busy=false;if(!view.isConnected||!view.querySelector('#mark'))return;
-              S.i++;if(S.i>=S.queue.length)gazette();else render();
-            },right?700:1700);
+
+          function closeLedger() {
+            if (!view) return;
+            const old = $('.desk-drawer', view);
+            if (old) old.remove();
+            if (S) S.ledgerOpen = false;
           }
-          function gazette(){
-            const caught=S.wrong.length&&Math.random()<.4?1:0;const pay=Math.max(0,S.pay-caught*20);
-            modal(`<div class="paper" style="text-align:left"><h3>THE DAILY PURR · DAY ${opts.day+1}</h3><p><b>${caught?'IRREGULARITIES AT THE RATION DESK':'RATIONS PLENTIFUL, ALL CONTENT'}</b></p>${S.wrong.map(l=>`<p>✖ ${l}</p>`).join('')||'<p>A perfect queue. You will be remembered, briefly.</p>'}<p>${opts.paid?'Already paid today. This shift was for the love of the queue.':`Pay today: 🐟 ${pay}`}</p></div><button class="go" data-close>Back to the house</button>`,
-              ()=>opts.done({mercy:S.mercy,caught,pay}));
+
+          function openLedger() {
+            if (S.busy) return;
+            closeLedger();
+            S.ledgerOpen = true;
+            sfx('flip');
+            const logHtml = S.log.length
+              ? S.log.map(entry => `<div class="ledger-row">
+                  <img src="${CAT_IMG_MAP[entry.cat]}" alt="">
+                  <div class="ledger-main"><b>${esc(entry.name)}</b><span>${esc(entry.serial)} · ${DISHES[entry.dish].emoji} ${esc(SHORT[entry.dish])} · D${entry.validDay}</span></div>
+                </div>`).join('')
+              : `<p class="ledger-empty">No citizens stamped APPROVED yet today.</p>`;
+            const dirHtml = S.cast.map(id => {
+              const [name, role, sector] = WHO[id];
+              return `<div class="ledger-row">
+                <img src="${CAT_IMG_MAP[id]}" alt="">
+                <div class="ledger-main"><b>${esc(name)}</b><span>${esc(role)} · ${esc(sector)}</span></div>
+              </div>`;
+            }).join('');
+            const drawer = h(`<div class="desk-drawer" role="dialog" aria-label="Ration Ledger">
+              <div class="desk-drawer-card">
+                <div class="desk-drawer-hd">
+                  <b>📖 Ministry Ledger · Day ${S.curDay}</b>
+                  <button type="button" class="mini" data-close-ledger>✕</button>
+                </div>
+                <div class="desk-drawer-body">
+                  <h4>Today's Stamped Log (${S.log.length})</h4>
+                  <div class="ledger-list">${logHtml}</div>
+                  <h4>Ministry Directory (${S.cast.length})</h4>
+                  <div class="ledger-list">${dirHtml}</div>
+                </div>
+                <button type="button" class="go" data-close-ledger>Close Ledger</button>
+              </div>
+            </div>`);
+            drawer.addEventListener('click', e => {
+              if (e.target === drawer || e.target.closest('[data-close-ledger]')) {
+                sfx('pop');
+                closeLedger();
+              }
+            });
+            view.appendChild(drawer);
           }
-          return {start,stop:()=>clearBg(view),debug:()=>({get S(){return S}})};
+
+          function stamp(ok) {
+            if (S.busy) return;
+            closeLedger();
+            S.busy = true;
+            const v = S.queue[S.i];
+            const broken = v.violations;
+            const right = ok === (broken.length === 0);
+            const [name] = WHO[v.cat];
+            if (ok) {
+              S.log.push({
+                cat: v.cat,
+                name: v.permit.name,
+                realName: name,
+                serial: v.permit.serial,
+                dish: v.permit.dish,
+                validDay: v.permit.validDay,
+              });
+            }
+            let why = '';
+            if (!right) {
+              if (ok) {
+                why = broken.join(' · ');
+                S.wrong.push(v.mercyPlea
+                  ? `Mercy bent rules for ${name}: ${broken[0]}`
+                  : `Approved ${name}: ${broken[0]}`);
+                S.mercy++;
+              } else {
+                why = `Valid permit — ${name} was entitled to eat.`;
+                S.wrong.push(`Denied valid citizen ${name} (${v.permit.serial}).`);
+              }
+              sfx('knock');
+              buzz([90, 60, 90]);
+              view.insertAdjacentHTML('beforeend', `<div class="oops"><b>✖</b><span>${esc(why)}</span></div>`);
+            } else {
+              S.pay += 12;
+              sfx('ding');
+            }
+            const mk = $('#mark', view);
+            if (mk) {
+              mk.innerHTML = `<div class="stamp" style="color:${ok ? '#2E7D57' : '#C84B31'}">${ok ? 'APPROVED' : 'DENIED'}${right ? ' ✓' : ''}</div>`;
+            }
+            setTimeout(() => {
+              $$('.oops', view).forEach(x => x.remove());
+              S.busy = false;
+              if (!view.isConnected || !view.querySelector('#mark')) return;
+              S.i++;
+              if (S.i >= S.queue.length) gazette();
+              else render();
+            }, right ? 700 : 1850);
+          }
+
+          function gazette() {
+            const perfectBonus = S.wrong.length === 0 ? 15 : 0;
+            const caught = S.wrong.length && Math.random() < 0.4 ? 1 : 0;
+            const pay = Math.max(0, S.pay + perfectBonus - caught * 20);
+            const bonusLine = perfectBonus ? `<p><b>Perfect queue bonus: +🐟 ${perfectBonus}</b></p>` : '';
+            const penaltyLine = caught ? `<p><b>Ministry audit fine: -🐟 20</b></p>` : '';
+            modal(`<div class="paper" style="text-align:left"><h3>THE DAILY PURR · DAY ${S.curDay}</h3><p><b>${caught ? 'IRREGULARITIES AT THE RATION DESK' : 'RATIONS PLENTIFUL, ALL CONTENT'}</b></p>${S.wrong.map(l => `<p>✖ ${esc(l)}</p>`).join('') || '<p>A flawless inspection. The stamps gleam with compliance.</p>'}${bonusLine}${penaltyLine}<p>${opts.paid ? 'Already paid today. This shift was for the love of the queue.' : `Pay today: 🐟 ${pay}`}</p></div><button type="button" class="go" data-close>Back to the house</button>`,
+              () => opts.done({ mercy: S.mercy, caught, pay }));
+          }
+
+          return { start, stop: () => { closeLedger(); clearBg(view); }, debug: () => ({ get S() { return S; } }) };
         })();
         // The Eye: serve your shift while Big Whisker watches. Feed the stray only when the eye is shut.
         GAMES.eye=(()=>{
@@ -359,6 +831,7 @@
             sus(r.mercy * 10 + r.caught * 10);
             if (r.mercy) give('leaf');
             if (window.ECON && typeof ECON.onDarkResult === 'function') ECON.onDarkResult('desk', r);
+            if (window.CH && typeof CH.onMinigameReward === 'function') CH.onMinigameReward('desk', r);
             return (r.mercy ? `A grateful cat left you a ${giftName('leaf')}.` : 'You followed every rule. Nobody thanked you.') + (got ? ` +${got} 🐟` : '');
           },
           eye(r) {
@@ -368,6 +841,7 @@
             gifts.forEach(give);
             remember(r.fed);
             if (window.ECON && typeof ECON.onDarkResult === 'function') ECON.onDarkResult('eye', r);
+            if (window.CH && typeof CH.onMinigameReward === 'function') CH.onMinigameReward('eye', r);
             return (gifts.length ? `The stray left you: ${gifts.map(giftName).join(', ')}.` : 'The stray went hungry.') + (got ? ` +${got} 🐟` : '');
           },
           knock(r) {
@@ -377,6 +851,7 @@
             else { sus(-30); got = pay('knock', KNOCK_PAY); }
             D.day++;
             if (window.ECON && typeof ECON.onDarkResult === 'function') ECON.onDarkResult('knock', r);
+            if (window.CH && typeof CH.onMinigameReward === 'function') CH.onMinigameReward('knock', r);
             return (r.left ? `The inspector found ${r.left} thing${r.left > 1 ? 's' : ''}.` : 'The inspector found nothing.') + (got ? ` +${got} 🐟` : '');
           },
         };

@@ -43,11 +43,43 @@ TEST_SCRIPT = r"""
     results.info.generatedPoses = assetKeys.filter(k => k.startsWith('pose_'));
     results.info.generatedDishes = assetKeys.filter(k => k.startsWith('dish_'));
 
-    // Ensure unlocked cats for testing
+    // Ensure unlocked cats for testing (clear starter roll's house map so ensureHouses populates house_1)
     state.unlocked = ['mochi', 'ink', 'yuzu', 'albus', 'nori', 'matcha', 'biscuit', 'soot', 'ramsay', 'overlord'];
+    state.catHouseMap = {};
     state.oriented = true;
     state.chips = 500;
     seatOwnedCats();
+    ensureHouses();
+
+    // 1b. 16-cat Roster & Legacy Save Migration
+    const removedIds = ['pip', 'miso', 'kaviar', 'empress'];
+    check('roster_exact_16_cats', Array.isArray(CATS) && CATS.length === 16, 'len=' + CATS.length);
+    check('roster_no_removed_cats', removedIds.every(id => !CATS.some(c => c.id === id) && !CAT_IMG_MAP[id]));
+    const legacy = {
+      unlocked: ['mochi', 'pip', 'empress', 'ink'],
+      catHouseMap: { mochi: 'h1', pip: 'h1', empress: 'h1' },
+      catNames: { pip: 'OldPip', mochi: 'Boss' },
+      seats: [{ catId: 'pip', craving: 'salmon' }, { catId: 'empress', craving: 'tuna' }],
+      ch: {
+        cur: 'pip',
+        cats: { pip: { xp: 10 }, mochi: { xp: 20 } },
+        stars: { pip: 2, empress: 3, furn_box: 4, keep_cap: 2, mochi: 1 },
+        shiny: { pip: true, furn_box: true },
+        mem: [{ cat: 'pip', title: 'Old' }, { cat: 'mochi', partner: 'empress', title: 'Gone' }, { cat: 'mochi', title: 'Keep' }],
+      },
+      fac: { nodes: [{ id: 'm1', type: 'maker', staffCat: 'empress', napCat: 'pip' }] },
+    };
+    sanitizeRemovedCats(legacy);
+    check('migrate_strips_removed_cats_keeps_furn',
+      legacy.unlocked.join(',') === 'mochi,ink' &&
+      !('pip' in legacy.catHouseMap) &&
+      !('pip' in legacy.ch.cats) &&
+      !('pip' in legacy.ch.stars) && !('empress' in legacy.ch.stars) &&
+      legacy.ch.stars.furn_box === 4 && legacy.ch.stars.keep_cap === 2 &&
+      legacy.ch.mem.length === 1 && legacy.ch.mem[0].title === 'Keep' &&
+      legacy.ch.cur === 'mochi' &&
+      legacy.fac.nodes[0].staffCat === null && legacy.fac.nodes[0].napCat === null,
+      JSON.stringify(legacy));
 
     // 2. Rigged animations across ALL 8 base cats + all 16 RIG_CATS
     rigInit(Object.assign({}, CAT_IMG_MAP, CAT_POSE_ART));
@@ -268,7 +300,7 @@ TEST_SCRIPT = r"""
     renderScreen();
     check('ch_duo_polaroid_rendered', !!document.querySelector('.ch-polaroid.duo'));
 
-    // Open Ration Desk / Eye / Knock cleanly
+    // Open Ration Desk 2.0 / Eye / Knock cleanly
     const darkBgMap = { desk: 'bg_ration_desk', eye: 'bg_the_eye', knock: 'bg_the_knock' };
     for (const dk of ['desk', 'eye', 'knock']) {
       DARK.open(dk);
@@ -277,7 +309,137 @@ TEST_SCRIPT = r"""
       if (expectedGen.includes(darkBgMap[dk]) && dv) {
         check('dark_bg_' + dk, dv.classList.contains('dys-bg') && (dv.style.backgroundImage || '').includes('data:image/'));
       }
+      if (dk === 'desk' && dv) {
+        const dState = DARK.debug().current.debug().S;
+        const permitEl = dv.querySelector('.permit');
+        const askBtn = dv.querySelector('[data-ask]');
+        const ledgerBtn = dv.querySelector('#ledgerBtn, [data-ledger]');
+        const dr = dv.getBoundingClientRect();
+        const pr = permitEl ? permitEl.getBoundingClientRect() : null;
+        check('desk2_permit_rendered', !!permitEl && !!askBtn && !!ledgerBtn, JSON.stringify({ permit: !!permitEl, ask: !!askBtn, ledger: !!ledgerBtn }));
+        check('desk2_queue_valid_with_violations', !!(dState && Array.isArray(dState.queue) && dState.queue.length >= 6 && dState.queue.every(v => Array.isArray(v.violations) && !removedIds.includes(v.cat))));
+        if (pr) {
+          results.info.deskPermit = { viewRight: Math.round(dr.right), permitRight: Math.round(pr.right), permitW: Math.round(pr.width) };
+          check('desk2_permit_no_overflow', pr.right <= dr.right + 4, `permitRight=${pr.right} viewRight=${dr.right}`);
+        }
+        if (askBtn) askBtn.click();
+        if (ledgerBtn) {
+          ledgerBtn.click();
+          check('desk2_ledger_drawer_opens', !!dv.querySelector('.desk-drawer'));
+          const closeLedgerBtn = dv.querySelector('[data-ledger-close], .desk-drawer button');
+          if (closeLedgerBtn) closeLedgerBtn.click();
+        }
+        const stampBtn = dv.querySelector('[data-s="1"]');
+        if (stampBtn) stampBtn.click();
+        check('desk2_stamp_marks_dom', !!dv.querySelector('.stamp'));
+      }
       DARK.leave();
+    }
+
+    // 6b. House Bonding, Personality Axes, Chat, Snack & Rare Capsules
+    const savedUnlocked = [...state.unlocked];
+    const savedVouchers = state.vouchers;
+    const savedChips = state.chips;
+    state.unlocked = ['mochi'];
+    state.ch.cats.mochi = Object.assign(state.ch.cats.mochi || {}, { xp: 0, bondRewards: {}, chatDay: 0, chatCount: 0, snackDay: 0, snackCount: 0 });
+    const permLocked = CH.adoptionPermit();
+    check('capsule_permit_locked_at_0xp', permLocked.ok === false && permLocked.need === 2, JSON.stringify(permLocked));
+    state.mode = 'portrait';
+    state.subTab = 'gacha';
+    renderScreen();
+    const buyBtn = document.getElementById('chBuy');
+    check('capsule_buy_costs_450', !!(buyBtn && buyBtn.textContent.includes('450')), buyBtn ? buyBtn.textContent : 'missing');
+    check('capsule_permit_card_shown', !!document.querySelector('.ch-permit'));
+
+    // Unlock permit at Bond Lv.2 (xp >= 40)
+    state.ch.cats.mochi.xp = 40;
+    const permOk = CH.adoptionPermit();
+    check('capsule_permit_unlocked_at_lv2', permOk.ok === true, JSON.stringify(permOk));
+
+    // Bond Lv.3 milestone ticket reward (+1 voucher)
+    state.vouchers = 0;
+    state.ch.cats.mochi.xp = 58;
+    CH.served('mochi', 'Perfect');
+    check('bond_lv3_awards_ticket', CH.bondLevel('mochi') >= 3 && state.vouchers === 1 && !!state.ch.cats.mochi.bondRewards[3],
+      JSON.stringify({ lv: CH.bondLevel('mochi'), vouchers: state.vouchers, br: state.ch.cats.mochi.bondRewards }));
+
+    // Bond-scaled sumBuff
+    const salmonBuff = sumBuff('salmon');
+    check('bond_scales_sum_buff', salmonBuff > 0.25 && Math.abs(salmonBuff - 0.25 * CH.bondBuffMult('mochi')) < 0.005,
+      `salmonBuff=${salmonBuff} mult=${CH.bondBuffMult('mochi')}`);
+
+    // House Bond Bar layout check (390x844) + Chat + Snack
+    state.unlocked = savedUnlocked;
+    state.catHouseMap = {};
+    ensureHouses();
+    state.subTab = 'house';
+    renderScreen();
+    const bondBar = document.querySelector('#chBondBar, .ch-bond-bar');
+    check('house_bond_bar_rendered', !!bondBar);
+    if (frameEl && bondBar) {
+      const fr = frameEl.getBoundingClientRect();
+      const br = bondBar.getBoundingClientRect();
+      results.info.houseBondBar = { frameW: Math.round(fr.width), barW: Math.round(br.width), scrollW: bondBar.scrollWidth, display: getComputedStyle(bondBar).display, htmlLen: bondBar.innerHTML.length, hereLen: getHouseCats().length };
+      check('house_bond_bar_visible', br.width > 100, JSON.stringify(results.info.houseBondBar));
+      check('house_bond_bar_no_overflow', br.right <= fr.right + 4 && bondBar.scrollWidth <= bondBar.clientWidth + 4,
+        `barRight=${br.right} frameRight=${fr.right} scrollW=${bondBar.scrollWidth} clientW=${bondBar.clientWidth}`);
+    }
+    const xpBeforeChat = state.ch.cats.mochi.xp;
+    const axesBeforeChat = JSON.stringify(CH.personalityOf('mochi').axes);
+    CH.openChat('mochi');
+    const chatChoice = document.querySelector('.ch-chat-choices button');
+    check('house_chat_modal_opens', !!chatChoice);
+    if (chatChoice) {
+      chatChoice.click();
+      const xpAfterChat = state.ch.cats.mochi.xp;
+      const axesAfterChat = JSON.stringify(CH.personalityOf('mochi').axes);
+      check('house_chat_updates_xp_and_axes', xpAfterChat > xpBeforeChat && axesAfterChat !== axesBeforeChat,
+        `xp ${xpBeforeChat}->${xpAfterChat} axes ${axesBeforeChat}->${axesAfterChat}`);
+    }
+    document.querySelectorAll('.ch-veil').forEach(n => n.remove());
+    CH.giveSnack('mochi');
+    const snackVeil = document.querySelector('.ch-veil');
+    check('house_snack_modal_opens', !!snackVeil);
+    document.querySelectorAll('.ch-veil').forEach(n => n.remove());
+
+    // PR #11 Cat Card modal includes Bond & Quirk pill
+    openCatCard('mochi');
+    const cardPill = document.querySelector('.cat-bond-pill');
+    check('cat_card_bond_pill', !!(cardPill && cardPill.textContent.includes('Lv.')), cardPill ? cardPill.textContent : 'missing');
+    closeCooking();
+
+    // Daily Memo Set Bonus (+1 ticket once per day when all 3 claimed)
+    state.memoTicketDay = 0;
+    state.vouchers = 0;
+    state.memos = createDefaultMemos();
+    check('memo_goals_rebalanced', state.memos.map(m => m.goal).join(',') === '10,5,6', state.memos.map(m => m.goal).join(','));
+    state.memos.forEach(m => { m.progress = m.goal; });
+    claimMemo(state.memos[0].id);
+    claimMemo(state.memos[1].id);
+    check('memo_no_early_ticket', state.vouchers === 0, 'v=' + state.vouchers);
+    claimMemo(state.memos[2].id);
+    check('memo_set_bonus_grants_1_ticket', state.vouchers === 1, 'v=' + state.vouchers);
+    state.memos = createDefaultMemos();
+    state.memos.forEach(m => { m.progress = m.goal; claimMemo(m.id); });
+    check('memo_set_bonus_once_per_day', state.vouchers === 1, 'v=' + state.vouchers);
+    state.vouchers = savedVouchers;
+    state.chips = savedChips;
+
+    // 6c. Minigame Polish, Painted Art & Cleanup Checks
+    const miniIds = ['fire', 'kart', 'toss', 'mario', 'wasabi', 'tempura', 'miso', 'hairball', 'laser', 'shrink', 'gong', 'salmon', 'tamago', 'tuna'];
+    const expectImgIn = ['kart', 'mario', 'toss', 'tempura', 'miso', 'hairball', 'laser', 'gong', 'tamago', 'tuna'];
+    for (const id of miniIds) {
+      state.cookingOpen = true;
+      document.getElementById('modalBg').classList.add('open');
+      MINI_GAMES[id].start('salmon');
+      const mc = document.getElementById('modalContent');
+      const html = mc ? mc.innerHTML : '';
+      check('mini_open_' + id, html.length > 40);
+      if (expectImgIn.includes(id)) {
+        check('mini_art_' + id, html.includes('data:image/') || html.includes('<svg'), html.slice(0, 100));
+      }
+      closeCooking();
+      check('mini_close_clears_' + id, document.getElementById('modalContent').innerHTML === '' && activeMinigameTimer === null);
     }
 
     // 7. Save / Load round-trip
